@@ -149,7 +149,7 @@ Course.lesson({
         c.slider({ label: '$dx$', min: 0, max: 3, step: 0.01, value: 1, format: v => `${+Math.pow(10, -v).toPrecision(2)}`, onInput: v => { r = Math.pow(10, -v); f.redraw(); } });
       },
     },
-    { type: 'orig', to: 'b40' },
+    { type: 'orig', to: 'b40', key: { b32: 'The rule' } },
     {
       type: 'widget',
       title: 'The rule on a graph',

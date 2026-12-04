@@ -117,7 +117,17 @@ h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.15;margin:0}
 /* Thompson's text */
 .o-text{font:18.5px/1.68 var(--serif);max-width:66ch;position:relative;hanging-punctuation:first}
 .o-text::after{content:"";display:table;clear:both}
+.o-text .katex{font-family:var(--serif);font-size:1em}
+.o-text .katex .mathnormal{font-family:var(--serif);font-style:italic}
+.o-text .katex-display{margin:.9em 0 1.05em;padding:.6em .8em;background:color-mix(in srgb,var(--ink) 3.5%,transparent);border-radius:8px}
+.o-key{margin:1.4em 0 1.5em;padding:.75em 1.1em .85em;background:color-mix(in srgb,var(--area) 8%,var(--card));border:1px solid color-mix(in srgb,var(--area) 38%,transparent);border-left:3px solid var(--area);border-radius:4px 10px 10px 4px}
+.o-key .katex-display{background:none;padding:0;margin:.35em 0 .1em;font-size:1.18em}
+.o-key-l{display:block;font:600 11.5px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:color-mix(in srgb,var(--area) 72%,var(--ink))}
+.o-key-t{margin:.45em 0 0}
 .o-p{margin:0 0 .75em}
+.o-num{position:relative}
+.o-n{font:600 1em/1 var(--serif);font-variant-numeric:lining-nums;color:var(--dx);margin-right:.4em}
+@media(min-width:900px){.o-n{position:absolute;right:100%;top:.36em;margin-right:1em;font-size:1.15em}.o-n::after{content:"";position:absolute;right:-.45em;top:.02em;width:1px;height:.95em;background:color-mix(in srgb,var(--dx) 40%,transparent)}}
 .o-h{font:600 21px var(--serif);margin:1.6em 0 .5em;letter-spacing:-.01em}
 .o-fn{font-size:15px;line-height:1.55;color:var(--mute);border-top:1px solid var(--line);padding-top:6px;margin:.4em 0 1em;max-width:58ch}
 .o-verse{font:italic 17.5px/1.6 var(--serif);white-space:pre;margin:.6em 0 1em 2em;overflow-x:auto}
@@ -146,7 +156,7 @@ h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.15;margin:0}
 /* margin note: something that changed since 1914 */
 .mnote{font:14px/1.5 var(--sans);color:var(--mute);border-left:2px solid var(--area);padding:2px 0 2px 12px;margin:.3em 0 .9em}
 .mnote p{margin:0 0 6px}
-@media(min-width:1400px){.mnote{float:right;clear:right;width:230px;margin:.35em -262px 1em 32px}}
+@media(min-width:1520px){.mnote{float:right;clear:right;width:230px;margin:.35em -262px 1em 32px}}
 
 .b-callout{margin:18px 0;border-radius:12px;padding:14px 18px;max-width:780px;border:1px solid var(--line);background:var(--card)}
 .b-callout .co-t{font-weight:600;margin-bottom:4px}
@@ -261,6 +271,9 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .gl dd{margin:0;max-width:70ch}
 @media(max-width:600px){.gl{grid-template-columns:minmax(0,1fr)}.gl dd{margin-bottom:10px}.o-text{font-size:17.5px}.ex-item{grid-template-columns:minmax(0,1fr)}.ex-work{grid-column:1}}
 @media(max-width:900px){.hero-top{grid-template-columns:minmax(0,1fr);gap:24px}}
+.lesson{--col:680px;--wide:900px}
+.lesson.lesson>*{margin-left:auto;margin-right:auto;max-width:var(--col)}
+.lesson.lesson>.b-widget{max-width:var(--wide)}
 .toast{position:fixed;right:20px;bottom:20px;z-index:80;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;transform:translateY(20px);opacity:0;transition:.3s;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .toast.in{transform:none;opacity:1}
 .toast.big{background:var(--ok);color:#fff;font-size:17px}
@@ -295,6 +308,13 @@ body.print{background:#fff;color:#111;font:10.5pt/1.5 var(--serif);--bg:#fff;--i
 .print .o-p{margin:0;text-indent:1.3em;orphans:2;widows:2}
 .print .o-h+.o-p,.print .o-p.first,.print .o-text>.o-p:first-child,.print .mnote+.o-p{text-indent:0}
 .print .o-h{font:600 11.5pt var(--serif);text-align:center;margin:14pt 0 6pt;break-after:avoid}
+.print .o-n{position:static;font-size:.95em;margin-right:.35em;color:#b4441a}
+.print .o-n::after{display:none}
+.print .o-num{text-indent:0}
+.print .o-text .katex-display{margin:5pt 0 6pt;padding:3pt 6pt;background:#f4f2ec;border-radius:3pt;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}
+.print .o-key{margin:9pt 0;padding:5pt 9pt 6pt;background:#fbf4e4;border:.6pt solid #e2c48a;border-left:2pt solid #c98a12;border-radius:2pt 5pt 5pt 2pt;text-indent:0;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.print .o-key .katex-display{background:none;padding:0;margin:2pt 0 0}
+.print .o-key-l{font-size:7pt;color:#8a5d0a}
 .print .o-fn{font-size:8.5pt;text-indent:0;color:#444;max-width:none}
 .print .o-verse{font-size:10pt}
 .print .katex{font-size:1em}
@@ -646,7 +666,7 @@ function tex(src, display, paint) {
   const key = (display ? 'D' : 'I') + (paint ? 'P' : '') + src;
   let out = mathCache.get(key);
   if (out === undefined) {
-    src = src.replace(/(\d),(?=\d{3}(?!\d))/g, '$1{,}');
+    src = src.replace(/(\d),(?=\d{3}(?!\d))/g, '$1{,}').replace(/°/g, '^{\\circ}');
     if (paint) src = paintTex(src);
     try { out = window.katex.renderToString(src, { displayMode: display, throwOnError: false, strict: 'ignore', output: 'html', trust: KATEX_TRUST }); }
     catch (e) { out = `<code>${esc(src)}</code>`; }
@@ -654,8 +674,11 @@ function tex(src, display, paint) {
   }
   return out;
 }
+const UNIT_RE = /(\d\$?) +(?=(?:inch|inches|feet|foot|ft|yards?|miles?|seconds?|minutes?|hours?|days?|years?|lbs?|pounds?|shillings?|pence|degrees?|per cent|sq\.|cubic|cm|mm|metres?|grammes?)\b)/g;
 function math(html, paint) {
-  if (!html || html.indexOf('$') < 0 && html.indexOf('\\') < 0) return html;
+  if (!html) return html;
+  html = html.replace(UNIT_RE, (m, a) => a + ' ');
+  if (html.indexOf('$') < 0 && html.indexOf('\\') < 0) return html;
   return html.replace(MATH_PUNCT_RE, (all, m, env, p) => {
     const nwrap = s => p ? `<span class="nw">${s}${p}</span>` : s;
     if (m[0] === '$') return nwrap(tex(unesc(m.slice(1, -1)), false, paint));
@@ -758,6 +781,7 @@ function renderOrig(b, ctx) {
   const skip = new Set(b.skip || []);
   const d = h('div', 'o-text');
   const notes = b.notes || {};
+  const key = b.key || {};
   for (let i = start; i <= end; i++) {
     const x = all[i];
     if (skip.has(x.id) || x.mode === 'ex' || x.mode === 'ans' || (x.kind === 'h' && (x.set || x.answers))) continue;
@@ -771,7 +795,15 @@ function renderOrig(b, ctx) {
       case 'table': el = h('div', 'o-table', rich(html)); break;
       case 'list': el = h('div', 'o-list', rich(html)); break;
       case 'fig': el = (b.figs && b.figs[x.id]) ? svgFigure(b.figs[x.id], x.fig) : figureImg(x); break;
-      default: el = h('p', 'o-p', rich(html));
+      default: {
+        const tidy = html.replace(/\((<button[^>]*class="figref"[^>]*>[^<]*<\/button>)\)/g, '<span class="nw">($1)</span>');
+        const num = tidy.match(/^\((\d+)\)\s*/);
+        el = h('p', 'o-p' + (num ? ' o-num' : ''), num ? `<span class="o-n" aria-label="Example ${num[1]}">${num[1]}</span>${rich(tidy.slice(num[0].length))}` : rich(tidy));
+        if (key[x.id]) {
+          const lone = tidy.trim().match(/^\$([^$]+)\$([.,]?)$/);
+          el = h('div', 'o-key', `<span class="o-key-l">${esc(L(key[x.id]))}</span>` + (lone ? rich(`\\[${lone[1]}${lone[2]}\\]`) : `<p class="o-key-t">${rich(tidy)}</p>`));
+        }
+      }
     }
     el.dataset.b = x.id;
     if (x.kind === 'p' && i > start && all[i - 1].kind === 'h') el.classList.add('first');
@@ -1925,7 +1957,7 @@ Course.lesson({
             }
           }
           f.A = A; f.s = s; f.wx = wx;
-          readout.innerHTML = `${api.tex('x')} = ${x.toFixed(0)} in, &nbsp; ${api.tex('y')} = ${y.toFixed(2)} in. &nbsp; Pull the foot out ${api.tex('dx = 1')} in: the top comes down ${api.tex('dy')} = <b>${dy.toFixed(2)}</b> in, &nbsp; ${api.tex('\\dfrac{dy}{dx}')} = ${(-dy).toFixed(2)}`;
+          readout.innerHTML = `${api.tex('x')} = ${x.toFixed(0)} in, &nbsp; ${api.tex('y')} = ${y.toFixed(2)} in. &nbsp; Pull the foot out ${api.tex('dx = 1')} in: the top comes down ${api.tex('dy')} = <b>${dy.toFixed(2)}</b> in, &nbsp; ${api.tex('\\dfrac{dy}{dx}')} = ${(-dy).toFixed(2).replace('-', '−')}`;
         }, { height: 320 });
         const readout = api.readout(el);
         api.drag(f, () => f.A ? [{ x: f.A[0], y: f.A[1], set: px => { x = Math.round(Math.max(0, Math.min(179, (px - f.wx) / f.s))); } }] : []);
@@ -2125,7 +2157,7 @@ Course.lesson({
         c.slider({ label: '$dx$', min: 0, max: 3, step: 0.01, value: 1, format: v => `${+Math.pow(10, -v).toPrecision(2)}`, onInput: v => { r = Math.pow(10, -v); f.redraw(); } });
       },
     },
-    { type: 'orig', to: 'b40' },
+    { type: 'orig', to: 'b40', key: { b32: 'The rule' } },
     {
       type: 'widget',
       title: 'The rule on a graph',

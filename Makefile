@@ -1,7 +1,17 @@
 PORT ?= 8767
 URL := http://127.0.0.1:$(PORT)/
 
-.PHONY: build verify convert serve stop pdf
+.PHONY: help build verify convert dev serve stop restart open pdf
+
+help:
+	@echo "make dev       build, serve at $(URL), rebuild and reload the page on every change"
+	@echo "make stop      stop the server"
+	@echo "make restart   stop, then dev"
+	@echo "make open      open the book in the browser"
+	@echo "make build     build index.html once"
+	@echo "make verify    check LaTeX, text coverage, figure refs, answers"
+	@echo "make pdf       export build/calculus-made-easy.pdf"
+	@echo "make convert   re-convert the downloaded text into text/en/"
 
 build:
 	node tools/build.mjs
@@ -12,14 +22,20 @@ verify:
 convert:
 	node tools/convert.mjs
 
-serve: build
+dev: build
 	@if curl -s -o /dev/null $(URL); then echo "Already running at $(URL)"; exit 0; fi; \
-	echo "Serving at $(URL)  (Ctrl+C to stop)"; \
-	python3 -I -m http.server $(PORT) --bind 127.0.0.1 --directory .
+	PORT=$(PORT) node tools/serve.mjs
+
+serve: dev
 
 stop:
 	@pid=$$(lsof -ti tcp:$(PORT) -sTCP:LISTEN | head -1); \
 	if [ -n "$$pid" ]; then kill $$pid && echo "Stopped server on port $(PORT)"; else echo "Nothing is running on port $(PORT)"; fi
+
+restart: stop dev
+
+open:
+	open $(URL)
 
 pdf: build
 	@mkdir -p build

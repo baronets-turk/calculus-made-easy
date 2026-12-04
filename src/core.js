@@ -79,7 +79,7 @@ function tex(src, display, paint) {
   const key = (display ? 'D' : 'I') + (paint ? 'P' : '') + src;
   let out = mathCache.get(key);
   if (out === undefined) {
-    src = src.replace(/(\d),(?=\d{3}(?!\d))/g, '$1{,}');
+    src = src.replace(/(\d),(?=\d{3}(?!\d))/g, '$1{,}').replace(/°/g, '^{\\circ}');
     if (paint) src = paintTex(src);
     try { out = window.katex.renderToString(src, { displayMode: display, throwOnError: false, strict: 'ignore', output: 'html', trust: KATEX_TRUST }); }
     catch (e) { out = `<code>${esc(src)}</code>`; }
@@ -87,8 +87,11 @@ function tex(src, display, paint) {
   }
   return out;
 }
+const UNIT_RE = /(\d\$?) +(?=(?:inch|inches|feet|foot|ft|yards?|miles?|seconds?|minutes?|hours?|days?|years?|lbs?|pounds?|shillings?|pence|degrees?|per cent|sq\.|cubic|cm|mm|metres?|grammes?)\b)/g;
 function math(html, paint) {
-  if (!html || html.indexOf('$') < 0 && html.indexOf('\\') < 0) return html;
+  if (!html) return html;
+  html = html.replace(UNIT_RE, (m, a) => a + ' ');
+  if (html.indexOf('$') < 0 && html.indexOf('\\') < 0) return html;
   return html.replace(MATH_PUNCT_RE, (all, m, env, p) => {
     const nwrap = s => p ? `<span class="nw">${s}${p}</span>` : s;
     if (m[0] === '$') return nwrap(tex(unesc(m.slice(1, -1)), false, paint));
@@ -191,6 +194,7 @@ function renderOrig(b, ctx) {
   const skip = new Set(b.skip || []);
   const d = h('div', 'o-text');
   const notes = b.notes || {};
+  const key = b.key || {};
   for (let i = start; i <= end; i++) {
     const x = all[i];
     if (skip.has(x.id) || x.mode === 'ex' || x.mode === 'ans' || (x.kind === 'h' && (x.set || x.answers))) continue;
@@ -204,7 +208,15 @@ function renderOrig(b, ctx) {
       case 'table': el = h('div', 'o-table', rich(html)); break;
       case 'list': el = h('div', 'o-list', rich(html)); break;
       case 'fig': el = (b.figs && b.figs[x.id]) ? svgFigure(b.figs[x.id], x.fig) : figureImg(x); break;
-      default: el = h('p', 'o-p', rich(html));
+      default: {
+        const tidy = html.replace(/\((<button[^>]*class="figref"[^>]*>[^<]*<\/button>)\)/g, '<span class="nw">($1)</span>');
+        const num = tidy.match(/^\((\d+)\)\s*/);
+        el = h('p', 'o-p' + (num ? ' o-num' : ''), num ? `<span class="o-n" aria-label="Example ${num[1]}">${num[1]}</span>${rich(tidy.slice(num[0].length))}` : rich(tidy));
+        if (key[x.id]) {
+          const lone = tidy.trim().match(/^\$([^$]+)\$([.,]?)$/);
+          el = h('div', 'o-key', `<span class="o-key-l">${esc(L(key[x.id]))}</span>` + (lone ? rich(`\\[${lone[1]}${lone[2]}\\]`) : `<p class="o-key-t">${rich(tidy)}</p>`));
+        }
+      }
     }
     el.dataset.b = x.id;
     if (x.kind === 'p' && i > start && all[i - 1].kind === 'h') el.classList.add('first');
