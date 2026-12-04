@@ -120,6 +120,7 @@ h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.15;margin:0}
 .o-text .katex{font-family:var(--serif);font-size:1em}
 .o-text .katex .mathnormal{font-family:var(--serif);font-style:italic}
 .o-text .katex-display{margin:.9em 0 1.05em;padding:.6em .8em;background:color-mix(in srgb,var(--ink) 3.5%,transparent);border-radius:8px}
+.d-text{display:block;margin:.2em 0}
 .o-key{margin:1.4em 0 1.5em;padding:.75em 1.1em .85em;background:color-mix(in srgb,var(--area) 8%,var(--card));border:1px solid color-mix(in srgb,var(--area) 38%,transparent);border-left:3px solid var(--area);border-radius:4px 10px 10px 4px}
 .o-key .katex-display{background:none;padding:0;margin:.35em 0 .1em;font-size:1.18em}
 .o-key-l{display:block;font:600 11.5px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:color-mix(in srgb,var(--area) 72%,var(--ink))}
@@ -311,6 +312,7 @@ body.print{background:#fff;color:#111;font:10.5pt/1.5 var(--serif);--bg:#fff;--i
 .print .o-n{position:static;font-size:.95em;margin-right:.35em;color:#b4441a}
 .print .o-n::after{display:none}
 .print .o-num{text-indent:0}
+.print .d-text{text-indent:0;margin:2pt 0}
 .print .o-text .katex-display{margin:5pt 0 6pt;padding:3pt 6pt;background:#f4f2ec;border-radius:3pt;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}
 .print .o-key{margin:9pt 0;padding:5pt 9pt 6pt;background:#fbf4e4;border:.6pt solid #e2c48a;border-left:2pt solid #c98a12;border-radius:2pt 5pt 5pt 2pt;text-indent:0;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .print .o-key .katex-display{background:none;padding:0;margin:2pt 0 0}
@@ -612,11 +614,28 @@ const UI = {
     check: 'Check', showAnswer: 'Show the answer', hideAnswer: 'Hide the answer', hint: 'Hint', answer: 'Answer', thompsonAnswer: "Thompson's answer",
     typeHere: 'Type your answer, e.g. 3x^2', youTyped: 'You typed', right: 'Right!', exercises: 'Exercises', try: 'Try it',
     reset: '↺ Reset', resetTitle: 'Put everything back as it was at the start', failed: 'This figure failed to start: ',
-    back: '← Back', next: 'Next →', figure: 'Figure', answers: 'Answers', blockFailed: 'Block failed: ',
+    example: 'Example', back: '← Back', next: 'Next →', figure: 'Figure', answers: 'Answers', blockFailed: 'Block failed: ',
     chComplete: 'Chapter complete.', bookComplete: 'You have finished the book!', onward: 'On to the next one.',
     typingHelp: 'Write powers with ^, fractions with /, roots as sqrt(x) or x^(1/2). Multiplication signs can be left out: 2ax means 2·a·x.',
     epigraph: 'What one fool can do, another can.', epigraphSrc: '(Ancient Simian Proverb.)',
     fullTitle: 'Being a very-simplest introduction to those beautiful methods of reckoning which are generally called by the terrifying names of the Differential Calculus and the Integral Calculus.',
+  },
+  ru: {
+    book: 'Математический анализ — это просто',
+    author: 'Сильванус Ф. Томпсон',
+    chapters: 'Главы', contents: 'Содержание', glossary: 'Словарь', terms: 'терминов', allTerms: 'Все термины →', reference: 'Справка',
+    filter: 'Найти термин…', noDef: 'Определения пока нет.', theme: 'Тема', themeNames: { auto: 'авто', light: 'светлая', dark: 'тёмная' },
+    chapter: 'Глава', minutes: 'мин', done: 'готово', solvedCount: 'упражнений и вопросов решено', saved: 'Прогресс хранится в этом браузере',
+    start: 'Начать читать', cont: 'Продолжить', printBook: 'Книга в PDF',
+    checkYourself: 'Проверьте себя', correct: 'Верно.', notQuite: 'Не совсем.', thinkAgain: 'Подумайте ещё и выберите другой вариант.', solved: 'Решено.',
+    check: 'Проверить', showAnswer: 'Показать ответ', hideAnswer: 'Скрыть ответ', hint: 'Подсказка', answer: 'Ответ', thompsonAnswer: 'Ответ Томпсона',
+    typeHere: 'Введите ответ, например 3x^2', youTyped: 'Вы ввели', right: 'Правильно!', exercises: 'Упражнения', try: 'Попробуйте',
+    reset: '↺ Сначала', resetTitle: 'Вернуть всё как было в начале', failed: 'Рисунок не запустился: ',
+    example: 'Пример', back: '← Назад', next: 'Дальше →', figure: 'Рис.', answers: 'Ответы', blockFailed: 'Блок не отрисовался: ',
+    chComplete: 'Глава пройдена.', bookComplete: 'Вы дочитали книгу!', onward: 'Дальше — следующая.',
+    typingHelp: 'Степень пишите через ^, дробь через /, корень как sqrt(x) или x^(1/2). Знак умножения можно опускать: 2ax значит 2·a·x.',
+    epigraph: 'Что может сделать один дурак, может и другой.', epigraphSrc: '(Древняя обезьянья пословица.)',
+    fullTitle: 'Самое простейшее введение в те прекрасные способы счёта, которые обычно называют устрашающими именами дифференциального и интегрального исчисления.',
   },
 };
 let lang = 'en';
@@ -674,7 +693,7 @@ function tex(src, display, paint) {
   }
   return out;
 }
-const UNIT_RE = /(\d\$?) +(?=(?:inch|inches|feet|foot|ft|yards?|miles?|seconds?|minutes?|hours?|days?|years?|lbs?|pounds?|shillings?|pence|degrees?|per cent|sq\.|cubic|cm|mm|metres?|grammes?)\b)/g;
+const UNIT_RE = /(\d\$?) +(?=(?:inch|inches|feet|foot|ft|yards?|miles?|seconds?|minutes?|hours?|days?|years?|lbs?|pounds?|shillings?|pence|degrees?|per cent|sq\.|cubic|cm|mm|metres?|grammes?|дюйм\p{L}*|фут\p{L}*|ярд\p{L}*|мил\p{L}*|секунд\p{L}*|минут\p{L}*|час\p{L}*|дн\p{L}*|день|лет|год\p{L}*|фунт\p{L}*|шиллинг\p{L}*|пенс\p{L}*|пенни|градус\p{L}*|процент\p{L}*|см|мм|метр\p{L}*|грамм\p{L}*)(?!\p{L}))/gu;
 function math(html, paint) {
   if (!html) return html;
   html = html.replace(UNIT_RE, (m, a) => a + ' ');
@@ -684,8 +703,23 @@ function math(html, paint) {
     if (m[0] === '$') return nwrap(tex(unesc(m.slice(1, -1)), false, paint));
     if (m.startsWith('\\(')) return nwrap(tex(unesc(m.slice(2, -2)), false, paint));
     if (m.startsWith('\\[')) return tex(unesc(m.slice(2, -2)), true, paint) + p;
+    if (env === 'align*') return splitAlign(m, paint) + p;
     return tex(unesc(m), true, paint) + p;
   });
+}
+/** Renders an align* whose rows that are only \text{…} become plain text lines between the formula blocks. */
+function splitAlign(src, paint) {
+  const rows = src.slice('\\begin{align*}'.length, -'\\end{align*}'.length).split(/\\\\/);
+  const out = [];
+  let group = [];
+  const flush = () => { if (group.length) out.push(tex(unesc(`\\begin{align*}${group.join('\\\\')}\\end{align*}`), true, paint)); group = []; };
+  for (const r of rows) {
+    const t = r.match(/^\s*\\text\{([\s\S]*)\}\s*(?:\\[;,!]|\\quad|\s)*$/);
+    if (t && !/&amp;|&(?!\w+;)/.test(r)) { flush(); out.push(`<span class="d-text">${math(t[1].trim(), paint)}</span>`); }
+    else if (r.trim()) group.push(r);
+  }
+  flush();
+  return out.join('');
 }
 const terms = s => String(s || '').replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, k, x) => `<button type="button" class="term" data-k="${esc(k.trim().toLowerCase())}">${x || k}</button>`);
 const rich = (s, paint) => math(terms(L(s)), paint);
@@ -751,8 +785,9 @@ function applyAutoTerms(html, seen) {
   if (!autoTerms.length) return html;
   const parts = html.split(/(<[^>]+>|\$[^$]+\$|\\\[[\s\S]*?\\\]|\\begin\{[\s\S]*?\\end\{[^}]+\})/);
   for (let i = 0; i < parts.length; i += 2) {
-    for (const [pat, key] of autoTerms) {
-      if (seen.has(key)) continue;
+    for (const [p0, key] of autoTerms) {
+      const pat = p0 instanceof RegExp || typeof p0 === 'string' ? p0 : p0[lang];
+      if (!pat || seen.has(key)) continue;
       const re = pat instanceof RegExp ? new RegExp(pat.source, pat.flags.replace('g', '')) : new RegExp(`\\b${pat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
       const m = parts[i].match(re);
       if (m) {
@@ -798,7 +833,7 @@ function renderOrig(b, ctx) {
       default: {
         const tidy = html.replace(/\((<button[^>]*class="figref"[^>]*>[^<]*<\/button>)\)/g, '<span class="nw">($1)</span>');
         const num = tidy.match(/^\((\d+)\)\s*/);
-        el = h('p', 'o-p' + (num ? ' o-num' : ''), num ? `<span class="o-n" aria-label="Example ${num[1]}">${num[1]}</span>${rich(tidy.slice(num[0].length))}` : rich(tidy));
+        el = h('p', 'o-p' + (num ? ' o-num' : ''), num ? `<span class="o-n" aria-label="${t('example')} ${num[1]}">${num[1]}</span>${rich(tidy.slice(num[0].length))}` : rich(tidy));
         if (key[x.id]) {
           const lone = tidy.trim().match(/^\$([^$]+)\$([.,]?)$/);
           el = h('div', 'o-key', `<span class="o-key-l">${esc(L(key[x.id]))}</span>` + (lone ? rich(`\\[${lone[1]}${lone[2]}\\]`) : `<p class="o-key-t">${rich(tidy)}</p>`));
@@ -899,7 +934,7 @@ function answerRow(opt) {
   const line = h('div', 'ans-line');
   const inp = h('input', 'ans-in');
   inp.type = 'text'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('autocapitalize', 'off');
-  inp.placeholder = opt.placeholder || t('typeHere');
+  inp.placeholder = L(opt.placeholder) || t('typeHere');
   inp.value = store.typed[opt.key] || '';
   const go = h('button', 'btn', t('check'));
   line.append(inp, go);
@@ -1001,7 +1036,7 @@ const easeOut = x => 1 - Math.pow(1 - x, 3);
 let themeFigs = [];
 function widgetAPI(el, own, paint = true) {
   const wr = s => rich(s, paint);
-  const api = { css, h, esc, rich: wr, tex: (s, d) => tex(s, !!d, paint), math: s => math(s, paint), print: PRINT() };
+  const api = { css, h, esc, rich: wr, tex: (s, d) => tex(s, !!d, paint), math: s => math(s, paint), print: PRINT(), lang, L };
   api.fig = (parent, draw, opt = {}) => {
     const box = h('div', 'fig');
     box.style.height = (opt.height || 320) + 'px';
@@ -1308,7 +1343,7 @@ function refreshSidebar() {
     <div class="overall"><div class="bar"><i style="width:${total[1] ? (100 * total[0] / total[1]).toFixed(1) : 0}%"></i></div><span>${total[0]} / ${total[1]} ${t('solvedCount')}</span><div class="sync">${t('saved')}</div></div>
     ${partsOf().map(p => `<div class="part"><div class="pn">${esc(p.name)}</div>${p.items.map(l => `<a class="li${cur === 'ch:' + l.id ? ' on' : ''}" href="${lessonHref(l.id)}">${ring(lessonProgress(l))}<span class="n">${numLabel(l)}</span><span class="t">${esc(L(l.title))}</span></a>`).join('')}</div>`).join('')}
     <div class="part"><div class="pn">${t('reference')}</div><a class="li${cur === 'glossary' ? ' on' : ''}" href="${GLOSSARY_HREF}"><span class="n">Aa</span><span class="t">${t('glossary')} (${Object.keys(glossary).length} ${t('terms')})</span></a></div>
-    <div class="side-foot"><button class="btn ghost" id="themeBtn">${t('theme')}: ${t('themeNames')[document.documentElement.dataset.theme || 'auto']}</button>${Object.keys(texts).length > 1 ? `<button class="btn ghost" id="langBtn">${lang.toUpperCase()}</button>` : ''}</div>`;
+    <div class="side-foot"><button class="btn ghost" id="themeBtn">${t('theme')}: ${t('themeNames')[document.documentElement.dataset.theme || 'auto']}</button>${Object.keys(texts).length > 1 ? `<button class="btn ghost" id="langBtn" lang="${nextLang()}">${({ en: 'English', ru: 'Русский' })[nextLang()] || nextLang().toUpperCase()}</button>` : ''}</div>`;
   $('#themeBtn', sideEl).onclick = () => {
     const order = ['auto', 'light', 'dark'], curT = document.documentElement.dataset.theme || 'auto';
     const next = order[(order.indexOf(curT) + 1) % 3];
@@ -1320,8 +1355,7 @@ function refreshSidebar() {
   };
   const lb = $('#langBtn', sideEl);
   if (lb) lb.onclick = () => {
-    const ls = Object.keys(texts);
-    lang = ls[(ls.indexOf(lang) + 1) % ls.length];
+    lang = nextLang();
     try { localStorage.setItem(LS_KEY + '.lang', lang); } catch (e) {}
     document.documentElement.lang = lang;
     route();
@@ -1363,8 +1397,9 @@ function showGlossary() {
   const inp = h('input', 'gl-search'); inp.placeholder = t('filter'); inp.type = 'search';
   s.append(inp);
   const list = h('dl', 'gl');
-  const keys = Object.keys(glossary).sort();
-  const paint = q => { list.innerHTML = keys.filter(k => !q || k.includes(q) || String(L(glossary[k])).toLowerCase().includes(q)).map(k => `<dt id="g-${esc(k)}">${esc(k)}</dt><dd>${rich(glossary[k])}</dd>`).join(''); };
+  const name = k => (glossary[k] && glossary[k].term && glossary[k].term[lang]) || k;
+  const keys = Object.keys(glossary).sort((a, b) => name(a).localeCompare(name(b), lang));
+  const paint = q => { list.innerHTML = keys.filter(k => !q || name(k).toLowerCase().includes(q) || String(L(glossary[k])).toLowerCase().includes(q)).map(k => `<dt id="g-${esc(k)}">${esc(name(k))}</dt><dd>${rich(glossary[k])}</dd>`).join(''); };
   inp.oninput = () => paint(inp.value.trim().toLowerCase());
   paint('');
   s.append(list);
@@ -1462,8 +1497,10 @@ function showPrint() {
   }));
 }
 
+function nextLang() { const ls = Object.keys(texts); return ls[(ls.indexOf(lang) + 1) % ls.length]; }
 function route() {
   dispose();
+  document.title = t('book');
   const r = currentRoute();
   if (r.kind === 'print') return showPrint();
   if (r.kind === 'lesson') showLesson(r.id);
@@ -1513,37 +1550,42 @@ Course.text("01","en",{"key":"01","title":"To deliver you from the Preliminary T
 Course.text("02","en",{"key":"02","title":"On Different Degrees of Smallness","blocks":[{"id":"b1","kind":"p","html":"We shall find that in our processes of calculation we have to deal with small quantities of various degrees of smallness."},{"id":"b2","kind":"p","html":"We shall have also to learn under what circumstances we may consider small quantities to be so minute that we may omit them from consideration. Everything depends upon relative minuteness."},{"id":"b3","kind":"p","html":"Before we fix any rules let us think of some familiar cases. There are $60$ minutes in the hour, $24$ hours in the day, $7$ days in the week. There are therefore $1440$ minutes in the day and $10080$ minutes in the week."},{"id":"b4","kind":"p","html":"Obviously $1$ minute is a very small quantity of time compared with a whole week. Indeed, our forefathers considered it small as compared with an hour, and called it “one minùte,” meaning a minute fraction–namely one sixtieth–of an hour. When they came to require still smaller subdivisions of time, they divided each minute into $60$ still smaller parts, which, in Queen Elizabeth's days, they called “second minùtes” (<i>i.e.:</i> small quantities of the second order of minuteness). Nowadays we call these small quantities of the second order of smallness “seconds.” But few people know <i>why</i> they are so called."},{"id":"b5","kind":"p","html":"Now if one minute is so small as compared with a whole day, how much smaller by comparison is one second!"},{"id":"b6","kind":"p","html":"Again, think of a farthing as compared with a sovereign: it is barely worth more than $\\frac{1}{1000}$ part. A farthing more or less is of precious little importance compared with a sovereign: it may certainly be regarded as a <i>small</i> quantity. But compare a farthing with £$1000$: relatively to this greater sum, the farthing is of no more importance than $\\frac{1}{1000}$ of a farthing would be to a sovereign. Even a golden sovereign is relatively a negligible quantity in the wealth of a millionaire."},{"id":"b7","kind":"p","html":"Now if we fix upon any numerical fraction as constituting the proportion which for any purpose we call relatively small, we can easily state other fractions of a higher degree of smallness. Thus if, for the purpose of time, $\\frac{1}{60}$ be called a <i>small</i> fraction, then $\\frac{1}{60}$ of $\\frac{1}{60}$ (being a <i>small</i> fraction of a <i>small</i> fraction) may be regarded as a <i>small quantity of the second order</i> of smallness.*","anchors":["smallness"]},{"id":"b8","kind":"fn","html":"*The mathematicians talk about the second order of “magnitude” (<i>i.e.:</i> greatness) when they really mean second order of <i>smallness</i>. This is very confusing to beginners."},{"id":"b9","kind":"p","html":"Or, if for any purpose we were to take $1$ per cent. (<i>i.e.:</i> $\\frac{1}{100}$) as a <i>small</i> fraction, then $1$ per cent. of $1$ per cent. (<i>i.e.:</i> $\\frac{1}{10,000}$) would be a small fraction of the second order of smallness; and $\\frac{1}{1,000,000}$ would be a small fraction of the third order of smallness, being $1$ per cent. of $1$ per cent. of $1$ per cent.","anchors":["fn1-top"]},{"id":"b10","kind":"p","html":"Lastly, suppose that for some very precise purpose we should regard $\\frac{1}{1,000,000}$ as “small.” Thus, if a first-rate chronometer is not to lose or gain more than half a minute in a year, it must keep time with an accuracy of $1$ part in $1,051,200$. Now if, for such a purpose, we regard $\\frac{1}{1,000,000}$ (or one millionth) as a small quantity, then $\\frac{1}{1,000,000}$ of $\\frac{1}{1,000,000}$, that is $\\frac{1}{1,000,000,000,000}$ (or one billionth) will be a small quantity of the second order of smallness, and may be utterly disregarded, by comparison."},{"id":"b11","kind":"p","html":"Then we see that the smaller a small quantity itself is, the more negligible does the corresponding small quantity of the second order become. Hence we know that <i>in all cases we are justified in neglecting the small quantities of the second–or third (or higher)–orders</i>, if only we take the small quantity of the first order small enough in itself."},{"id":"b12","kind":"p","html":"But, it must be remembered, that small quantities if they occur in our expressions as factors multiplied by some other factor, may become important if the other factor is itself large. Even a farthing becomes important if only it is multiplied by a few hundred."},{"id":"b13","kind":"p","html":"Now in the calculus we write $dx$ for a little bit of $x$. These things such as $dx$, and $du$, and $dy$, are called “differentials,” the differential of $x$, or of $u$, or of $y$, as the case may be. [You <i>read</i> them as <i>dee-eks</i>, or <i>dee-you</i>, or <i>dee-wy</i>.] If $dx$ be a small bit of $x$, and relatively small of itself, it does not follow that such quantities as $x · dx$, or $x^2\\, dx$, or $a^x\\, dx$ are negligible. But $dx × dx$ would be negligible, being a small quantity of the second order."},{"id":"b14","kind":"p","html":"A very simple example will serve as illustration."},{"id":"b15","kind":"p","html":"Let us think of $x$ as a quantity that can grow by a small amount so as to become $x + dx$, where $dx$ is the small increment added by growth. The square of this is $x^2 + 2x · dx + (dx)^2$. The second term is not negligible because it is a first-order quantity; while the third term is of the second order of smallness, being a bit of, a bit of $x^2$. Thus if we took $dx$ to mean numerically, say, $\\frac{1}{60}$ of $x$, then the second term would be $\\frac{2}{60}$ of $x^2$, whereas the third term would be $\\frac{1}{3600}$ of $x^2$. This last term is clearly less important than the second. But if we go further and take $dx$ to mean only $\\frac{1}{1000}$ of $x$, then the second term will be $\\frac{2}{1000}$ of $x^2$, while the third term will be only $\\frac{1}{1,000,000}$ of $x^2$."},{"id":"b16","kind":"fig","src":"018a.png","fig":"f1","html":""},{"id":"b17","kind":"fig","src":"019a.png","fig":"f2","html":""},{"id":"b18","kind":"p","html":"Geometrically this may be depicted as follows: Draw a square (<button type=\"button\" class=\"figref\" data-fig=\"f1\">Figure 1</button>) the side of which we will take to represent $x$. Now suppose the square to grow by having a bit $dx$ added to its size each way. The enlarged square is made up of the original square $x^2$, the two rectangles at the top and on the right, each of which is of area $x · dx$ (or together $2x · dx$), and the little square at the top right-hand corner which is $(dx)^2$. In <button type=\"button\" class=\"figref\" data-fig=\"f2\">Figure 2</button> we have taken $dx$ as quite a big fraction of $x$–about $\\frac{1}{5}$. But suppose we had taken it only $\\frac{1}{100}$–about the thickness of an inked line drawn with a fine pen. Then the little corner square will have an area of only $\\frac{1}{10,000}$ of $x^2$, and be practically invisible. Clearly $(dx)^2$ is negligible if only we consider the increment $dx$ to be itself small enough."},{"id":"b19","kind":"fig","src":"019b.png","fig":"f3","html":""},{"id":"b20","kind":"p","html":"Let us consider a simile."},{"id":"b21","kind":"p","html":"Suppose a millionaire were to say to his secretary: next week I will give you a small fraction of any money that comes in to me. Suppose that the secretary were to say to his boy: I will give you a small fraction of what I get. Suppose the fraction in each case to be $\\frac{1}{100}$ part. Now if Mr. Millionaire received during the next week £$1000$, the secretary would receive £$10$ and the boy $2$ shillings. Ten pounds would be a small quantity compared with £$1000$; but two shillings is a small small quantity indeed, of a very secondary order. But what would be the disproportion if the fraction, instead of being $\\frac{1}{100}$, had been settled at $\\frac{1}{1000}$ part? Then, while Mr. Millionaire got his £$1000$, Mr. Secretary would get only £$1$, and the boy less than one farthing!"},{"id":"b22","kind":"p","html":"The witty Dean Swift* once wrote:"},{"id":"b23","kind":"verse","html":"So, Nat'ralists observe, a Flea\nHath smaller Fleas that on him prey.\nAnd these have smaller Fleas to bite 'em,\nAnd so proceed ad infinitum.\""},{"id":"b24","kind":"fn","html":"<i>*On Poetry: a Rhapsody</i> (p. 20), printed 1733–usually misquoted."},{"id":"b25","kind":"p","html":"An ox might worry about a flea of ordinary size–a small creature of the first order of smallness. But he would probably not trouble himself about a flea's flea; being of the second order of smallness, it would be negligible. Even a gross of fleas' fleas would not be of much account to the ox."}]});
 Course.text("03","en",{"key":"03","title":"On Relative Growings","blocks":[{"id":"b1","kind":"p","html":"All through the calculus we are dealing with quantities that are growing, and with rates of growth. We classify all quantities into two classes: <i>constants</i> and <i>variables</i>. Those which we regard as of fixed value, and call <i>constants</i>, we generally denote algebraically by letters from the beginning of the alphabet, such as $a$, $b$, or $c$; while those which we consider as capable of growing, or (as mathematicians say) of “varying,” we denote by letters from the end of the alphabet, such as $x$, $y$, $z$, $u$, $v$, $w$, or sometimes $t$."},{"id":"b2","kind":"p","html":"Moreover, we are usually dealing with more than one variable at once, and thinking of the way in which one variable depends on the other: for instance, we think of the way in which the height reached by a projectile depends on the time of attaining that height. Or we are asked to consider a rectangle of given area, and to enquire how any increase in the length of it will compel a corresponding decrease in the breadth of it. Or we think of the way in which any variation in the slope of a ladder will cause the height that it reaches, to vary."},{"id":"b3","kind":"p","html":"Suppose we have got two such variables that depend one on the other. An alteration in one will bring about an alteration in the other, <i>because</i> of this dependence. Let us call one of the variables $x$, and the other that depends on it $y$."},{"id":"b4","kind":"p","html":"Suppose we make $x$ to vary, that is to say, we either alter it or imagine it to be altered, by adding to it a bit which we call $dx$. We are thus causing $x$ to become $x + dx$. Then, because $x$ has been altered, $y$ will have altered also, and will have become $y + dy$. Here the bit $dy$ may be in some cases positive, in others negative; and it won't (except by a miracle) be the same size as $dx$."},{"id":"b5","kind":"fig","src":"022a.png","fig":"f4","html":""},{"id":"b6","kind":"p","html":"<i>Take two examples.</i>"},{"id":"b7","kind":"p","html":"(1) Let $x$ and $y$ be respectively the base and the height of a right-angled triangle (<button type=\"button\" class=\"figref\" data-fig=\"f4\">Figure 4</button>), of which the slope of the other side is fixed at $30°$. If we suppose this triangle to expand and yet keep its angles the same as at first, then, when the base grows so as to become $x + dx$, the height becomes $y + dy$. Here, increasing $x$ results in an increase of $y$. The little triangle, the height of which is $dy$, and the base of which is $dx$, is similar to the original triangle; and it is obvious that the value of the ratio $\\dfrac{dy}{dx}$ is the same as that of the ratio $\\dfrac{y}{x}$. As the angle is $30°$ it will be seen that here \\[ \\frac{dy}{dx} = \\frac{1}{1.73}. \\]"},{"id":"b8","kind":"p","html":"(2) Let $x$ represent, in <button type=\"button\" class=\"figref\" data-fig=\"f5\">Figure 5</button>, the horizontal distance, from a wall, of the bottom end of a ladder, $AB$, of fixed length; and let $y$ be the height it reaches up the wall. Now $y$ clearly depends on $x$. It is easy to see that, if we pull the bottom end $A$ a bit further from the wall, the top end $B$ will come down a little lower. Let us state this in scientific language. If we increase $x$ to $x + dx$, then $y$ will become $y - dy$; that is, when $x$ receives a positive increment, the increment which results to $y$ is negative."},{"id":"b9","kind":"fig","src":"023a.png","fig":"f5","html":""},{"id":"b10","kind":"p","html":"Yes, but how much? Suppose the ladder was so long that when the bottom end $A$ was $19$ inches from the wall the top end $B$ reached just $15$ feet from the ground. Now, if you were to pull the bottom end out $1$ inch more, how much would the top end come down? Put it all into inches: $x = 19$ inches, $y = 180$ inches. Now the increment of $x$ which we call $dx$, is $1$ inch: or $x + dx = 20$ inches."},{"id":"b11","kind":"p","html":"How much will $y$ be diminished? The new height will be $y - dy$. If we work out the height by Euclid I. 47, then we shall be able to find how much $dy$ will be. The length of the ladder is \\[ \\sqrt{ (180)^2 + (19)^2 } = 181 \\text{ inches}. \\] Clearly then, the new height, which is $y - dy$, will be such that \\begin{align*} (y - dy)^2 &amp;= (181)^2 - (20)^2 = 32761 - 400 = 32361, \\\\ y - dy &amp;= \\sqrt{32361} = 179.89 \\text{ inches}. \\end{align*} Now $y$ is $180$, so that $dy$ is $180 - 179.89 = 0.11$ inch."},{"id":"b12","kind":"p","html":"So we see that making $dx$ an increase of $1$ inch has resulted in making $dy$ a decrease of $0.11$ inch."},{"id":"b13","kind":"p","html":"And the ratio of $dy$ to $dx$ may be stated thus: \\[ \\frac{dy}{dx} = - \\frac{0.11}{1}. \\]"},{"id":"b14","kind":"p","html":"It is also easy to see that (except in one particular position) $dy$ will be of a different size from $dx$."},{"id":"b15","kind":"p","html":"Now right through the differential calculus we are hunting, hunting, hunting for a curious thing, a mere ratio, namely, the proportion which $dy$ bears to $dx$ when both of them are indefinitely small."},{"id":"b16","kind":"p","html":"It should be noted here that we can only find this ratio $\\dfrac{dy}{dx}$ when $y$ and $x$ are related to each other in some way, so that whenever $x$ varies $y$ does vary also. For instance, in the first example just taken, if the base $x$ of the triangle be made longer, the height $y$ of the triangle becomes greater also, and in the second example, if the distance $x$ of the foot of the ladder from the wall be made to increase, the height $y$ reached by the ladder decreases in a corresponding manner, slowly at first, but more and more rapidly as $x$ becomes greater. In these cases the relation between $x$ and $y$ is perfectly definite, it can be expressed mathematically, being $\\dfrac{y}{x} = \\tan 30°$ and $x^2 + y^2 = l^2$ (where $l$ is the length of the ladder) respectively, and $\\dfrac{dy}{dx}$ has the meaning we found in each case."},{"id":"b17","kind":"p","html":"If, while $x$ is, as before, the distance of the foot of the ladder from the wall, $y$ is, instead of the height reached, the horizontal length of the wall, or the number of bricks in it, or the number of years since it was built, any change in $x$ would naturally cause no change whatever in $y$; in this case $\\dfrac{dy}{dx}$ has no meaning whatever, and it is not possible to find an expression for it. Whenever we use differentials $dx$, $dy$, $dz$, etc., the existence of some kind of relation between $x$, $y$, $z$, etc., is implied, and this relation is called a “function” in $x$, $y$, $z$, etc.; the two expressions given above, for instance, namely $\\dfrac{y}{x} = \\tan 30°$ and $x^2 + y^2 = l^2$, are functions of $x$ and $y$. Such expressions contain implicitly (that is, contain without distinctly showing it) the means of expressing either $x$ in terms of $y$ or $y$ in terms of $x$, and for this reason they are called <i>implicit functions</i> in $x$ and $y$; they can be respectively put into the forms \\begin{align*} y &amp;= x \\tan 30° \\quad\\text{or}\\quad x = \\frac{y}{\\tan 30°} \\\\ \\text{and}\\; y &amp;= \\sqrt{ l^2 - x^2} \\quad\\text{or}\\quad x = \\sqrt{ l^2 - y^2}. \\end{align*}","anchors":["function"]},{"id":"b18","kind":"p","html":"These last expressions state explicitly (that is, distinctly) the value of $x$ in terms of $y$, or of $y$ in terms of $x$, and they are for this reason called <i>explicit functions</i> of $x$ or $y$. For example $x^2 + 3 = 2y - 7$ is an implicit function in $x$ and $y$; it may be written $y = \\dfrac{x^2 + 10}{2}$ (explicit function of $x$) or $x = \\sqrt{2y - 10}$ (explicit function of $y$). We see that an explicit function in $x$, $y$, $z$, etc., is simply something the value of which changes when $x$, $y$, $z$, etc., are changing, either one at the time or several together. Because of this, the value of the explicit function is called the <i>dependent variable</i>, as it depends on the value of the other variable quantities in the function; these other variables are called the <i>independent variables</i> because their value is not determined from the value assumed by the function. For example, if $u = x^2 \\sin \\theta$, $x$ and $\\theta$ are the independent variables, and $u$ is the dependent variable.","anchors":["indvar"]},{"id":"b19","kind":"p","html":"Sometimes the exact relation between several quantities $x$, $y$, $z$ either is not known or it is not convenient to state it; it is only known, or convenient to state, that there is some sort of relation between these variables, so that one cannot alter either $x$ or $y$ or $z$ singly without affecting the other quantities; the existence of a function in $x$, $y$, $z$ is then indicated by the notation $F(x, y, z)$ (implicit function) or by $x = F(y, z)$, $y = F(x, z)$ or $z = F(x, y)$ (explicit function). Sometimes the letter $f$ or $\\phi$ is used instead of $F$, so that $y = F(x)$, $y = f(x)$ and $y = \\phi(x)$ all mean the same thing, namely, that the value of $y$ depends on the value of $x$ in some way which is not stated.","anchors":["notation"]},{"id":"b20","kind":"p","html":"We call the ratio $\\dfrac{dy}{dx}$ “the <i>differential coefficient</i> of $y$ with respect to $x$.” It is a solemn scientific name for this very simple thing. But we are not going to be frightened by solemn names, when the things themselves are so easy. Instead of being frightened we will simply pronounce a brief curse on the stupidity of giving long crack-jaw names; and, having relieved our minds, will go on to the simple thing itself, namely the ratio $\\dfrac{dy}{dx}$."},{"id":"b21","kind":"p","html":"In ordinary algebra which you learned at school, you were always hunting after some unknown quantity which you called $x$ or $y$; or sometimes there were two unknown quantities to be hunted for simultaneously. You have now to learn to go hunting in a new way; the fox being now neither $x$ nor $y$. Instead of this you have to hunt for this curious cub called $\\dfrac{dy}{dx}$. The process of finding the value of $\\dfrac{dy}{dx}$ is called “differentiating.” But, remember, what is wanted is the value of this ratio when both $dy$ and $dx$ are themselves indefinitely small. The true value of the differential coefficient is that to which it approximates in the limiting case when each of them is considered as infinitesimally minute."},{"id":"b22","kind":"p","html":"Let us now learn how to go in quest of $\\dfrac{dy}{dx}$."},{"id":"b23","kind":"h","level":2,"html":"NOTE TO CHAPTER III."},{"id":"b24","kind":"h","level":2,"html":"How to read Differentials."},{"id":"b25","kind":"p","html":"It will never do to fall into the schoolboy error of thinking that $dx$ means $d$ times $x$, for $d$ is not a factor–it means “an element of” or “a bit of” whatever follows. One reads $dx$ thus: “dee-eks.”"},{"id":"b26","kind":"p","html":"In case the reader has no one to guide him in such matters it may here be simply said that one reads differential coefficients in the following way. The differential coefficient $\\dfrac{dy}{dx}$ is read “<i>dee-wy by dee-eks,</i>” or “<i>dee-wy over dee-eks.</i>”<br> So also $\\dfrac{du}{dt}$ is read “<i>dee-you by dee-tee.</i>”"},{"id":"b27","kind":"p","html":"Second differential coefficients will be met with later on. They are like this: $\\dfrac{d^2 y}{dx^2};$ <i>which is read “dee-two-wy over dee-eks-squared,”</i> and it means that the operation of differentiating $y$ with respect to $x$ has been (or has to be) performed twice over."},{"id":"b28","kind":"p","html":"Another way of indicating that a function has been differentiated is by putting an accent to the symbol of the function. Thus if $y=F(x)$, which means that $y$ is some unspecified function of $x$ (see here), we may write $F'(x)$ instead of $\\dfrac{d\\bigl(F(x)\\bigr)}{dx}$. Similarly, $F''(x)$ will mean that the original function $F(x)$ has been differentiated twice over with respect to $x$."}]});
 Course.text("04","en",{"key":"04","title":"Simplest Cases","blocks":[{"id":"b1","kind":"p","html":"Now let us see how, on first principles, we can differentiate some simple algebraical expression."},{"id":"b2","kind":"h","level":3,"html":"Case 1"},{"id":"b3","kind":"p","html":"Let us begin with the simple expression $y=x^2$. Now remember that the fundamental notion about the calculus is the idea of <i>growing</i>. Mathematicians call it <i>varying</i>. Now as $y$ and $x^2$ are equal to one another, it is clear that if $x$ grows, $x^2$ will also grow. And if $x^2$ grows, then $y$ will also grow. What we have got to find out is the proportion between the growing of $y$ and the growing of $x$. In other words our task is to find out the ratio between $dy$ and $dx$, or, in brief, to find the value of $\\dfrac{dy}{dx}$."},{"id":"b4","kind":"p","html":"Let $x$, then, grow a little bit bigger and become $x + dx$; similarly, $y$ will grow a bit bigger and will become $y + dy$. Then, clearly, it will still be true that the enlarged $y$ will be equal to the square of the enlarged $x$. Writing this down, we have: \\begin{align*} y + dy &amp;= (x + dx)^2.\\\\ \\text{Doing the squaring we get:}\\;\\\\ y + dy &amp;= x^2 + 2x · dx+(dx)^2. \\end{align*}"},{"id":"b5","kind":"p","html":"What does $(dx)^2$ mean? Remember that $dx$ meant a bit–a little bit–of $x$. Then $(dx)^2$ will mean a little bit of a little bit of $x$; that is, as explained above (here), it is a small quantity of the second order of smallness. It may therefore be discarded as quite inconsiderable in comparison with the other terms. Leaving it out, we then have: \\begin{align*} y + dy &amp;= x^2 + 2x · dx. \\\\ \\text{Now $y=x^2$; so let us subtract this from the equation and we have left}\\;\\\\ dy &amp;= 2x · dx. \\\\ \\text{ Dividing across by $dx$, we find}\\;\\\\ \\frac{dy}{dx} &amp;= 2x. \\end{align*}","anchors":["diffexample"]},{"id":"b6","kind":"p","html":"Now <i>this</i>* is what we set out to find. The ratio of the growing of $y$ to the growing of $x$ is, in the case before us, found to be $2x$."},{"id":"b7","kind":"fn","html":"*<i>Note</i>–This ratio $\\dfrac{dy}{dx}$ is the result of differentiating $y$ with respect to $x$. Differentiating means finding the differential coefficient. Suppose we had some other function of $x$, as, for example, $u = 7x^2 + 3$. Then if we were told to differentiate this with respect to $x$, we should have to find $\\dfrac{du}{dx}$, or, what is the same thing, $\\dfrac{d(7x^2 + 3)}{dx}$. On the other hand, we may have a case in which time was the independent variable (see here), such as this: $y = b + \\frac{1}{2} at^2$. Then, if we were told to differentiate it, that means we must find its differential coefficient with respect to $t$. So that then our business would be to try to find $\\dfrac{dy}{dt}$, that is, to find $\\dfrac{d(b + \\frac{1}{2} at^2)}{dt}$."},{"id":"b8","kind":"p","html":"<i>Numerical example.</i>"},{"id":"b9","kind":"p","html":"Suppose $x=100$ and $\\therefore y=10,000$. Then let $x$ grow till it becomes $101$ (that is, let $dx=1$). Then the enlarged $y$ will be $101 × 101 = 10,201$. But if we agree that we may ignore small quantities of the second order, $1$ may be rejected as compared with $10,000$; so we may round off the enlarged $y$ to $10,200$. $y$ has grown from $10,000$ to $10,200$; the bit added on is $dy$, which is therefore $200$."},{"id":"b10","kind":"p","html":"$\\dfrac{dy}{dx} = \\dfrac{200}{1} = 200$. According to the algebra-working of the previous paragraph, we find $\\dfrac{dy}{dx} = 2x$. And so it is; for $x=100$ and $2x=200$."},{"id":"b11","kind":"p","html":"But, you will say, we neglected a whole unit."},{"id":"b12","kind":"p","html":"Well, try again, making $dx$ a still smaller bit."},{"id":"b13","kind":"p","html":"Try $dx=\\frac{1}{10}$. Then $x+dx=100.1$, and \\[ (x+dx)^2 = 100.1 × 100.1 = 10,020.01. \\]"},{"id":"b14","kind":"p","html":"Now the last figure $1$ is only one-millionth part of the $10,000$, and is utterly negligible; so we may take $10,020$ without the little decimal at the end. And this makes $dy=20$; and $\\dfrac{dy}{dx} = \\dfrac{20}{0.1} = 200$, which is still the same as $2x$."},{"id":"b15","kind":"h","level":3,"html":"Case 2"},{"id":"b16","kind":"p","html":"Try differentiating $y = x^3$ in the same way."},{"id":"b17","kind":"p","html":"We let $y$ grow to $y+dy$, while $x$ grows to $x+dx$."},{"id":"b18","kind":"p","html":"Then we have \\[ y + dy = (x + dx)^3. \\]"},{"id":"b19","kind":"p","html":"Doing the cubing we obtain \\[ y + dy = x^3 + 3x^2 · dx + 3x(dx)^2+(dx)^3. \\]"},{"id":"b20","kind":"p","html":"Now we know that we may neglect small quantities of the second and third orders; since, when $dy$ and $dx$ are both made indefinitely small, $(dx)^2$ and $(dx)^3$ will become indefinitely smaller by comparison. So, regarding them as negligible, we have left: \\[ y + dy=x^3+3x^2 · dx. \\]"},{"id":"b21","kind":"p","html":"But $y=x^3$; and, subtracting this, we have: \\begin{align*} dy &amp;= 3x^2 · dx, \\\\ \\text{ and}\\; \\frac{dy}{dx} &amp;= 3x^2. \\end{align*}"},{"id":"b22","kind":"h","level":3,"html":"Case 3"},{"id":"b23","kind":"p","html":"Try differentiating $y=x^4$. Starting as before by letting both $y$ and $x$ grow a bit, we have: \\begin{align*} y + dy &amp;= (x+dx)^4. \\\\ \\end{align*} Working out the raising to the fourth power, we get \\begin{align*} y + dy &amp;= x^4 + 4x^3\\, dx + 6x^2(dx)^2 + 4x(dx)^3+(dx)^4. \\\\ \\end{align*} Then striking out the terms containing all the higher powers of $dx$, as being negligible by comparison, we have \\begin{align*} y + dy &amp;= x^4+4x^3\\, dx. \\\\ \\end{align*} Subtracting the original $y=x^4$, we have left \\begin{align*} dy &amp;= 4x^3\\, dx, \\\\ \\text{ and}\\; \\frac{dy}{dx} &amp;= 4x^3. \\end{align*}"},{"id":"b24","kind":"p","html":"Now all these cases are quite easy. Let us collect the results to see if we can infer any general rule. Put them in two columns, the values of $y$ in one and the corresponding values found for $\\dfrac{dy}{dx}$ in the other: thus"},{"id":"b25","kind":"table","html":"<table><tr><th>$y$</th><th>$\\frac{dy}{dx}$</th></tr><tr><td>$x^2$</td><td>$2x$</td></tr><tr><td>$x^3$</td><td>$3x^2$</td></tr><tr><td>$x^4$</td><td>$4x^3$</td></tr></table>","mode":"text","set":""},{"id":"b26","kind":"p","html":"Just look at these results: the operation of differentiating appears to have had the effect of diminishing the power of $x$ by $1$ (for example in the last case reducing $x^4$ to $x^3$), and at the same time multiplying by a number (the same number in fact which originally appeared as the power). Now, when you have once seen this, you might easily conjecture how the others will run. You would expect that differentiating $x^5$ would give $5x^4$, or differentiating $x^6$ would give $6x^5$. If you hesitate, try one of these, and see whether the conjecture comes right.","anchors":["diffrule1"]},{"id":"b27","kind":"p","html":"Try $y = x^5$. \\begin{align*} \\text{ Then}\\; y+dy &amp;= (x+dx)^5 \\\\ &amp;= x^5 + 5x^4\\, dx + 10x^3(dx)^2 + 10x^2(dx)^3 \\\\ &amp;\\phantom{{}= x^5 + 5x^4\\, dx} + 5x(dx)^4 + (dx)^5. \\end{align*}"},{"id":"b28","kind":"p","html":"Neglecting all the terms containing small quantities of the higher orders, we have left \\begin{align*} y + dy &amp;= x^5 + 5x^4\\, dx, \\\\ \\text{ and subtracting}\\; y &amp;= x^5 \\text{ leaves us} \\\\ dy &amp;= 5x^4\\, dx, \\\\ \\text{whence}\\; \\frac{dy}{dx} &amp;= 5x^4, \\text{ exactly as we supposed.} \\end{align*}"},{"id":"b29","kind":"p","html":"Following out logically our observation, we should conclude that if we want to deal with any higher power,–call it $n$–we could tackle it in the same way."},{"id":"b30","kind":"p","html":"Let $y = x^n,$"},{"id":"b31","kind":"p","html":"then, we should expect to find that"},{"id":"b32","kind":"p","html":"$\\frac{dy}{dx} = nx^{(n-1)}$."},{"id":"b33","kind":"p","html":"For example, let $n=8$, then $y=x^8$; and differentiating it would give $\\dfrac{dy}{dx} = 8x^7$."},{"id":"b34","kind":"p","html":"And, indeed, the rule that differentiating $x^n$ gives as the result $nx^{n-1}$ is true for all cases where $n$ is a whole number and positive. [Expanding $(x + dx)^n$ by the binomial theorem will at once show this.] But the question whether it is true for cases where $n$ has negative or fractional values requires further consideration."},{"id":"b35","kind":"p","html":"<i>Case of a negative power.</i>"},{"id":"b36","kind":"p","html":"Let $y = x^{-2}$. Then proceed as before: \\begin{align*} y+dy &amp;= (x+dx)^{-2} \\\\ &amp;= x^{-2} \\left(1 + \\frac{dx}{x}\\right)^{-2}. \\end{align*} Expanding this by the binomial theorem (see here), we get \\begin{align*} &amp;=x^{-2} \\left[1 - \\frac{2\\, dx}{x} + \\frac{2(2+1)}{1×2} \\left(\\frac{dx}{x}\\right)^2 - \\text{etc.}\\right] \\\\ &amp;=x^{-2} - 2x^{-3} · dx + 3x^{-4}(dx)^2 - 4x^{-5}(dx)^3 + \\text{etc.} \\\\ \\end{align*} So, neglecting the small quantities of higher orders of smallness, we have: \\begin{align*} y + dy &amp;= x^{-2} - 2x^{-3} · dx. \\end{align*} Subtracting the original $y = x^{-2}$, we find \\begin{align*} dy &amp;= -2x^{-3}dx, \\\\ \\frac{dy}{dx} &amp;= -2x^{-3}. \\end{align*} And this is still in accordance with the rule inferred above."},{"id":"b37","kind":"p","html":"<i>Case of a fractional power.</i>"},{"id":"b38","kind":"p","html":"Let $y= x^{\\frac{1}{2}}$. Then, as before, \\begin{align*} y+dy &amp;= (x+dx)^{\\frac{1}{2}} = x^{\\frac{1}{2}} (1 + \\frac{dx}{x} )^{\\frac{1}{2}} \\\\ &amp;= \\sqrt{x} + \\frac{1}{2} \\frac{dx}{\\sqrt{x}} - \\frac{1}{8} \\frac{(dx)^2}{x\\sqrt{x}} + \\text{terms with higher powers of $dx$.} \\end{align*}"},{"id":"b39","kind":"p","html":"Subtracting the original $y = x^{\\frac{1}{2}}$, and neglecting higher powers we have left: \\[ dy = \\frac{1}{2} \\frac{dx}{\\sqrt{x}} = \\frac{1}{2} x^{-\\frac{1}{2}} · dx, \\] and $\\dfrac{dy}{dx} = \\dfrac{1}{2} x^{-\\frac{1}{2}}$. Agreeing with the general rule."},{"id":"b40","kind":"p","html":"<i>Summary.</i> Let us see how far we have got. We have arrived at the following rule: To differentiate $x^n$, multiply by the power and reduce the power by one, so giving us $nx^{n-1}$ as the result.","anchors":["multipow"]},{"id":"b41","kind":"h","level":3,"html":"Exercises I","set":"I"},{"id":"b42","kind":"p","html":"Differentiate the following:","mode":"ex","set":"I"},{"id":"b43","kind":"p","html":"(1) $y = x^{13}$","mode":"ex","set":"I","n":1},{"id":"b44","kind":"p","html":"(2) $y = x^{-\\frac{3}{2}}$","mode":"ex","set":"I","n":2},{"id":"b45","kind":"p","html":"(3) $y = x^{2a}$","mode":"ex","set":"I","n":3},{"id":"b46","kind":"p","html":"(4) $u = t^{2.4}$","mode":"ex","set":"I","n":4},{"id":"b47","kind":"p","html":"(5) $z = \\sqrt[3]{u}$","mode":"ex","set":"I","n":5},{"id":"b48","kind":"p","html":"(6) $y = \\sqrt[3]{x^{-5}}$","mode":"ex","set":"I","n":6},{"id":"b49","kind":"p","html":"(7) $u = \\sqrt[5]{\\dfrac{1}{x^8}}$","mode":"ex","set":"I","n":7},{"id":"b50","kind":"p","html":"(8) $y = 2x^a$","mode":"ex","set":"I","n":8},{"id":"b51","kind":"p","html":"(9) $y = \\sqrt[q]{x^3}$","mode":"ex","set":"I","n":9},{"id":"b52","kind":"p","html":"(10) $y = \\sqrt[n]{\\dfrac{1}{x^m}}$","mode":"ex","set":"I","n":10},{"id":"b53","kind":"p","html":"<i>You have now learned how to differentiate powers of $x$. How easy it is!</i>","mode":"ex","set":"I"},{"id":"b54","kind":"h","level":3,"html":"Answers","set":"I","answers":true},{"id":"b55","kind":"p","html":"(1) $\\dfrac{dy}{dx} = 13x^{12}$.","mode":"ans","set":"I","n":1},{"id":"b56","kind":"p","html":"(2) $\\dfrac{dy}{dx} = - \\dfrac{3}{2} x^{-\\frac{5}{2}}$.","mode":"ans","set":"I","n":2},{"id":"b57","kind":"p","html":"(3) $\\dfrac{dy}{dx} = 2ax^{(2a-1)}$.","mode":"ans","set":"I","n":3},{"id":"b58","kind":"p","html":"(4) $\\dfrac{du}{dt} = 2.4t^{1.4}$.","mode":"ans","set":"I","n":4},{"id":"b59","kind":"p","html":"(5) $\\dfrac{dz}{du} = \\dfrac{1}{3} u^{-\\frac{2}{3}}$.","mode":"ans","set":"I","n":5},{"id":"b60","kind":"p","html":"(6) $\\dfrac{dy}{dx} = -\\dfrac{5}{3}x^{-\\frac{8}{3}}$.","mode":"ans","set":"I","n":6},{"id":"b61","kind":"p","html":"(7) $\\dfrac{du}{dx} = -\\dfrac{8}{5}x^{-\\frac{13}{5}}$.","mode":"ans","set":"I","n":7},{"id":"b62","kind":"p","html":"(8) $\\dfrac{dy}{dx} = 2ax^{a-1}$.","mode":"ans","set":"I","n":8},{"id":"b63","kind":"p","html":"(9) $\\dfrac{dy}{dx} = \\dfrac{3}{q} x^{\\frac{3-q}{q}}$.","mode":"ans","set":"I","n":9},{"id":"b64","kind":"p","html":"(10) $\\dfrac{dy}{dx} = -\\dfrac{m}{n} x^{-\\frac{m+n}{n}}$.","mode":"ans","set":"I","n":10}]});
+Course.text("00","ru",{"key":"00","title":"Пролог","blocks":[{"id":"b1","kind":"p","html":"Если подумать, сколько дураков умеют считать, удивительно, что кто-то находит трудным или скучным делом для любого другого дурака научиться тем же самым фокусам."},{"id":"b2","kind":"p","html":"Некоторые фокусы анализа совсем просты. Некоторые неимоверно трудны. Дураки, которые пишут учебники высшей математики, — а это по большей части умные дураки, — редко дают себе труд показать вам, как легки лёгкие вычисления. Напротив, они, кажется, хотят поразить вас своим колоссальным умом и берутся за дело самым трудным способом."},{"id":"b3","kind":"p","html":"Будучи сам на редкость бестолковым малым, я был вынужден разучиться трудностям и теперь прошу позволения представить собратьям-дуракам те части, которые не трудны. Освойте их как следует, и остальное придёт само. Что может сделать один дурак, может и другой."}]});
+Course.text("01","ru",{"key":"01","title":"Избавляем вас от предварительных страхов","blocks":[{"id":"b1","kind":"p","html":"Предварительный страх, который отбивает у большинства пятиклассников охоту даже пытаться научиться вычислять, можно уничтожить раз и навсегда, просто объяснив, что значат — на языке здравого смысла — два главных знака, которыми пользуются в вычислениях."},{"id":"b2","kind":"p","html":"Вот эти страшные знаки:"},{"id":"b3","kind":"p","html":"(1) $d$, что означает всего лишь «кусочек»."},{"id":"b4","kind":"p","html":"Так, $dx$ значит кусочек $x$, а $du$ — кусочек $u$. Обычные математики считают более вежливым говорить «элемент» вместо «кусочек». Как вам угодно. Но вы увидите, что эти кусочки (или элементы) можно считать сколь угодно малыми."},{"id":"b5","kind":"p","html":"(2) $\\int$, что есть всего лишь вытянутая буква $S$ и может называться (если хотите) «сумма»."},{"id":"b6","kind":"p","html":"Так, $\\int dx$ значит сумму всех кусочков $x$, а $\\int dt$ — сумму всех кусочков $t$. Обычные математики называют этот знак «интеграл». Ну а любой дурак поймёт: если считать, что $x$ состоит из множества кусочков, каждый из которых называется $dx$, и сложить их все вместе, получится сумма всех $dx$ (а это то же самое, что весь $x$ целиком). Слово «интеграл» и означает просто «целое». Если вы думаете о промежутке времени длиной в один час, вы можете (если хотите) представить его разрезанным на $3600$ кусочков, называемых секундами. Все $3600$ кусочков, сложенные вместе, составляют один час."},{"id":"b7","kind":"p","html":"Когда вы увидите выражение, начинающееся с этого устрашающего знака, вы отныне будете знать, что он стоит там лишь затем, чтобы велеть вам выполнить действие (если сумеете) — сложить все кусочки, на которые указывают следующие за ним знаки."},{"id":"b8","kind":"p","html":"Вот и всё."}]});
+Course.text("02","ru",{"key":"02","title":"О разных степенях малости","blocks":[{"id":"b1","kind":"p","html":"Мы увидим, что в наших вычислениях нам придётся иметь дело с малыми величинами разных степеней малости."},{"id":"b2","kind":"p","html":"Нам придётся также узнать, при каких обстоятельствах малые величины можно считать настолько ничтожными, что их позволительно вовсе не принимать в расчёт. Всё зависит от относительной малости."},{"id":"b3","kind":"p","html":"Прежде чем устанавливать какие-либо правила, подумаем о нескольких знакомых случаях. В часе $60$ минут, в сутках $24$ часа, в неделе $7$ дней. Значит, в сутках $1440$ минут, а в неделе $10080$ минут."},{"id":"b4","kind":"p","html":"Очевидно, $1$ минута — очень малый промежуток времени по сравнению с целой неделей. Даже наши предки считали её малой по сравнению с часом и назвали «минутой», то есть «уменьшенной» долей часа — а именно одной шестидесятой. Когда им понадобились ещё более мелкие доли времени, они разделили каждую минуту на $60$ частей, ещё более мелких, и во времена королевы Елизаветы называли их «вторыми минутами» (<i>то есть</i> малыми величинами второго порядка уменьшенности). Теперь мы называем эти малые величины второго порядка малости «секундами». Но мало кто знает, <i>почему</i> они так называются."},{"id":"b5","kind":"p","html":"Так вот, если одна минута так мала по сравнению с целыми сутками, то насколько же меньше по сравнению с ними одна секунда!"},{"id":"b6","kind":"p","html":"Или подумайте о фартинге по сравнению с совереном: он стоит едва ли больше $\\frac{1}{1000}$ его доли. Фартингом больше, фартингом меньше — это сущие пустяки рядом с совереном: фартинг, конечно, можно считать <i>малой</i> величиной. Но сравните фартинг с £$1000$: по отношению к этой большей сумме фартинг значит не больше, чем $\\frac{1}{1000}$ фартинга значила бы для соверена. Даже золотой соверен — величина относительно ничтожная в богатстве миллионера."},{"id":"b7","kind":"p","html":"Если мы условимся считать какую-нибудь числовую дробь той долей, которую для данной цели мы называем относительно малой, то легко указать и другие дроби более высокой степени малости. Так, если для измерения времени назвать <i>малой</i> дробью $\\frac{1}{60}$, то $\\frac{1}{60}$ от $\\frac{1}{60}$ (то есть <i>малую</i> долю <i>малой</i> доли) можно считать <i>малой величиной второго порядка</i> малости.*","anchors":["smallness"]},{"id":"b8","kind":"fn","html":"*Математики говорят о втором порядке «величины» (<i>то есть</i> большести), когда на самом деле имеют в виду второй порядок <i>малости</i>. Начинающих это очень сбивает с толку."},{"id":"b9","kind":"p","html":"Или, если для какой-то цели мы примем за <i>малую</i> долю $1$ процент (<i>то есть</i> $\\frac{1}{100}$), то $1$ процент от $1$ процента (<i>то есть</i> $\\frac{1}{10,000}$) будет малой долей второго порядка малости, а $\\frac{1}{1,000,000}$ — малой долей третьего порядка малости, ведь это $1$ процент от $1$ процента от $1$ процента.","anchors":["fn1-top"]},{"id":"b10","kind":"p","html":"Наконец, предположим, что для какой-то очень точной цели мы будем считать «малой» долю $\\frac{1}{1,000,000}$. Так, если первоклассный хронометр не должен уходить вперёд или отставать больше чем на полминуты в год, он должен идти с точностью до $1$ части из $1,051,200$. И если для такой цели мы считаем $\\frac{1}{1,000,000}$ (одну миллионную) малой величиной, то $\\frac{1}{1,000,000}$ от $\\frac{1}{1,000,000}$, то есть $\\frac{1}{1,000,000,000,000}$ (одна биллионная), будет малой величиной второго порядка малости, и ею по сравнению с первой можно совершенно пренебречь."},{"id":"b11","kind":"p","html":"Итак, мы видим: чем меньше сама малая величина, тем ничтожнее становится соответствующая малая величина второго порядка. Отсюда мы знаем, что <i>во всех случаях мы вправе пренебрегать малыми величинами второго — или третьего (или более высокого) — порядка</i>, лишь бы сама малая величина первого порядка была взята достаточно малой."},{"id":"b12","kind":"p","html":"Но надо помнить, что малые величины, если они входят в наши выражения множителями при каком-то другом множителе, могут стать существенными, когда этот другой множитель сам велик. Даже фартинг становится существенным, стоит лишь умножить его на несколько сотен."},{"id":"b13","kind":"p","html":"В анализе мы пишем $dx$ для обозначения кусочка $x$. Такие вещи, как $dx$, $du$ и $dy$, называются «дифференциалами» — дифференциалом $x$, или $u$, или $y$, смотря по случаю. [<i>Читаются</i> они так: <i>дэ-икс</i>, <i>дэ-у</i>, <i>дэ-игрек</i>.] Если $dx$ — малый кусочек $x$, сам по себе относительно малый, то из этого не следует, что такие величины, как $x · dx$, или $x^2\\, dx$, или $a^x\\, dx$, ничтожны. А вот $dx × dx$ был бы ничтожен, ведь это малая величина второго порядка."},{"id":"b14","kind":"p","html":"Пояснит это совсем простой пример."},{"id":"b15","kind":"p","html":"Будем считать $x$ величиной, которая может немного вырасти и стать $x + dx$, где $dx$ — малое приращение, добавленное ростом. Квадрат этой величины равен $x^2 + 2x · dx + (dx)^2$. Вторым членом пренебречь нельзя, потому что это величина первого порядка; а третий член второго порядка малости, ведь это кусочек кусочка $x^2$. Так, если взять $dx$ равным, скажем, $\\frac{1}{60}$ от $x$, то второй член будет $\\frac{2}{60}$ от $x^2$, а третий — $\\frac{1}{3600}$ от $x^2$. Последний член явно менее важен, чем второй. Но если пойти дальше и взять $dx$ равным всего $\\frac{1}{1000}$ от $x$, то второй член будет $\\frac{2}{1000}$ от $x^2$, а третий — всего $\\frac{1}{1,000,000}$ от $x^2$."},{"id":"b16","kind":"fig","src":"018a.png","fig":"f1","html":""},{"id":"b17","kind":"fig","src":"019a.png","fig":"f2","html":""},{"id":"b18","kind":"p","html":"Геометрически это можно изобразить так. Нарисуйте квадрат (<button type=\"button\" class=\"figref\" data-fig=\"f1\">рис. 1</button>), сторона которого будет у нас изображать $x$. Теперь пусть квадрат растёт: к каждой его стороне прибавляется кусочек $dx$. Увеличенный квадрат складывается из исходного квадрата $x^2$, двух прямоугольников сверху и справа, площадь каждого из которых $x · dx$ (а вместе $2x · dx$), и маленького квадратика в правом верхнем углу, площадью $(dx)^2$. На <button type=\"button\" class=\"figref\" data-fig=\"f2\">рис. 2</button> мы взяли $dx$ довольно большой долей $x$ — около $\\frac{1}{5}$. Но допустим, что мы взяли бы всего $\\frac{1}{100}$ — примерно толщину чернильной линии, проведённой тонким пером. Тогда площадь уголкового квадратика составит всего $\\frac{1}{10,000}$ от $x^2$, и его практически не будет видно. Ясно, что $(dx)^2$ ничтожно, лишь бы само приращение $dx$ было достаточно мало."},{"id":"b19","kind":"fig","src":"019b.png","fig":"f3","html":""},{"id":"b20","kind":"p","html":"Рассмотрим одно сравнение."},{"id":"b21","kind":"p","html":"Допустим, миллионер говорит своему секретарю: на следующей неделе я дам тебе малую долю всех денег, что ко мне поступят. Допустим, секретарь говорит своему мальчику-посыльному: я дам тебе малую долю того, что получу сам. Пусть доля в обоих случаях составляет $\\frac{1}{100}$. Если за следующую неделю господин Миллионер получит £$1000$, секретарь получит £$10$, а мальчик — $2$ шиллинга. Десять фунтов — малая величина по сравнению с £$1000$; но два шиллинга — это уж совсем малая малая величина, весьма второстепенного порядка. А какова была бы несоразмерность, если бы долю назначили не в $\\frac{1}{100}$, а в $\\frac{1}{1000}$? Тогда, пока господин Миллионер получает свои £$1000$, господин Секретарь получил бы всего £$1$, а мальчик — меньше одного фартинга!"},{"id":"b22","kind":"p","html":"Остроумный декан Свифт* однажды написал:"},{"id":"b23","kind":"verse","html":"Натуралисты говорят: блоху\nКусают блошки мельче, чем она;\nА этих — блошки меньше их самих,\nИ так ad infinitum, без конца."},{"id":"b24","kind":"fn","html":"<i>*«О поэзии. Рапсодия»</i> (с. 20), напечатано в 1733 году; обычно цитируется неточно."},{"id":"b25","kind":"p","html":"Быка может беспокоить блоха обычного размера — маленькое создание первого порядка малости. Но вряд ли он стал бы тревожиться из-за блохи, живущей на блохе: она второго порядка малости, и ею можно пренебречь. Даже целый гросс блошиных блох не много значил бы для быка."}]});
+Course.text("03","ru",{"key":"03","title":"Об относительных приращениях","blocks":[{"id":"b1","kind":"p","html":"Всё время, пока мы занимаемся анализом, мы имеем дело с величинами, которые растут, и со скоростями их роста. Все величины мы делим на два класса: <i>постоянные</i> и <i>переменные</i>. Те, что мы считаем неизменными и называем <i>постоянными</i>, мы обычно обозначаем буквами из начала алфавита, такими как $a$, $b$ или $c$; а те, что, по нашему мнению, могут расти, или (как говорят математики) «изменяться», обозначаем буквами из конца алфавита, такими как $x$, $y$, $z$, $u$, $v$, $w$, а иногда $t$."},{"id":"b2","kind":"p","html":"Более того, обычно мы имеем дело сразу не с одной переменной и думаем о том, как одна переменная зависит от другой: например, о том, как высота, на которую поднялся брошенный снаряд, зависит от времени, за которое он её достиг. Или нас просят взять прямоугольник заданной площади и выяснить, как всякое увеличение его длины заставит соответственно уменьшиться его ширину. Или мы думаем о том, как всякое изменение наклона лестницы заставит изменяться высоту, до которой она достаёт."},{"id":"b3","kind":"p","html":"Пусть у нас есть две такие переменные, одна из которых зависит от другой. Изменение одной повлечёт за собой изменение другой — <i>именно из-за</i> этой зависимости. Назовём одну из переменных $x$, а другую, которая от неё зависит, $y$."},{"id":"b4","kind":"p","html":"Пусть мы заставим $x$ измениться, то есть либо изменим его, либо вообразим, что он изменился, прибавив к нему кусочек, который мы назовём $dx$. Тем самым $x$ у нас превращается в $x + dx$. Тогда, поскольку $x$ изменился, изменится и $y$ и станет $y + dy$. Здесь кусочек $dy$ в одних случаях может быть положительным, в других отрицательным; и он не будет (разве что чудом) того же размера, что $dx$."},{"id":"b5","kind":"fig","src":"022a.png","fig":"f4","html":""},{"id":"b6","kind":"p","html":"<i>Возьмём два примера.</i>"},{"id":"b7","kind":"p","html":"(1) Пусть $x$ и $y$ — соответственно основание и высота прямоугольного треугольника (<button type=\"button\" class=\"figref\" data-fig=\"f4\">рис. 4</button>), у которого наклон третьей стороны закреплён и равен $30°$. Если представить, что этот треугольник растёт, но сохраняет прежние углы, то, когда основание вырастет и станет $x + dx$, высота станет $y + dy$. Здесь увеличение $x$ приводит к увеличению $y$. Маленький треугольник с высотой $dy$ и основанием $dx$ подобен исходному треугольнику; и очевидно, что значение отношения $\\dfrac{dy}{dx}$ такое же, как у отношения $\\dfrac{y}{x}$. Поскольку угол равен $30°$, видно, что здесь \\[ \\frac{dy}{dx} = \\frac{1}{1.73}. \\]"},{"id":"b8","kind":"p","html":"(2) Пусть $x$ на <button type=\"button\" class=\"figref\" data-fig=\"f5\">рис. 5</button> означает расстояние по горизонтали от стены до нижнего конца лестницы $AB$ неизменной длины; а $y$ пусть будет высота, до которой она достаёт на стене. Ясно, что $y$ зависит от $x$. Легко видеть, что если отодвинуть нижний конец $A$ чуть дальше от стены, то верхний конец $B$ опустится немного ниже. Скажем это научным языком. Если мы увеличим $x$ до $x + dx$, то $y$ станет $y - dy$; то есть когда $x$ получает положительное приращение, приращение, которое из этого получается у $y$, отрицательно."},{"id":"b9","kind":"fig","src":"023a.png","fig":"f5","html":""},{"id":"b10","kind":"p","html":"Да, но насколько? Пусть лестница такой длины, что когда нижний конец $A$ стоит в $19$ дюймах от стены, верхний конец $B$ достаёт ровно до $15$ футов над землёй. Если теперь отодвинуть нижний конец ещё на $1$ дюйм, насколько опустится верхний конец? Переведём всё в дюймы: $x = 19$ дюймов, $y = 180$ дюймов. Приращение $x$, которое мы называем $dx$, равно $1$ дюйму; то есть $x + dx = 20$ дюймов."},{"id":"b11","kind":"p","html":"Насколько уменьшится $y$? Новая высота будет $y - dy$. Если вычислить высоту по Евклиду I. 47, мы сможем найти, каково будет $dy$. Длина лестницы равна \\[ \\sqrt{ (180)^2 + (19)^2 } = 181 \\text{ дюйм}. \\] Тогда, ясное дело, новая высота, то есть $y - dy$, будет такой, что \\begin{align*} (y - dy)^2 &amp;= (181)^2 - (20)^2 = 32761 - 400 = 32361, \\\\ y - dy &amp;= \\sqrt{32361} = 179.89 \\text{ дюйма}. \\end{align*} Но $y$ равно $180$, так что $dy$ равно $180 - 179.89 = 0.11$ дюйма."},{"id":"b12","kind":"p","html":"Итак, мы видим, что увеличение $dx$ на $1$ дюйм привело к уменьшению $dy$ на $0.11$ дюйма."},{"id":"b13","kind":"p","html":"А отношение $dy$ к $dx$ можно записать так: \\[ \\frac{dy}{dx} = - \\frac{0.11}{1}. \\]"},{"id":"b14","kind":"p","html":"Легко видеть и то, что (кроме одного особого положения) $dy$ будет другого размера, чем $dx$."},{"id":"b15","kind":"p","html":"Так вот, на протяжении всего дифференциального исчисления мы охотимся, охотимся и охотимся за одной любопытной вещью — всего лишь отношением, а именно за тем, в какой пропорции $dy$ находится к $dx$, когда оба они бесконечно малы."},{"id":"b16","kind":"p","html":"Здесь надо заметить, что найти это отношение $\\dfrac{dy}{dx}$ можно лишь тогда, когда $y$ и $x$ как-то связаны друг с другом, так что всякий раз, когда меняется $x$, меняется и $y$. Например, в первом из только что разобранных примеров, если удлинить основание треугольника $x$, высота треугольника $y$ тоже станет больше; а во втором примере, если увеличивать расстояние $x$ от подножия лестницы до стены, высота $y$, до которой достаёт лестница, соответственно уменьшается — сперва медленно, но всё быстрее и быстрее по мере того, как растёт $x$. В этих случаях связь между $x$ и $y$ вполне определённая, её можно выразить математически, а именно $\\dfrac{y}{x} = \\tan 30°$ и $x^2 + y^2 = l^2$ (где $l$ — длина лестницы) соответственно, и $\\dfrac{dy}{dx}$ имеет тот смысл, который мы нашли в каждом случае."},{"id":"b17","kind":"p","html":"Если же, когда $x$, как и прежде, есть расстояние от подножия лестницы до стены, $y$ означает не высоту, до которой она достаёт, а длину стены по горизонтали, или число кирпичей в ней, или число лет с тех пор, как её построили, то никакое изменение $x$, естественно, вовсе не вызовет изменения $y$; в этом случае $\\dfrac{dy}{dx}$ не имеет никакого смысла, и найти для него выражение невозможно. Всякий раз, когда мы пользуемся дифференциалами $dx$, $dy$, $dz$ и т. д., подразумевается, что между $x$, $y$, $z$ и т. д. существует какая-то связь, и эта связь называется «функцией» от $x$, $y$, $z$ и т. д.; два приведённых выше выражения, например, а именно $\\dfrac{y}{x} = \\tan 30°$ и $x^2 + y^2 = l^2$, — это функции от $x$ и $y$. Такие выражения содержат неявно (то есть содержат, не показывая этого прямо) способ выразить либо $x$ через $y$, либо $y$ через $x$, и поэтому их называют <i>неявными функциями</i> от $x$ и $y$; их можно соответственно привести к виду \\begin{align*} y &amp;= x \\tan 30° \\quad\\text{или}\\quad x = \\frac{y}{\\tan 30°} \\\\ \\text{и}\\; y &amp;= \\sqrt{ l^2 - x^2} \\quad\\text{или}\\quad x = \\sqrt{ l^2 - y^2}. \\end{align*}","anchors":["function"]},{"id":"b18","kind":"p","html":"Эти последние выражения явно (то есть прямо) указывают значение $x$ через $y$ или $y$ через $x$, и поэтому их называют <i>явными функциями</i> от $x$ или $y$. Например, $x^2 + 3 = 2y - 7$ — неявная функция от $x$ и $y$; её можно записать как $y = \\dfrac{x^2 + 10}{2}$ (явная функция от $x$) или как $x = \\sqrt{2y - 10}$ (явная функция от $y$). Мы видим, что явная функция от $x$, $y$, $z$ и т. д. — это попросту нечто, значение чего меняется, когда меняются $x$, $y$, $z$ и т. д., по одной или по нескольку сразу. Поэтому значение явной функции называют <i>зависимой переменной</i>, так как оно зависит от значений других переменных величин в функции; эти другие переменные называют <i>независимыми переменными</i>, потому что их значение не определяется значением, которое принимает функция. Например, если $u = x^2 \\sin \\theta$, то $x$ и $\\theta$ — независимые переменные, а $u$ — зависимая переменная.","anchors":["indvar"]},{"id":"b19","kind":"p","html":"Иногда точная связь между несколькими величинами $x$, $y$, $z$ либо неизвестна, либо её неудобно указывать; известно — или удобно сказать — только то, что между этими переменными есть какая-то связь, так что нельзя изменить по отдельности ни $x$, ни $y$, ни $z$, не затронув остальных величин; тогда существование функции от $x$, $y$, $z$ обозначают записью $F(x, y, z)$ (неявная функция) или $x = F(y, z)$, $y = F(x, z)$ либо $z = F(x, y)$ (явная функция). Иногда вместо $F$ пишут букву $f$ или $\\phi$, так что $y = F(x)$, $y = f(x)$ и $y = \\phi(x)$ означают одно и то же, а именно что значение $y$ каким-то не указанным образом зависит от значения $x$.","anchors":["notation"]},{"id":"b20","kind":"p","html":"Отношение $\\dfrac{dy}{dx}$ мы называем «<i>дифференциальным коэффициентом</i> $y$ по $x$». Это торжественное учёное название для очень простой вещи. Но мы не позволим торжественным названиям себя запугать, раз сами вещи так просты. Вместо того чтобы пугаться, мы просто коротко выругаем глупую привычку давать длинные, язык сломаешь, имена; и, облегчив душу, перейдём к самой простой вещи, а именно к отношению $\\dfrac{dy}{dx}$."},{"id":"b21","kind":"p","html":"В обычной алгебре, которую вы учили в школе, вы всегда охотились за какой-нибудь неизвестной величиной, которую называли $x$ или $y$; а иногда приходилось охотиться сразу за двумя неизвестными. Теперь вам предстоит научиться охотиться по-новому: лиса теперь уже не $x$ и не $y$. Вместо этого вам надо выследить любопытного зверька по имени $\\dfrac{dy}{dx}$. Процесс нахождения значения $\\dfrac{dy}{dx}$ называется «дифференцированием». Но помните: нужно значение этого отношения, когда и $dy$, и $dx$ сами бесконечно малы. Истинное значение дифференциального коэффициента — то, к которому оно приближается в предельном случае, когда каждый из них считается бесконечно крошечным."},{"id":"b22","kind":"p","html":"Научимся же теперь отправляться на поиски $\\dfrac{dy}{dx}$."},{"id":"b23","kind":"h","level":2,"html":"ПРИМЕЧАНИЕ К ГЛАВЕ III."},{"id":"b24","kind":"h","level":2,"html":"Как читать дифференциалы."},{"id":"b25","kind":"p","html":"Никуда не годится впадать в школьную ошибку и думать, что $dx$ означает $d$, умноженное на $x$: $d$ — вовсе не множитель, оно значит «элемент» или «кусочек» того, что за ним следует. Читают $dx$ так: «дэ-икс»."},{"id":"b26","kind":"p","html":"На случай если читателю некому подсказать в таких делах, скажем здесь попросту, как читаются дифференциальные коэффициенты. Дифференциальный коэффициент $\\dfrac{dy}{dx}$ читается «<i>дэ-игрек по дэ-икс</i>» или «<i>дэ-игрек на дэ-икс</i>».<br> Точно так же $\\dfrac{du}{dt}$ читается «<i>дэ-у по дэ-тэ</i>»."},{"id":"b27","kind":"p","html":"Со вторыми дифференциальными коэффициентами мы встретимся позже. Они выглядят так: $\\dfrac{d^2 y}{dx^2};$ <i>это читается «дэ-два-игрек по дэ-икс квадрат»</i> и означает, что действие дифференцирования $y$ по $x$ было (или должно быть) выполнено дважды."},{"id":"b28","kind":"p","html":"Есть и другой способ показать, что функцию продифференцировали: поставить штрих у знака функции. Так, если $y=F(x)$, что значит, что $y$ — какая-то не указанная функция от $x$ (см. здесь), мы можем писать $F'(x)$ вместо $\\dfrac{d\\bigl(F(x)\\bigr)}{dx}$. Точно так же $F''(x)$ будет означать, что исходную функцию $F(x)$ продифференцировали дважды по $x$."}]});
+Course.text("04","ru",{"key":"04","title":"Простейшие случаи","blocks":[{"id":"b1","kind":"p","html":"Посмотрим теперь, как, исходя из самых основ, можно продифференцировать какое-нибудь простое алгебраическое выражение."},{"id":"b2","kind":"h","level":3,"html":"Случай 1"},{"id":"b3","kind":"p","html":"Начнём с простого выражения $y=x^2$. Вспомним, что основная идея всего исчисления — это идея <i>роста</i>. Математики называют это <i>изменением</i>. Раз $y$ и $x^2$ равны между собой, ясно, что если растёт $x$, то растёт и $x^2$. А если растёт $x^2$, то растёт и $y$. Нам нужно выяснить, в какой пропорции рост $y$ находится к росту $x$. Иными словами, наша задача — найти отношение $dy$ к $dx$, или, короче, найти значение $\\dfrac{dy}{dx}$."},{"id":"b4","kind":"p","html":"Пусть же $x$ подрастёт совсем чуть-чуть и станет $x + dx$; точно так же $y$ немного подрастёт и станет $y + dy$. Тогда, очевидно, по-прежнему будет верно, что увеличенный $y$ равен квадрату увеличенного $x$. Записав это, получим: \\begin{align*} y + dy &amp;= (x + dx)^2.\\\\ \\text{Возводя в квадрат, получаем:}\\;\\\\ y + dy &amp;= x^2 + 2x · dx+(dx)^2. \\end{align*}"},{"id":"b5","kind":"p","html":"Что значит $(dx)^2$? Вспомним, что $dx$ означало кусочек — маленький кусочек — $x$. Тогда $(dx)^2$ означает маленький кусочек маленького кусочка $x$, то есть, как объяснено выше (здесь), это малая величина второго порядка малости. Поэтому её можно отбросить как совершенно ничтожную по сравнению с остальными членами. Отбросив её, получим: \\begin{align*} y + dy &amp;= x^2 + 2x · dx. \\\\ \\text{Но $y=x^2$; вычтем это из равенства, и у нас останется}\\;\\\\ dy &amp;= 2x · dx. \\\\ \\text{ Разделив обе части на $dx$, находим}\\;\\\\ \\frac{dy}{dx} &amp;= 2x. \\end{align*}","anchors":["diffexample"]},{"id":"b6","kind":"p","html":"Вот <i>это</i>* мы и хотели найти. Отношение роста $y$ к росту $x$ в нашем случае оказалось равным $2x$."},{"id":"b7","kind":"fn","html":"*<i>Примечание</i> — это отношение $\\dfrac{dy}{dx}$ есть результат дифференцирования $y$ по $x$. Дифференцировать — значит находить дифференциальный коэффициент. Пусть у нас есть какая-нибудь другая функция от $x$, например $u = 7x^2 + 3$. Если нам велят продифференцировать её по $x$, нам придётся найти $\\dfrac{du}{dx}$, или, что то же самое, $\\dfrac{d(7x^2 + 3)}{dx}$. С другой стороны, может встретиться случай, когда независимой переменной служит время (см. здесь), например: $y = b + \\frac{1}{2} at^2$. Тогда, если нам велят её продифференцировать, это значит, что надо найти её дифференциальный коэффициент по $t$. И наше дело будет найти $\\dfrac{dy}{dt}$, то есть найти $\\dfrac{d(b + \\frac{1}{2} at^2)}{dt}$."},{"id":"b8","kind":"p","html":"<i>Пример с числами.</i>"},{"id":"b9","kind":"p","html":"Пусть $x=100$ и $\\therefore y=10,000$. Дадим $x$ вырасти до $101$ (то есть возьмём $dx=1$). Тогда увеличенный $y$ будет равен $101 × 101 = 10,201$. Но если мы условились, что малыми величинами второго порядка можно пренебречь, то $1$ можно отбросить по сравнению с $10,000$; так что увеличенный $y$ округлим до $10,200$. $y$ вырос с $10,000$ до $10,200$; прибавившийся кусочек — это $dy$, и он, следовательно, равен $200$."},{"id":"b10","kind":"p","html":"$\\dfrac{dy}{dx} = \\dfrac{200}{1} = 200$. По алгебраическим выкладкам предыдущего абзаца мы получили $\\dfrac{dy}{dx} = 2x$. Так оно и есть: ведь $x=100$ и $2x=200$."},{"id":"b11","kind":"p","html":"Но, скажете вы, мы же пренебрегли целой единицей."},{"id":"b12","kind":"p","html":"Что ж, попробуем ещё раз, взяв $dx$ ещё меньшим кусочком."},{"id":"b13","kind":"p","html":"Возьмём $dx=\\frac{1}{10}$. Тогда $x+dx=100.1$, и \\[ (x+dx)^2 = 100.1 × 100.1 = 10,020.01. \\]"},{"id":"b14","kind":"p","html":"Последняя цифра $1$ составляет лишь одну миллионную долю от $10,000$ и совершенно ничтожна; так что можно взять $10,020$ без крошечной дроби на конце. Тогда $dy=20$, и $\\dfrac{dy}{dx} = \\dfrac{20}{0.1} = 200$, что по-прежнему равно $2x$."},{"id":"b15","kind":"h","level":3,"html":"Случай 2"},{"id":"b16","kind":"p","html":"Попробуем тем же способом продифференцировать $y = x^3$."},{"id":"b17","kind":"p","html":"Пусть $y$ вырастет до $y+dy$, в то время как $x$ вырастет до $x+dx$."},{"id":"b18","kind":"p","html":"Тогда \\[ y + dy = (x + dx)^3. \\]"},{"id":"b19","kind":"p","html":"Возведя в куб, получим \\[ y + dy = x^3 + 3x^2 · dx + 3x(dx)^2+(dx)^3. \\]"},{"id":"b20","kind":"p","html":"Мы знаем, что малыми величинами второго и третьего порядка можно пренебречь, потому что, когда $dy$ и $dx$ делаются бесконечно малыми, $(dx)^2$ и $(dx)^3$ становятся по сравнению с ними ещё бесконечно меньше. Итак, считая их ничтожными, получаем: \\[ y + dy=x^3+3x^2 · dx. \\]"},{"id":"b21","kind":"p","html":"Но $y=x^3$; вычитая это, получаем: \\begin{align*} dy &amp;= 3x^2 · dx, \\\\ \\text{ и}\\; \\frac{dy}{dx} &amp;= 3x^2. \\end{align*}"},{"id":"b22","kind":"h","level":3,"html":"Случай 3"},{"id":"b23","kind":"p","html":"Попробуем продифференцировать $y=x^4$. Начиная, как и прежде, с того, что даём и $y$, и $x$ немного подрасти, получаем: \\begin{align*} y + dy &amp;= (x+dx)^4. \\\\ \\end{align*} Возведя в четвёртую степень, получим \\begin{align*} y + dy &amp;= x^4 + 4x^3\\, dx + 6x^2(dx)^2 + 4x(dx)^3+(dx)^4. \\\\ \\end{align*} Затем, вычеркнув все члены с высшими степенями $dx$ как ничтожные по сравнению с остальными, имеем \\begin{align*} y + dy &amp;= x^4+4x^3\\, dx. \\\\ \\end{align*} Вычтя исходное $y=x^4$, получим остаток \\begin{align*} dy &amp;= 4x^3\\, dx, \\\\ \\text{ и}\\; \\frac{dy}{dx} &amp;= 4x^3. \\end{align*}"},{"id":"b24","kind":"p","html":"Все эти случаи совсем лёгкие. Соберём результаты вместе и посмотрим, нельзя ли вывести какое-нибудь общее правило. Поставим их в два столбца: в одном значения $y$, в другом — соответствующие найденные значения $\\dfrac{dy}{dx}$, вот так:"},{"id":"b25","kind":"table","html":"<table><tr><th>$y$</th><th>$\\frac{dy}{dx}$</th></tr><tr><td>$x^2$</td><td>$2x$</td></tr><tr><td>$x^3$</td><td>$3x^2$</td></tr><tr><td>$x^4$</td><td>$4x^3$</td></tr></table>","mode":"text","set":""},{"id":"b26","kind":"p","html":"Взгляните на эти результаты: дифференцирование, по-видимому, понизило степень $x$ на $1$ (например, в последнем случае превратило $x^4$ в $x^3$) и в то же время умножило на число (причём на то самое число, которое сначала стояло в показателе степени). Стоит раз это заметить, и легко догадаться, как пойдёт дело дальше. Следует ожидать, что дифференцирование $x^5$ даст $5x^4$, а дифференцирование $x^6$ даст $6x^5$. Если сомневаетесь, попробуйте один из этих случаев и убедитесь, верна ли догадка.","anchors":["diffrule1"]},{"id":"b27","kind":"p","html":"Возьмём $y = x^5$. \\begin{align*} \\text{ Тогда}\\; y+dy &amp;= (x+dx)^5 \\\\ &amp;= x^5 + 5x^4\\, dx + 10x^3(dx)^2 + 10x^2(dx)^3 \\\\ &amp;\\phantom{{}= x^5 + 5x^4\\, dx} + 5x(dx)^4 + (dx)^5. \\end{align*}"},{"id":"b28","kind":"p","html":"Пренебрегая всеми членами, содержащими малые величины высших порядков, получаем \\begin{align*} y + dy &amp;= x^5 + 5x^4\\, dx, \\\\ \\text{ а вычитая}\\; y &amp;= x^5 \\text{, получаем} \\\\ dy &amp;= 5x^4\\, dx, \\\\ \\text{откуда}\\; \\frac{dy}{dx} &amp;= 5x^4, \\text{ в точности как мы и предполагали.} \\end{align*}"},{"id":"b29","kind":"p","html":"Последовательно развивая это наблюдение, мы должны заключить, что любую более высокую степень — назовём её $n$ — можно взять тем же приёмом."},{"id":"b30","kind":"p","html":"Пусть $y = x^n,$"},{"id":"b31","kind":"p","html":"тогда следует ожидать, что"},{"id":"b32","kind":"p","html":"$\\frac{dy}{dx} = nx^{(n-1)}$."},{"id":"b33","kind":"p","html":"Например, пусть $n=8$, тогда $y=x^8$, и дифференцирование даст $\\dfrac{dy}{dx} = 8x^7$."},{"id":"b34","kind":"p","html":"И действительно, правило, по которому дифференцирование $x^n$ даёт в результате $nx^{n-1}$, верно во всех случаях, когда $n$ — целое положительное число. [Разложение $(x + dx)^n$ по биному Ньютона сразу это покажет.] Но вопрос о том, верно ли оно для отрицательных или дробных значений $n$, требует дальнейшего рассмотрения."},{"id":"b35","kind":"p","html":"<i>Случай отрицательной степени.</i>"},{"id":"b36","kind":"p","html":"Пусть $y = x^{-2}$. Поступим как прежде: \\begin{align*} y+dy &amp;= (x+dx)^{-2} \\\\ &amp;= x^{-2} \\left(1 + \\frac{dx}{x}\\right)^{-2}. \\end{align*} Разложив это по биному Ньютона (см. здесь), получим \\begin{align*} &amp;=x^{-2} \\left[1 - \\frac{2\\, dx}{x} + \\frac{2(2+1)}{1×2} \\left(\\frac{dx}{x}\\right)^2 - \\text{и т. д.}\\right] \\\\ &amp;=x^{-2} - 2x^{-3} · dx + 3x^{-4}(dx)^2 - 4x^{-5}(dx)^3 + \\text{и т. д.} \\\\ \\end{align*} Итак, пренебрегая малыми величинами высших порядков малости, имеем: \\begin{align*} y + dy &amp;= x^{-2} - 2x^{-3} · dx. \\end{align*} Вычитая исходное $y = x^{-2}$, находим \\begin{align*} dy &amp;= -2x^{-3}dx, \\\\ \\frac{dy}{dx} &amp;= -2x^{-3}. \\end{align*} И это по-прежнему согласуется с выведенным выше правилом."},{"id":"b37","kind":"p","html":"<i>Случай дробной степени.</i>"},{"id":"b38","kind":"p","html":"Пусть $y= x^{\\frac{1}{2}}$. Тогда, как прежде, \\begin{align*} y+dy &amp;= (x+dx)^{\\frac{1}{2}} = x^{\\frac{1}{2}} (1 + \\frac{dx}{x} )^{\\frac{1}{2}} \\\\ &amp;= \\sqrt{x} + \\frac{1}{2} \\frac{dx}{\\sqrt{x}} - \\frac{1}{8} \\frac{(dx)^2}{x\\sqrt{x}} + \\text{члены с высшими степенями $dx$.} \\end{align*}"},{"id":"b39","kind":"p","html":"Вычтя исходное $y = x^{\\frac{1}{2}}$ и пренебрегая высшими степенями, получим остаток: \\[ dy = \\frac{1}{2} \\frac{dx}{\\sqrt{x}} = \\frac{1}{2} x^{-\\frac{1}{2}} · dx, \\] и $\\dfrac{dy}{dx} = \\dfrac{1}{2} x^{-\\frac{1}{2}}$. Что согласуется с общим правилом."},{"id":"b40","kind":"p","html":"<i>Итог.</i> Посмотрим, как далеко мы продвинулись. Мы пришли к следующему правилу: чтобы продифференцировать $x^n$, умножьте на показатель степени и уменьшите показатель на единицу; в результате получится $nx^{n-1}$.","anchors":["multipow"]},{"id":"b41","kind":"h","level":3,"html":"Упражнения I","set":"I"},{"id":"b42","kind":"p","html":"Продифференцируйте:","mode":"ex","set":"I"},{"id":"b43","kind":"p","html":"(1) $y = x^{13}$","mode":"ex","set":"I","n":1},{"id":"b44","kind":"p","html":"(2) $y = x^{-\\frac{3}{2}}$","mode":"ex","set":"I","n":2},{"id":"b45","kind":"p","html":"(3) $y = x^{2a}$","mode":"ex","set":"I","n":3},{"id":"b46","kind":"p","html":"(4) $u = t^{2.4}$","mode":"ex","set":"I","n":4},{"id":"b47","kind":"p","html":"(5) $z = \\sqrt[3]{u}$","mode":"ex","set":"I","n":5},{"id":"b48","kind":"p","html":"(6) $y = \\sqrt[3]{x^{-5}}$","mode":"ex","set":"I","n":6},{"id":"b49","kind":"p","html":"(7) $u = \\sqrt[5]{\\dfrac{1}{x^8}}$","mode":"ex","set":"I","n":7},{"id":"b50","kind":"p","html":"(8) $y = 2x^a$","mode":"ex","set":"I","n":8},{"id":"b51","kind":"p","html":"(9) $y = \\sqrt[q]{x^3}$","mode":"ex","set":"I","n":9},{"id":"b52","kind":"p","html":"(10) $y = \\sqrt[n]{\\dfrac{1}{x^m}}$","mode":"ex","set":"I","n":10},{"id":"b53","kind":"p","html":"<i>Теперь вы умеете дифференцировать степени $x$. Как же это легко!</i>","mode":"ex","set":"I"},{"id":"b54","kind":"h","level":3,"html":"Ответы","set":"I","answers":true},{"id":"b55","kind":"p","html":"(1) $\\dfrac{dy}{dx} = 13x^{12}$.","mode":"ans","set":"I","n":1},{"id":"b56","kind":"p","html":"(2) $\\dfrac{dy}{dx} = - \\dfrac{3}{2} x^{-\\frac{5}{2}}$.","mode":"ans","set":"I","n":2},{"id":"b57","kind":"p","html":"(3) $\\dfrac{dy}{dx} = 2ax^{(2a-1)}$.","mode":"ans","set":"I","n":3},{"id":"b58","kind":"p","html":"(4) $\\dfrac{du}{dt} = 2.4t^{1.4}$.","mode":"ans","set":"I","n":4},{"id":"b59","kind":"p","html":"(5) $\\dfrac{dz}{du} = \\dfrac{1}{3} u^{-\\frac{2}{3}}$.","mode":"ans","set":"I","n":5},{"id":"b60","kind":"p","html":"(6) $\\dfrac{dy}{dx} = -\\dfrac{5}{3}x^{-\\frac{8}{3}}$.","mode":"ans","set":"I","n":6},{"id":"b61","kind":"p","html":"(7) $\\dfrac{du}{dx} = -\\dfrac{8}{5}x^{-\\frac{13}{5}}$.","mode":"ans","set":"I","n":7},{"id":"b62","kind":"p","html":"(8) $\\dfrac{dy}{dx} = 2ax^{a-1}$.","mode":"ans","set":"I","n":8},{"id":"b63","kind":"p","html":"(9) $\\dfrac{dy}{dx} = \\dfrac{3}{q} x^{\\frac{3-q}{q}}$.","mode":"ans","set":"I","n":9},{"id":"b64","kind":"p","html":"(10) $\\dfrac{dy}{dx} = -\\dfrac{m}{n} x^{-\\frac{m+n}{n}}$.","mode":"ans","set":"I","n":10}]});
 
 </script>
 <script>
 /* 00-prologue.js */
 {
 Course.glossary({
-  'farthing': 'The smallest British coin of Thompson\'s day: a quarter of a penny. There were 960 farthings in a pound.',
-  'sovereign': 'A gold coin worth one pound (£1).',
-  'shilling': 'One twentieth of a pound; a shilling was 12 pence. Old sums are written £ s d: “£271 13s 10d” is 271 pounds, 13 shillings and 10 pence, about £271.69.',
-  'euclid i. 47': 'Proposition 47 of Book I of Euclid\'s <i>Elements</i>: the theorem of Pythagoras. In a right-angled triangle the square on the long side equals the sum of the squares on the other two: $c^2 = a^2 + b^2$.',
-  'chronometer': 'A very accurate clock, made to keep time at sea for navigation.',
-  'differential': 'A little bit of a quantity: $dx$ is a little bit of $x$, $dy$ a little bit of $y$. Read “dee-eks”, “dee-wy”.',
-  'differential coefficient': 'Thompson\'s name for the ratio $\\dfrac{dy}{dx}$. It is now called the <b>derivative</b>.',
-  'increment': 'The amount by which a quantity grows. If $x$ becomes $x + dx$, the increment is $dx$.',
-  'binomial theorem': 'The rule for multiplying out $(a + b)^n$: $(a+b)^n = a^n + n\\,a^{n-1}b + \\frac{n(n-1)}{1\\cdot 2}a^{n-2}b^2 + \\dots$',
-  'implicit function': 'A relation between $x$ and $y$ that is not solved for either one, such as $x^2 + y^2 = l^2$.',
-  'explicit function': 'A relation solved for one quantity, such as $y = \\sqrt{l^2 - x^2}$: you put in $x$ and get $y$ straight away.',
-  'dependent variable': 'The quantity whose value is worked out from the others: $y$ in $y = x^2$.',
-  'independent variable': 'A quantity you may choose freely; the others depend on it: $x$ in $y = x^2$.',
-  'constant': 'A quantity that stays fixed while others vary. Thompson writes constants with letters from the start of the alphabet: $a$, $b$, $c$.',
-  'variable': 'A quantity that can grow or shrink. Thompson writes variables with letters from the end of the alphabet: $x$, $y$, $z$, $t$.',
-  'integral': 'The sum of all the little bits: $\\int dx$ adds up every $dx$ and gives the whole of $x$.',
-  'derivative': 'The modern name for the differential coefficient $\\dfrac{dy}{dx}$: how fast $y$ grows compared with $x$.',
-  'second order of smallness': 'A small part of a small part: if $\\frac{1}{100}$ is small, then $\\frac{1}{100}$ of $\\frac{1}{100}$, which is $\\frac{1}{10\\,000}$, is small of the second order.',
+  'farthing': { term: { ru: 'фартинг' }, en: 'The smallest British coin of Thompson\'s day: a quarter of a penny. There were 960 farthings in a pound.', ru: 'Самая мелкая британская монета времён Томпсона: четверть пенни. В фунте было 960 фартингов.' },
+  'sovereign': { term: { ru: 'соверен' }, en: 'A gold coin worth one pound (£1).', ru: 'Золотая монета достоинством в один фунт (£1).' },
+  'shilling': { term: { ru: 'шиллинг' }, en: 'One twentieth of a pound; a shilling was 12 pence. Old sums are written £ s d: “£271 13s 10d” is 271 pounds, 13 shillings and 10 pence, about £271.69.', ru: 'Двадцатая часть фунта; в шиллинге было 12 пенсов. Старые суммы писали как £ s d: «£271 13s 10d» — это 271 фунт, 13 шиллингов и 10 пенсов, около £271.69.' },
+  'euclid i. 47': { term: { ru: 'Евклид I. 47' }, en: 'Proposition 47 of Book I of Euclid\'s <i>Elements</i>: the theorem of Pythagoras. In a right-angled triangle the square on the long side equals the sum of the squares on the other two: $c^2 = a^2 + b^2$.', ru: 'Предложение 47 первой книги «Начал» Евклида — теорема Пифагора. В прямоугольном треугольнике квадрат на длинной стороне равен сумме квадратов на двух других: $c^2 = a^2 + b^2$.' },
+  'chronometer': { term: { ru: 'хронометр' }, en: 'A very accurate clock, made to keep time at sea for navigation.', ru: 'Очень точные часы, сделанные, чтобы хранить время в море для навигации.' },
+  'differential': { term: { ru: 'дифференциал' }, en: 'A little bit of a quantity: $dx$ is a little bit of $x$, $dy$ a little bit of $y$. Read “dee-eks”, “dee-wy”.', ru: 'Кусочек величины: $dx$ — кусочек $x$, $dy$ — кусочек $y$. Читается «дэ-икс», «дэ-игрек».' },
+  'differential coefficient': { term: { ru: 'дифференциальный коэффициент' }, en: 'Thompson\'s name for the ratio $\\dfrac{dy}{dx}$. It is now called the <b>derivative</b>.', ru: 'Так Томпсон называет отношение $\\dfrac{dy}{dx}$. Сейчас его называют <b>производной</b>.' },
+  'increment': { term: { ru: 'приращение' }, en: 'The amount by which a quantity grows. If $x$ becomes $x + dx$, the increment is $dx$.', ru: 'То, на сколько величина выросла. Если $x$ становится $x + dx$, приращение равно $dx$.' },
+  'binomial theorem': { term: { ru: 'бином Ньютона' }, en: 'The rule for multiplying out $(a + b)^n$: $(a+b)^n = a^n + n\\,a^{n-1}b + \\frac{n(n-1)}{1\\cdot 2}a^{n-2}b^2 + \\dots$', ru: 'Правило раскрытия скобок в $(a + b)^n$: $(a+b)^n = a^n + n\\,a^{n-1}b + \\frac{n(n-1)}{1\\cdot 2}a^{n-2}b^2 + \\dots$' },
+  'implicit function': { term: { ru: 'неявная функция' }, en: 'A relation between $x$ and $y$ that is not solved for either one, such as $x^2 + y^2 = l^2$.', ru: 'Связь между $x$ и $y$, не разрешённая ни относительно одной из них, например $x^2 + y^2 = l^2$.' },
+  'explicit function': { term: { ru: 'явная функция' }, en: 'A relation solved for one quantity, such as $y = \\sqrt{l^2 - x^2}$: you put in $x$ and get $y$ straight away.', ru: 'Связь, разрешённая относительно одной величины, например $y = \\sqrt{l^2 - x^2}$: подставляете $x$ и сразу получаете $y$.' },
+  'dependent variable': { term: { ru: 'зависимая переменная' }, en: 'The quantity whose value is worked out from the others: $y$ in $y = x^2$.', ru: 'Величина, значение которой вычисляют по остальным: $y$ в $y = x^2$.' },
+  'independent variable': { term: { ru: 'независимая переменная' }, en: 'A quantity you may choose freely; the others depend on it: $x$ in $y = x^2$.', ru: 'Величина, которую можно выбирать свободно; остальные зависят от неё: $x$ в $y = x^2$.' },
+  'constant': { term: { ru: 'постоянная' }, en: 'A quantity that stays fixed while others vary. Thompson writes constants with letters from the start of the alphabet: $a$, $b$, $c$.', ru: 'Величина, которая не меняется, пока меняются другие. Томпсон обозначает постоянные буквами из начала алфавита: $a$, $b$, $c$.' },
+  'variable': { term: { ru: 'переменная' }, en: 'A quantity that can grow or shrink. Thompson writes variables with letters from the end of the alphabet: $x$, $y$, $z$, $t$.', ru: 'Величина, которая может расти или уменьшаться. Томпсон обозначает переменные буквами из конца алфавита: $x$, $y$, $z$, $t$.' },
+  'integral': { term: { ru: 'интеграл' }, en: 'The sum of all the little bits: $\\int dx$ adds up every $dx$ and gives the whole of $x$.', ru: 'Сумма всех кусочков: $\\int dx$ складывает все $dx$ и даёт весь $x$ целиком.' },
+  'derivative': { term: { ru: 'производная' }, en: 'The modern name for the differential coefficient $\\dfrac{dy}{dx}$: how fast $y$ grows compared with $x$.', ru: 'Современное название дифференциального коэффициента $\\dfrac{dy}{dx}$: насколько быстро растёт $y$ по сравнению с $x$.' },
+  'second order of smallness': { term: { ru: 'второй порядок малости' }, en: 'A small part of a small part: if $\\frac{1}{100}$ is small, then $\\frac{1}{100}$ of $\\frac{1}{100}$, which is $\\frac{1}{10\\,000}$, is small of the second order.', ru: 'Малая часть малой части: если $\\frac{1}{100}$ мала, то $\\frac{1}{100}$ от $\\frac{1}{100}$, то есть $\\frac{1}{10\\,000}$, мала во втором порядке.' },
 });
 Course.autoterm([
-  ['farthing', 'farthing'], ['sovereign', 'sovereign'], [/shillings?/i, 'shilling'], ['chronometer', 'chronometer'],
-  [/Euclid I\. 47/, 'euclid i. 47'], ['binomial theorem', 'binomial theorem'], ['differential coefficient', 'differential coefficient'],
-  [/differentials/, 'differential'], [/\bincrement\b/, 'increment'], [/implicit functions/, 'implicit function'], [/explicit functions/, 'explicit function'],
-  [/dependent variable/, 'dependent variable'], [/independent variables/, 'independent variable'],
-  [/second order of smallness/, 'second order of smallness'],
+  [{ en: /farthing/i, ru: /фартинг\p{L}*/iu }, 'farthing'], [{ en: /sovereign/i, ru: /соверен\p{L}*/iu }, 'sovereign'], [{ en: /shillings?/i, ru: /шиллинг\p{L}*/iu }, 'shilling'], [{ en: /chronometer/i, ru: /хронометр\p{L}*/iu }, 'chronometer'],
+  [{ en: /Euclid I\. 47/, ru: /Евклид\p{L}* I\. 47/u }, 'euclid i. 47'], [{ en: /binomial theorem/i, ru: /бином\p{L}* Ньютона/u }, 'binomial theorem'], [{ en: /differential coefficient/i, ru: /дифференциальн\p{L}* коэффициент\p{L}*/iu }, 'differential coefficient'],
+  [{ en: /differentials/, ru: /дифференциал(?:ы|ами|ов)(?!\p{L})/u }, 'differential'], [{ en: /\bincrement\b/, ru: /приращени\p{L}*/u }, 'increment'], [{ en: /implicit functions/, ru: /неявн\p{L}* функци\p{L}*/u }, 'implicit function'], [{ en: /explicit functions/, ru: /(?<!\p{L})явн\p{L}* функци\p{L}*/u }, 'explicit function'],
+  [{ en: /dependent variable/, ru: /(?<!\p{L})зависим\p{L}* переменн\p{L}*/u }, 'dependent variable'], [{ en: /independent variables/, ru: /независим\p{L}* переменн\p{L}*/u }, 'independent variable'],
+  [{ en: /second order of smallness/, ru: /втор\p{L}* порядк\p{L}* малости/u }, 'second order of smallness'],
 ]);
 
 Course.hero = (el, api) => {
@@ -1601,15 +1643,15 @@ Course.hero = (el, api) => {
     api.text(g, `dy/dx = ${slope.toFixed(2)}`, cx, cy - rr + 16, api.css('--ink'), 'center', 13, 600);
     f.P = P;
   }, { height: 380 });
-  el.append(api.h('p', 'hero-cap', 'Drag the point along the curve. Seen close up, every smooth curve is a straight line, and the slope of that line is $\\dfrac{dy}{dx}$.'.replace(/\$([^$]+)\$/g, (m, s) => api.tex(s))));
+  el.append(api.h('p', 'hero-cap', api.L({ en: 'Drag the point along the curve. Seen close up, every smooth curve is a straight line, and the slope of that line is $\\dfrac{dy}{dx}$.', ru: 'Ведите точку вдоль кривой. Вблизи любая гладкая кривая — прямая, и наклон этой прямой равен $\\dfrac{dy}{dx}$.' }).replace(/\$([^$]+)\$/g, (m, s) => api.tex(s))));
   api.drag(f, () => f.P ? [{ x: f.P.X(px), y: f.P.Y(fn(px)), set: x => { px = Math.max(0, Math.min(5, f.P.iX(x))); } }] : [], { onEmpty: x => { if (f.P && f.P.inside({ in: true, x, y: f.P.pad.t + 1 })) px = Math.max(0, Math.min(5, f.P.iX(x))); } });
 };
 
 Course.lesson({
   id: 'prologue', num: 0, label: '', chapter: '00', minutes: 2,
-  part: 'Beginnings',
-  title: 'Prologue',
-  summary: 'Why this book was written, in three paragraphs.',
+  part: { en: 'Beginnings', ru: 'Начала' },
+  title: { en: 'Prologue', ru: 'Пролог' },
+  summary: { en: 'Why this book was written, in three paragraphs.', ru: 'Зачем написана эта книга — в трёх абзацах.' },
   blocks: [
     { type: 'orig', to: 'end' },
   ],
@@ -1622,17 +1664,19 @@ Course.lesson({
 {
 Course.lesson({
   id: 'ch1', num: 1, label: 'I', chapter: '01', minutes: 5,
-  part: 'Beginnings',
-  title: 'To Deliver You from the Preliminary Terrors',
-  summary: 'The two symbols that frighten everyone: $d$ means “a little bit of”, $\\int$ means “the sum of”.',
+  part: { en: 'Beginnings', ru: 'Начала' },
+  title: { en: 'To Deliver You from the Preliminary Terrors', ru: 'Избавляем вас от предварительных страхов' },
+  summary: { en: 'The two symbols that frighten everyone: $d$ means “a little bit of”, $\\int$ means “the sum of”.', ru: 'Два знака, которых все боятся: $d$ значит «кусочек», $\\int$ значит «сумма».' },
   blocks: [
     { type: 'orig', to: 'b6' },
     {
       type: 'widget',
-      title: 'An hour cut into little bits',
-      caption: 'Each bit is one $dt$. However finely you cut, adding all the bits back together, $\\int dt$, gives the whole hour. Point at a bit to see its size.',
+      title: { en: 'An hour cut into little bits', ru: 'Час, разрезанный на кусочки' },
+      caption: { en: 'Each bit is one $dt$. However finely you cut, adding all the bits back together, $\\int dt$, gives the whole hour. Point at a bit to see its size.', ru: 'Каждый кусочек — это одно $dt$. Как мелко ни режь, сложив все кусочки обратно, $\\int dt$, получишь целый час. Наведите на кусочек, чтобы увидеть его размер.' },
       setup(el, api) {
         const steps = [1, 2, 4, 6, 12, 60, 360, 3600];
+        const ru = api.lang === 'ru';
+        const plural = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; };
         let k = 4;
         const f = api.fig(el, (g, W, H, f) => {
           const n = steps[k];
@@ -1654,31 +1698,33 @@ Course.lesson({
             g.fillRect(xx, y - grow, Math.max(w, 1), bh + grow);
             g.strokeStyle = api.alpha(api.css('--dx'), lift); g.lineWidth = 1.5; g.strokeRect(xx, y - grow, Math.max(w, 1), bh + grow);
           }
+          const hour = ru ? '1 час' : '1 hour';
           api.text(g, '0', x0, y + bh + 16, api.css('--mute'), 'center', 12);
-          api.text(g, '1 hour', x1, y + bh + 16, api.css('--mute'), 'center', 12);
+          api.text(g, hour, x1, y + bh + 16, api.css('--mute'), 'center', 12);
           const secs = 3600 / n;
-          const size = secs >= 60 ? `${+(secs / 60).toFixed(2)} min` : `${+secs.toFixed(2)} s`;
+          const size = secs >= 60 ? `${+(secs / 60).toFixed(2)} ${ru ? 'мин' : 'min'}` : `${+secs.toFixed(2)} ${ru ? 'с' : 's'}`;
           if (hovI >= 0) {
             const cx = x0 + (hovI + 0.5) * w;
-            api.text(g, `bit ${hovI + 1} of ${n}:  dt = ${size}`, Math.max(90, Math.min(W - 90, cx)), y - 26, api.css('--dx'), 'center', 13, 600);
+            api.text(g, ru ? `кусочек ${hovI + 1} из ${n}:  dt = ${size}` : `bit ${hovI + 1} of ${n}:  dt = ${size}`, Math.max(90, Math.min(W - 90, cx)), y - 26, api.css('--dx'), 'center', 13, 600);
           }
-          api.text(g, `${n} bit${n > 1 ? 's' : ''} × ${size} = 1 hour`, W / 2, y + bh + 44, api.css('--ink'), 'center', 15, 600);
+          const bits = ru ? plural(n, 'кусочек', 'кусочка', 'кусочков') : `bit${n > 1 ? 's' : ''}`;
+          api.text(g, `${n} ${bits} × ${size} = ${hour}`, W / 2, y + bh + 44, api.css('--ink'), 'center', 15, 600);
         }, { height: 230 });
         const c = api.controls(el);
-        c.slider({ label: 'Number of bits', min: 0, max: steps.length - 1, step: 1, value: k, format: v => steps[v].toLocaleString('en'), onInput: v => { k = v; f.redraw(); } });
+        c.slider({ label: { en: 'Number of bits', ru: 'Число кусочков' }, min: 0, max: steps.length - 1, step: 1, value: k, format: v => steps[v].toLocaleString(api.lang), onInput: v => { k = v; f.redraw(); } });
       },
     },
     { type: 'orig', to: 'end' },
     {
       type: 'quiz',
-      q: 'What does $\\int dx$ mean?',
+      q: { en: 'What does $\\int dx$ mean?', ru: 'Что значит $\\int dx$?' },
       options: [
-        { text: 'The sum of all the little bits of $x$, which is the whole of $x$', why: '' },
-        { text: '$d$ multiplied by $x$, then summed', why: '$d$ is not a number to multiply by. $dx$ is one symbol: a little bit of $x$.' },
-        { text: 'A very small part of $x$', why: 'That is $dx$ alone. The long S in front means “add them all up”.' },
+        { text: { en: 'The sum of all the little bits of $x$, which is the whole of $x$', ru: 'Сумма всех кусочков $x$, то есть весь $x$ целиком' }, why: '' },
+        { text: { en: '$d$ multiplied by $x$, then summed', ru: '$d$, умноженное на $x$, а потом сложенное' }, why: { en: '$d$ is not a number to multiply by. $dx$ is one symbol: a little bit of $x$.', ru: '$d$ — не число, на него не умножают. $dx$ — один знак: кусочек $x$.' } },
+        { text: { en: 'A very small part of $x$', ru: 'Очень маленькая часть $x$' }, why: { en: 'That is $dx$ alone. The long S in front means “add them all up”.', ru: 'Это просто $dx$. Вытянутая S впереди значит «сложите их все».' } },
       ],
       answer: 0,
-      explain: 'The long S is “the sum of”, and $dx$ is a little bit of $x$, so $\\int dx$ adds every little bit back into the whole.',
+      explain: { en: 'The long S is “the sum of”, and $dx$ is a little bit of $x$, so $\\int dx$ adds every little bit back into the whole.', ru: 'Вытянутая S — это «сумма», а $dx$ — кусочек $x$, так что $\\int dx$ складывает все кусочки обратно в целое.' },
     },
   ],
 });
@@ -1692,21 +1738,24 @@ const frac = n => n >= 1e6 ? n.toExponential(0).replace('e+', ' × 10^') : n.toL
 
 Course.lesson({
   id: 'ch2', num: 2, label: 'II', chapter: '02', minutes: 12,
-  part: 'Beginnings',
-  title: 'On Different Degrees of Smallness',
-  summary: 'A small part of a small part is so small it can be thrown away. That one idea runs the whole of calculus.',
+  part: { en: 'Beginnings', ru: 'Начала' },
+  title: { en: 'On Different Degrees of Smallness', ru: 'О разных степенях малости' },
+  summary: { en: 'A small part of a small part is so small it can be thrown away. That one idea runs the whole of calculus.', ru: 'Малая часть малой части так мала, что её можно выбросить. На этой одной мысли держится весь анализ.' },
   blocks: [
     { type: 'orig', to: 'b9' },
     {
       type: 'widget',
-      title: 'A small part of a small part',
-      caption: 'Each row zooms into the orange piece of the row above. The thin bar on the right of each row shows that piece at its true size compared with the whole.',
+      title: { en: 'A small part of a small part', ru: 'Малая часть малой части' },
+      caption: { en: 'Each row zooms into the orange piece of the row above. The thin bar on the right of each row shows that piece at its true size compared with the whole.', ru: 'Каждая строка увеличивает оранжевый кусок строки выше. Тонкая полоска справа показывает этот кусок в настоящем размере по сравнению с целым.' },
       setup(el, api) {
         const presets = {
-          time: { f: 1 / 60, names: ['an hour', 'a minute', 'a second', 'a sixtieth of a second'] },
-          pc: { f: 1 / 100, names: ['the whole', '1 per cent', '1 per cent of 1 per cent', '1 per cent of that'] },
-          k: { f: 1 / 1000, names: ['£1000', '£1', 'a farthing, nearly', 'a thousandth of that'] },
+          time: { f: 1 / 60, names: api.L({ en: ['an hour', 'a minute', 'a second', 'a sixtieth of a second'], ru: ['час', 'минута', 'секунда', 'шестидесятая доля секунды'] }) },
+          pc: { f: 1 / 100, names: api.L({ en: ['the whole', '1 per cent', '1 per cent of 1 per cent', '1 per cent of that'], ru: ['целое', '1 процент', '1 процент от 1 процента', '1 процент от этого'] }) },
+          k: { f: 1 / 1000, names: api.L({ en: ['£1000', '£1', 'a farthing, nearly', 'a thousandth of that'], ru: ['£1000', '£1', 'почти фартинг', 'тысячная доля от него'] }) },
         };
+        const orange = api.L({ en: 'orange', ru: 'оранжевое' });
+        const ofWhole = api.L({ en: 'of the whole', ru: 'от целого' });
+        const orders = api.L({ en: ['first order', 'second order', 'third order'], ru: ['первый порядок', 'второй порядок', 'третий порядок'] });
         let p = presets.time;
         const f = api.fig(el, (g, W, H, f) => {
           const rows = 3, top = 18, gap = (H - top - 10) / rows;
@@ -1724,7 +1773,7 @@ Course.lesson({
             g.fillRect(x0, yy + 18, pw, bh);
             g.strokeStyle = api.css('--ink'); g.lineWidth = 1; g.strokeRect(x0, yy + 18, wBar, bh);
             api.text(g, `${p.names[r]}`, x0, yy + 8, api.css('--ink'), 'left', 13, 600);
-            api.text(g, `orange: ${p.names[r + 1]}`, x0 + wBar, yy + 8, api.css('--dx'), 'right', 12.5, 500);
+            api.text(g, `${orange}: ${p.names[r + 1]}`, x0 + wBar, yy + 8, api.css('--dx'), 'right', 12.5, 500);
             if (r < rows - 1) {
               g.strokeStyle = api.alpha(api.css('--dx'), 0.45); g.lineWidth = 1; g.setLineDash([3, 3]);
               g.beginPath(); g.moveTo(x0, yy + 18 + bh); g.lineTo(x0, top + (r + 1) * gap + 18);
@@ -1735,23 +1784,24 @@ Course.lesson({
             g.fillStyle = api.alpha(api.css('--x'), 0.18); g.fillRect(tx, yy + 18, tw, bh);
             g.fillStyle = api.css('--dx'); g.fillRect(tx, yy + 18, Math.max(tw * part, 0), bh);
             g.strokeStyle = api.css('--line'); g.strokeRect(tx, yy + 18, tw, bh);
-            api.text(g, `1/${frac(Math.round(1 / part))} of the whole`, tx + tw / 2, yy + 18 + bh + 12, hov ? api.css('--ink') : api.css('--mute'), 'center', 12, hov ? 600 : 400);
-            api.text(g, ['first', 'second', 'third'][r] + ' order', tx, yy + 8, api.css('--mute'), 'left', 12, 400);
+            api.text(g, `1/${frac(Math.round(1 / part))} ${ofWhole}`, tx + tw / 2, yy + 18 + bh + 12, hov ? api.css('--ink') : api.css('--mute'), 'center', 12, hov ? 600 : 400);
+            api.text(g, orders[r], tx, yy + 8, api.css('--mute'), 'left', 12, 400);
           }
         }, { height: 270 });
         const c = api.controls(el);
-        c.seg({ label: 'Call this fraction small', options: [['time', '1/60'], ['pc', '1/100'], ['k', '1/1000']], value: 'time', onChange: v => { p = presets[v]; f.redraw(); } });
+        c.seg({ label: { en: 'Call this fraction small', ru: 'Считать малой долю' }, options: [['time', '1/60'], ['pc', '1/100'], ['k', '1/1000']], value: 'time', onChange: v => { p = presets[v]; f.redraw(); } });
       },
     },
-    { type: 'orig', to: 'b10', notes: { b10: 'Thompson\'s “billion” is the old British one, a million millions, $10^{12}$. Today a billion means $10^9$, and $10^{12}$ is a trillion.' } },
+    { type: 'orig', to: 'b10', notes: { b10: { en: 'Thompson\'s “billion” is the old British one, a million millions, $10^{12}$. Today a billion means $10^9$, and $10^{12}$ is a trillion.', ru: '«Биллион» у Томпсона — старый британский, миллион миллионов, $10^{12}$. По-русски $10^{12}$ — это триллион, а биллион (миллиард) сегодня означает $10^9$.' } } },
     { type: 'orig', to: 'b15' },
     {
       type: 'widget',
       figs: ['f1', 'f2', 'f3'],
-      title: 'The square that grows by $dx$ each way',
-      caption: 'The square $x^2$ grows by two strips of $x \\cdot dx$ and one corner of $(dx)^2$. Make $dx$ smaller and the strips shrink like $dx$, but the corner shrinks like $dx$ times $dx$. Point at a piece to see its area.',
+      title: { en: 'The square that grows by $dx$ each way', ru: 'Квадрат, который растёт на $dx$ в каждую сторону' },
+      caption: { en: 'The square $x^2$ grows by two strips of $x \\cdot dx$ and one corner of $(dx)^2$. Make $dx$ smaller and the strips shrink like $dx$, but the corner shrinks like $dx$ times $dx$. Point at a piece to see its area.', ru: 'Квадрат $x^2$ прирастает двумя полосками $x \\cdot dx$ и одним уголком $(dx)^2$. Уменьшайте $dx$: полоски уменьшаются как $dx$, а уголок — как $dx$, умноженное на $dx$. Наведите на кусок, чтобы увидеть его площадь.' },
       setup(el, api) {
         let r = 1 / 5;
+        const T = api.L({ en: { of: 'of', strips: 'strips', corner: 'corner', mag: 'corner, magnified' }, ru: { of: 'от', strips: 'полоски', corner: 'уголок', mag: 'уголок, увеличение' } });
         const f = api.fig(el, (g, W, H, f) => {
           const wide = W > 560;
           const side = Math.min(wide ? W * 0.55 : W - 60, H - 50);
@@ -1806,46 +1856,46 @@ Course.lesson({
             g.restore();
             const lh = f.anim('lens', which ? 1 : 0);
             api.circle(g, [cx, cy], R, api.alpha(api.css('--y'), 0.25 + 0.35 * lh), null, 1.5);
-            api.text(g, `corner, magnified × ${Math.round(z)}`, cx, cy + R + 14, api.css('--mute'), 'center', 12);
+            api.text(g, `${T.mag} × ${Math.round(z)}`, cx, cy + R + 14, api.css('--mute'), 'center', 12);
             api.circle(g, [wx, wy], Math.max(6, d * 0.9), api.alpha(api.css('--y'), 0.6), null, 1);
           }
-          readout.innerHTML = (info ? `${api.tex(info[0])} &nbsp;=&nbsp; <b>${info[1] < 0.001 ? info[1].toExponential(2) : +info[1].toFixed(5)}</b> of ${api.tex('x^2')}<br>` : '') +
-            `${api.tex('dx = \\tfrac{1}{' + Math.round(1 / r) + '}\\,x')}: &nbsp; strips ${api.tex('2x\\cdot dx')} = ${+(2 * r).toFixed(5)} of ${api.tex('x^2')}, &nbsp; corner ${api.tex('(dx)^2')} = 1/${Math.round(1 / (r * r)).toLocaleString('en')} of ${api.tex('x^2')}`;
+          readout.innerHTML = (info ? `${api.tex(info[0])} &nbsp;=&nbsp; <b>${info[1] < 0.001 ? info[1].toExponential(2) : +info[1].toFixed(5)}</b> ${T.of} ${api.tex('x^2')}<br>` : '') +
+            `${api.tex('dx = \\tfrac{1}{' + Math.round(1 / r) + '}\\,x')}: &nbsp; ${T.strips} ${api.tex('2x\\cdot dx')} = ${+(2 * r).toFixed(5)} ${T.of} ${api.tex('x^2')}, &nbsp; ${T.corner} ${api.tex('(dx)^2')} = 1/${Math.round(1 / (r * r)).toLocaleString('en')} ${T.of} ${api.tex('x^2')}`;
         }, { height: 340 });
         const readout = api.readout(el);
         const c = api.controls(el);
         const toS = v => Math.log10(1 / v), fromS = s => 1 / Math.pow(10, s);
-        const sl = c.slider({ label: '$dx$ as a fraction of $x$', min: toS(1 / 2), max: 3, step: 0.01, value: toS(r), format: v => `1/${Math.round(1 / fromS(v))}`, onInput: v => { r = fromS(v); f.redraw(); } });
-        c.seg({ options: [[5, 'Figure 2: 1/5'], [100, 'Figure 3: 1/100'], [1000, '1/1000']], value: 5, onChange: v => { r = 1 / v; sl.set(toS(r)); f.redraw(); } });
+        const sl = c.slider({ label: { en: '$dx$ as a fraction of $x$', ru: '$dx$ как доля $x$' }, min: toS(1 / 2), max: 3, step: 0.01, value: toS(r), format: v => `1/${Math.round(1 / fromS(v))}`, onInput: v => { r = fromS(v); f.redraw(); } });
+        c.seg({ options: [[5, { en: 'Figure 2: 1/5', ru: 'Рис. 2: 1/5' }], [100, { en: 'Figure 3: 1/100', ru: 'Рис. 3: 1/100' }], [1000, '1/1000']], value: 5, onChange: v => { r = 1 / v; sl.set(toS(r)); f.redraw(); } });
       },
     },
     { type: 'orig', to: 'b18', skip: ['b16', 'b17'] },
     {
       type: 'check', id: 'corner50',
-      q: 'Take $dx$ to be $\\frac{1}{50}$ of $x$. What fraction of $x^2$ is the corner $(dx)^2$?',
+      q: { en: 'Take $dx$ to be $\\frac{1}{50}$ of $x$. What fraction of $x^2$ is the corner $(dx)^2$?', ru: 'Пусть $dx$ равно $\\frac{1}{50}$ от $x$. Какую долю $x^2$ составляет уголок $(dx)^2$?' },
       answer: 1 / 2500,
-      placeholder: 'e.g. 1/300',
-      hint: 'The corner is $dx$ times $dx$: $\\frac{1}{50}$ of $\\frac{1}{50}$.',
-      explain: 'The corner is $\\frac{1}{2500}$ of $x^2$, while the two strips are $\\frac{2}{50}$, a hundred times bigger.',
+      placeholder: { en: 'e.g. 1/300', ru: 'например, 1/300' },
+      hint: { en: 'The corner is $dx$ times $dx$: $\\frac{1}{50}$ of $\\frac{1}{50}$.', ru: 'Уголок — это $dx$, умноженное на $dx$: $\\frac{1}{50}$ от $\\frac{1}{50}$.' },
+      explain: { en: 'The corner is $\\frac{1}{2500}$ of $x^2$, while the two strips are $\\frac{2}{50}$, a hundred times bigger.', ru: 'Уголок составляет $\\frac{1}{2500}$ от $x^2$, а две полоски — $\\frac{2}{50}$, в сто раз больше.' },
     },
     {
       type: 'check', id: 'exact101',
-      q: 'Let $x = 100$ and $dx = 1$. By how much does $x^2$ grow, exactly? That is, what is $101^2 - 100^2$?',
+      q: { en: 'Let $x = 100$ and $dx = 1$. By how much does $x^2$ grow, exactly? That is, what is $101^2 - 100^2$?', ru: 'Пусть $x = 100$ и $dx = 1$. На сколько в точности вырастет $x^2$? То есть чему равно $101^2 - 100^2$?' },
       answer: 201,
-      hint: 'It is the two strips, $2x \\cdot dx$, plus the corner, $(dx)^2$.',
-      explain: 'The strips give $200$ and the corner gives $1$. Next to $10\\,000$, that $1$ hardly matters.',
+      hint: { en: 'It is the two strips, $2x \\cdot dx$, plus the corner, $(dx)^2$.', ru: 'Это две полоски, $2x \\cdot dx$, плюс уголок, $(dx)^2$.' },
+      explain: { en: 'The strips give $200$ and the corner gives $1$. Next to $10\\,000$, that $1$ hardly matters.', ru: 'Полоски дают $200$, а уголок — $1$. Рядом с $10\\,000$ эта единица почти ничего не значит.' },
     },
     { type: 'orig', to: 'end', skip: ['b19'] },
     {
       type: 'quiz',
-      q: 'The square $x^2$ grows to $(x + dx)^2 = x^2 + 2x\\cdot dx + (dx)^2$. When $dx$ is very small, which part may we throw away?',
+      q: { en: 'The square $x^2$ grows to $(x + dx)^2 = x^2 + 2x\\cdot dx + (dx)^2$. When $dx$ is very small, which part may we throw away?', ru: 'Квадрат $x^2$ вырастает до $(x + dx)^2 = x^2 + 2x\\cdot dx + (dx)^2$. Какую часть можно выбросить, когда $dx$ очень мало?' },
       options: [
-        { text: '$(dx)^2$, the corner', why: '' },
-        { text: '$2x \\cdot dx$, the two strips', why: 'The strips are small of the first order. They are exactly the growth we want to measure.' },
-        { text: 'Both, since both are small', why: 'Throw away the strips too and nothing is left of the growth. Only the second-order part may go.' },
+        { text: { en: '$(dx)^2$, the corner', ru: '$(dx)^2$, уголок' }, why: '' },
+        { text: { en: '$2x \\cdot dx$, the two strips', ru: '$2x \\cdot dx$, две полоски' }, why: { en: 'The strips are small of the first order. They are exactly the growth we want to measure.', ru: 'Полоски малы первого порядка. Это и есть тот прирост, который мы хотим измерить.' } },
+        { text: { en: 'Both, since both are small', ru: 'Обе, ведь обе малы' }, why: { en: 'Throw away the strips too and nothing is left of the growth. Only the second-order part may go.', ru: 'Выбросьте и полоски — от прироста ничего не останется. Уйти может только часть второго порядка.' } },
       ],
       answer: 0,
-      explain: 'The corner is a small part of a small part: if $dx$ is $\\frac{1}{1000}$ of $x$, the corner is only $\\frac{1}{1\\,000\\,000}$ of $x^2$.',
+      explain: { en: 'The corner is a small part of a small part: if $dx$ is $\\frac{1}{1000}$ of $x$, the corner is only $\\frac{1}{1\\,000\\,000}$ of $x^2$.', ru: 'Уголок — малая часть малой части: если $dx$ составляет $\\frac{1}{1000}$ от $x$, то уголок — всего $\\frac{1}{1\\,000\\,000}$ от $x^2$.' },
     },
   ],
 });
@@ -1857,16 +1907,22 @@ Course.lesson({
 {
 Course.lesson({
   id: 'ch3', num: 3, label: 'III', chapter: '03', minutes: 15,
-  part: 'Beginnings',
-  title: 'On Relative Growings',
-  summary: 'When $x$ grows by $dx$, $y$ grows by $dy$. The whole hunt of calculus is for the ratio $\\dfrac{dy}{dx}$.',
+  part: { en: 'Beginnings', ru: 'Начала' },
+  title: { en: 'On Relative Growings', ru: 'Об относительных приращениях' },
+  summary: {
+    en: 'When $x$ grows by $dx$, $y$ grows by $dy$. The whole hunt of calculus is for the ratio $\\dfrac{dy}{dx}$.',
+    ru: 'Когда $x$ вырастает на $dx$, $y$ вырастает на $dy$. Вся охота анализа — за отношением $\\dfrac{dy}{dx}$.',
+  },
   blocks: [
     { type: 'orig', to: 'b7', skip: ['b5'] },
     {
       type: 'widget',
       figs: ['f4'],
-      title: 'A triangle that keeps its shape',
-      caption: 'Drag the blue point to move along the slope, and the orange corner to make $dx$ bigger or smaller. The little triangle with sides $dx$ and $dy$ always has the same shape as the big one, so $\\dfrac{dy}{dx} = \\dfrac{y}{x}$ wherever you are and whatever $dx$ you take. Change the angle to get another ratio.',
+      title: { en: 'A triangle that keeps its shape', ru: 'Треугольник, который не меняет формы' },
+      caption: {
+        en: 'Drag the blue point to move along the slope, and the orange corner to make $dx$ bigger or smaller. The little triangle with sides $dx$ and $dy$ always has the same shape as the big one, so $\\dfrac{dy}{dx} = \\dfrac{y}{x}$ wherever you are and whatever $dx$ you take. Change the angle to get another ratio.',
+        ru: 'Тяните синюю точку, чтобы двигаться вдоль склона, а оранжевый угол — чтобы сделать $dx$ больше или меньше. Маленький треугольник со сторонами $dx$ и $dy$ всегда той же формы, что и большой, поэтому $\\dfrac{dy}{dx} = \\dfrac{y}{x}$, где бы вы ни были и какое бы $dx$ ни взяли. Измените угол — получится другое отношение.',
+      },
       setup(el, api) {
         let X = 0.7, ang = 30, dxr = 0.16;
         const DMAX = 0.4;
@@ -1906,19 +1962,23 @@ Course.lesson({
         f.canvas.addEventListener('pointerup', () => { f.active = null; f.redraw(); });
         f.canvas.addEventListener('pointercancel', () => { f.active = null; f.redraw(); });
         const c = api.controls(el);
-        c.slider({ label: 'Angle', min: 10, max: 55, step: 1, value: ang, format: v => `${v}°`, onInput: v => { ang = v; f.redraw(); } });
+        c.slider({ label: api.L({ en: 'Angle', ru: 'Угол' }), min: 10, max: 55, step: 1, value: ang, format: v => `${v}°`, onInput: v => { ang = v; f.redraw(); } });
       },
     },
     { type: 'orig', to: 'b8' },
     {
       type: 'widget',
       figs: ['f5'],
-      title: 'The ladder against the wall',
-      caption: 'The ladder is $181$ inches long. Drag its foot $A$ away from the wall. Each time the foot moves out by $dx = 1$ inch, the top $B$ comes down by $dy$. Near the wall the top hardly moves; far out it drops fast. The small graph shows height against distance.',
+      title: { en: 'The ladder against the wall', ru: 'Лестница у стены' },
+      caption: {
+        en: 'The ladder is $181$ inches long. Drag its foot $A$ away from the wall. Each time the foot moves out by $dx = 1$ inch, the top $B$ comes down by $dy$. Near the wall the top hardly moves; far out it drops fast. The small graph shows height against distance.',
+        ru: 'Длина лестницы $181$ дюйм. Отодвигайте её нижний конец $A$ от стены. Каждый раз, когда он отъезжает на $dx = 1$ дюйм, верх $B$ опускается на $dy$. У стены верх почти не движется, а вдали падает быстро. Маленький график показывает высоту в зависимости от расстояния.',
+      },
       setup(el, api) {
         const Lg = 181;
         let x = 19;
         const yOf = x => Math.sqrt(Math.max(0, Lg * Lg - x * x));
+        const IN = api.L({ en: 'in', ru: 'дюйм.' });
         const f = api.fig(el, (g, W, H, f) => {
           const wide = W > 600;
           const sceneW = wide ? W * 0.56 : W;
@@ -1941,7 +2001,7 @@ Course.lesson({
           api.label(g, 'y', wx + 14, gy - y * s / 2, api.css('--y'));
           const hot = f.anim('k', f.nearHandle || f.dragging ? 1 : 0);
           api.knob(g, A, api.css('--dx'), hot);
-          if (hovL) api.text(g, `181 in`, (A[0] + B[0]) / 2 + 12, (A[1] + B[1]) / 2 - 10, api.css('--ink'), 'left', 12.5, 600);
+          if (hovL) api.text(g, `181 ${IN}`, (A[0] + B[0]) / 2 + 12, (A[1] + B[1]) / 2 - 10, api.css('--ink'), 'left', 12.5, 600);
           if (wide) {
             const P = api.plot({ W: W, H }, { x: [0, 181], y: [0, 190], pad: { l: sceneW + 40, r: 16, t: 20, b: 34 } });
             P.grid(g, { dx: 60, dy: 60, xl: 'x', yl: 'y' });
@@ -1957,47 +2017,72 @@ Course.lesson({
             }
           }
           f.A = A; f.s = s; f.wx = wx;
-          readout.innerHTML = `${api.tex('x')} = ${x.toFixed(0)} in, &nbsp; ${api.tex('y')} = ${y.toFixed(2)} in. &nbsp; Pull the foot out ${api.tex('dx = 1')} in: the top comes down ${api.tex('dy')} = <b>${dy.toFixed(2)}</b> in, &nbsp; ${api.tex('\\dfrac{dy}{dx}')} = ${(-dy).toFixed(2).replace('-', '−')}`;
+          const ratio = (-dy).toFixed(2).replace('-', '−');
+          readout.innerHTML = api.L({
+            en: `${api.tex('x')} = ${x.toFixed(0)} in, &nbsp; ${api.tex('y')} = ${y.toFixed(2)} in. &nbsp; Pull the foot out ${api.tex('dx = 1')} in: the top comes down ${api.tex('dy')} = <b>${dy.toFixed(2)}</b> in, &nbsp; ${api.tex('\\dfrac{dy}{dx}')} = ${ratio}`,
+            ru: `${api.tex('x')} = ${x.toFixed(0)} дюйм., &nbsp; ${api.tex('y')} = ${y.toFixed(2)} дюйм. &nbsp; Отодвиньте низ на ${api.tex('dx = 1')} дюйм: верх опустится на ${api.tex('dy')} = <b>${dy.toFixed(2)}</b> дюйм., &nbsp; ${api.tex('\\dfrac{dy}{dx}')} = ${ratio}`,
+          });
         }, { height: 320 });
         const readout = api.readout(el);
         api.drag(f, () => f.A ? [{ x: f.A[0], y: f.A[1], set: px => { x = Math.round(Math.max(0, Math.min(179, (px - f.wx) / f.s))); } }] : []);
         const c = api.controls(el);
-        c.button({ label: 'Thompson\'s position: 19 inches', onClick: () => { x = 19; f.redraw(); } });
+        c.button({ label: api.L({ en: 'Thompson\'s position: 19 inches', ru: 'Положение Томпсона: 19 дюймов' }), onClick: () => { x = 19; f.redraw(); } });
       },
     },
     { type: 'orig', to: 'b13', skip: ['b9'] },
     {
       type: 'check', id: 'ladder100',
-      q: 'Same ladder, $181$ inches long, but now its foot is $100$ inches from the wall. Pull the foot out $1$ inch more. How many inches does the top come down? Give two decimals.',
+      q: {
+        en: 'Same ladder, $181$ inches long, but now its foot is $100$ inches from the wall. Pull the foot out $1$ inch more. How many inches does the top come down? Give two decimals.',
+        ru: 'Та же лестница длиной $181$ дюйм, но теперь её низ стоит в $100$ дюймах от стены. Отодвиньте его ещё на $1$ дюйм. На сколько дюймов опустится верх? Дайте два знака после точки.',
+      },
       answer: Math.sqrt(181 * 181 - 100 * 100) - Math.sqrt(181 * 181 - 101 * 101),
       check: { tol: 0.03, rel: true },
-      placeholder: 'e.g. 0.25',
-      hint: 'The height is $\\sqrt{181^2 - x^2}$. Work it out for $x = 100$ and for $x = 101$, and subtract.',
-      explain: 'About $0.67$ inch, six times as much as at $19$ inches. The same $dx$ gives a different $dy$ depending on where you are.',
+      placeholder: { en: 'e.g. 0.25', ru: 'например 0.25' },
+      hint: {
+        en: 'The height is $\\sqrt{181^2 - x^2}$. Work it out for $x = 100$ and for $x = 101$, and subtract.',
+        ru: 'Высота равна $\\sqrt{181^2 - x^2}$. Вычислите её при $x = 100$ и при $x = 101$ и вычтите.',
+      },
+      explain: {
+        en: 'About $0.67$ inch, six times as much as at $19$ inches. The same $dx$ gives a different $dy$ depending on where you are.',
+        ru: 'Около $0.67$ дюйма — вшестеро больше, чем при $19$ дюймах. Одно и то же $dx$ даёт разное $dy$ в зависимости от того, где вы находитесь.',
+      },
     },
     { type: 'orig', to: 'b19' },
-    { type: 'orig', to: 'end', notes: { b20: 'Thompson\'s <i>differential coefficient</i> is what is now called the <b>derivative</b>. Its modern definition is the “limiting case” he describes in the next paragraph: \\[\\frac{dy}{dx} = \\lim_{dx\\to 0}\\frac{y(x+dx) - y(x)}{dx}.\\]' } },
+    { type: 'orig', to: 'end', notes: { b20: {
+      en: 'Thompson\'s <i>differential coefficient</i> is what is now called the <b>derivative</b>. Its modern definition is the “limiting case” he describes in the next paragraph: \\[\\frac{dy}{dx} = \\lim_{dx\\to 0}\\frac{y(x+dx) - y(x)}{dx}.\\]',
+      ru: '<i>Дифференциальный коэффициент</i> Томпсона сейчас называют <b>производной</b>. Её современное определение — тот самый «предельный случай», который он описывает в следующем абзаце: \\[\\frac{dy}{dx} = \\lim_{dx\\to 0}\\frac{y(x+dx) - y(x)}{dx}.\\]',
+    } } },
     {
       type: 'quiz',
-      q: 'For the ladder, the foot moves out by the same $dx = 1$ inch each time. What happens to $dy$, the drop of the top, as the foot gets further from the wall?',
+      q: {
+        en: 'For the ladder, the foot moves out by the same $dx = 1$ inch each time. What happens to $dy$, the drop of the top, as the foot gets further from the wall?',
+        ru: 'Низ лестницы каждый раз отодвигается на одно и то же $dx = 1$ дюйм. Что происходит с $dy$, на сколько опускается верх, по мере того как низ уходит дальше от стены?',
+      },
       options: [
-        { text: 'It gets bigger', why: '' },
-        { text: 'It stays the same', why: 'That is true for the triangle, whose shape never changes. Try the ladder figure at $19$ inches and at $150$ inches.' },
-        { text: 'It gets smaller', why: 'Drag the foot out in the figure and watch $dy$ in the readout.' },
+        { text: { en: 'It gets bigger', ru: 'Становится больше' }, why: '' },
+        { text: { en: 'It stays the same', ru: 'Остаётся прежним' }, why: { en: 'That is true for the triangle, whose shape never changes. Try the ladder figure at $19$ inches and at $150$ inches.', ru: 'Так бывает у треугольника, форма которого не меняется. Попробуйте рисунок с лестницей при $19$ дюймах и при $150$.' } },
+        { text: { en: 'It gets smaller', ru: 'Становится меньше' }, why: { en: 'Drag the foot out in the figure and watch $dy$ in the readout.', ru: 'Отодвиньте низ лестницы на рисунке и следите за $dy$ в строке под ним.' } },
       ],
       answer: 0,
-      explain: 'Near the wall the top hardly moves ($0.11$ inch at $19$ inches); far out it drops quickly. So $\\dfrac{dy}{dx}$ depends on where you are.',
+      explain: {
+        en: 'Near the wall the top hardly moves ($0.11$ inch at $19$ inches); far out it drops quickly. So $\\dfrac{dy}{dx}$ depends on where you are.',
+        ru: 'У стены верх почти не движется ($0.11$ дюйма при $19$ дюймах), а вдали падает быстро. Значит, $\\dfrac{dy}{dx}$ зависит от того, где вы находитесь.',
+      },
     },
     {
       type: 'quiz',
-      q: 'Which of these is an explicit function of $x$?',
+      q: { en: 'Which of these is an explicit function of $x$?', ru: 'Какая из этих записей — явная функция от $x$?' },
       options: [
         { text: '$y = \\dfrac{x^2 + 10}{2}$', why: '' },
-        { text: '$x^2 + 3 = 2y - 7$', why: 'This is the same relation, but it is not solved for $y$, so it is implicit.' },
-        { text: '$x^2 + y^2 = l^2$', why: 'Not solved for either letter: implicit.' },
+        { text: '$x^2 + 3 = 2y - 7$', why: { en: 'This is the same relation, but it is not solved for $y$, so it is implicit.', ru: 'Это та же связь, но она не решена относительно $y$, поэтому она неявная.' } },
+        { text: '$x^2 + y^2 = l^2$', why: { en: 'Not solved for either letter: implicit.', ru: 'Не решена ни относительно одной буквы: неявная.' } },
       ],
       answer: 0,
-      explain: 'It is solved for $y$: put in any $x$ and you get $y$ straight away.',
+      explain: {
+        en: 'It is solved for $y$: put in any $x$ and you get $y$ straight away.',
+        ru: 'Она решена относительно $y$: подставьте любое $x$ — и сразу получите $y$.',
+      },
     },
   ],
 });
@@ -2012,15 +2097,15 @@ const supNum = n => String(n).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'['
 
 Course.lesson({
   id: 'ch4', num: 4, label: 'IV', chapter: '04', minutes: 25,
-  part: 'Differentiating',
-  title: 'Simplest Cases',
-  summary: 'Grow $x$ by $dx$, throw away the tiny bits, and the rule appears: $x^n$ becomes $nx^{n-1}$.',
+  part: { en: 'Differentiating', ru: 'Дифференцирование' },
+  title: { en: 'Simplest Cases', ru: 'Простейшие случаи' },
+  summary: { en: 'Grow $x$ by $dx$, throw away the tiny bits, and the rule appears: $x^n$ becomes $nx^{n-1}$.', ru: 'Дайте $x$ подрасти на $dx$, отбросьте крошечные кусочки — и появится правило: $x^n$ превращается в $nx^{n-1}$.' },
   blocks: [
     { type: 'orig', to: 'b14' },
     {
       type: 'widget',
-      title: 'Thompson\'s numbers, with $dx$ as small as you like',
-      caption: 'For $y = x^2$ the exact growth is $dy = 2x\\cdot dx + (dx)^2$. The orange digits are the $(dx)^2$ part that Thompson throws away. As $dx$ shrinks, it vanishes and $\\dfrac{dy}{dx}$ settles on $2x$.',
+      title: { en: 'Thompson\'s numbers, with $dx$ as small as you like', ru: 'Числа Томпсона при сколь угодно малом $dx$' },
+      caption: { en: 'For $y = x^2$ the exact growth is $dy = 2x\\cdot dx + (dx)^2$. The orange digits are the $(dx)^2$ part that Thompson throws away. As $dx$ shrinks, it vanishes and $\\dfrac{dy}{dx}$ settles on $2x$.', ru: 'Для $y = x^2$ точное приращение равно $dy = 2x\\cdot dx + (dx)^2$. Оранжевые цифры — это часть $(dx)^2$, которую Томпсон отбрасывает. Чем меньше $dx$, тем быстрее она исчезает, и $\\dfrac{dy}{dx}$ останавливается на $2x$.' },
       setup(el, api) {
         let x = 100;
         const box = api.h('div', 'num-table');
@@ -2045,8 +2130,8 @@ Course.lesson({
     {
       type: 'widget',
       colors: false,
-      title: 'The cube that grows by $dx$ each way',
-      caption: 'The cube $x^3$ grows by three slabs $x^2\\cdot dx$ (orange), three rods $x\\,(dx)^2$ (violet) and one tiny cube $(dx)^3$ (green). Pull the pieces apart, and point at one to see its size. Make $dx$ small and only the slabs are left worth counting.',
+      title: { en: 'The cube that grows by $dx$ each way', ru: 'Куб, растущий на $dx$ во все стороны' },
+      caption: { en: 'The cube $x^3$ grows by three slabs $x^2\\cdot dx$ (orange), three rods $x\\,(dx)^2$ (violet) and one tiny cube $(dx)^3$ (green). Pull the pieces apart, and point at one to see its size. Make $dx$ small and only the slabs are left worth counting.', ru: 'Куб $x^3$ прирастает тремя пластинами $x^2\\cdot dx$ (оранжевые), тремя брусками $x\\,(dx)^2$ (фиолетовые) и одним крошечным кубиком $(dx)^3$ (зелёный). Раздвиньте части и наведите на любую, чтобы увидеть её размер. Сделайте $dx$ маленьким — и считать стоит только пластины.' },
       setup(el, api) {
         let r = 0.25, apart = 0;
         let apartT = 0.6;
@@ -2102,27 +2187,33 @@ Course.lesson({
           });
           const info = { cube: ['x^3', 1, 1], slab: ['x^2\\cdot dx', r, 3], rod: ['x\\,(dx)^2', r * r, 3], tiny: ['(dx)^3', r * r * r, 1] };
           const v = n => n < 0.001 ? n.toExponential(2) : +n.toFixed(5);
-          readout.innerHTML = (hovKind ? `${info[hovKind][2] > 1 ? 'each ' : ''}${api.tex(info[hovKind][0])} = <b>${v(info[hovKind][1])}</b> of ${api.tex('x^3')}${info[hovKind][2] > 1 ? `, ${info[hovKind][2]} of them` : ''}<br>` : '') +
-            `slabs ${api.tex('3x^2\\cdot dx')} = ${v(3 * r)}, &nbsp; rods ${api.tex('3x(dx)^2')} = ${v(3 * r * r)}, &nbsp; tiny cube ${api.tex('(dx)^3')} = ${v(r * r * r)} &nbsp;(of ${api.tex('x^3')})`;
+          const many = hovKind && info[hovKind][2] > 1;
+          readout.innerHTML = (hovKind ? api.L({
+            en: `${many ? 'each ' : ''}${api.tex(info[hovKind][0])} = <b>${v(info[hovKind][1])}</b> of ${api.tex('x^3')}${many ? `, ${info[hovKind][2]} of them` : ''}<br>`,
+            ru: `${many ? 'каждая часть ' : ''}${api.tex(info[hovKind][0])} = <b>${v(info[hovKind][1])}</b> от ${api.tex('x^3')}${many ? `, всего их ${info[hovKind][2]}` : ''}<br>`,
+          }) : '') + api.L({
+            en: `slabs ${api.tex('3x^2\\cdot dx')} = ${v(3 * r)}, &nbsp; rods ${api.tex('3x(dx)^2')} = ${v(3 * r * r)}, &nbsp; tiny cube ${api.tex('(dx)^3')} = ${v(r * r * r)} &nbsp;(of ${api.tex('x^3')})`,
+            ru: `пластины ${api.tex('3x^2\\cdot dx')} = ${v(3 * r)}, &nbsp; бруски ${api.tex('3x(dx)^2')} = ${v(3 * r * r)}, &nbsp; кубик ${api.tex('(dx)^3')} = ${v(r * r * r)} &nbsp;(от ${api.tex('x^3')})`,
+          });
         }, { height: 380 });
         const readout = api.readout(el);
         const c = api.controls(el);
-        c.slider({ label: '$dx$ compared with $x$', min: 0.02, max: 0.4, step: 0.01, value: r, format: v => `${Math.round(v * 100)}%`, onInput: v => { r = v; f.redraw(); } });
-        c.seg({ options: [[0.6, 'Pulled apart'], [0, 'Together']], value: 0.6, onChange: v => { apartT = v; f.redraw(); } });
+        c.slider({ label: { en: '$dx$ compared with $x$', ru: '$dx$ по сравнению с $x$' }, min: 0.02, max: 0.4, step: 0.01, value: r, format: v => `${Math.round(v * 100)}%`, onInput: v => { r = v; f.redraw(); } });
+        c.seg({ options: [[0.6, { en: 'Pulled apart', ru: 'Раздвинуты' }], [0, { en: 'Together', ru: 'Вместе' }]], value: 0.6, onChange: v => { apartT = v; f.redraw(); } });
       },
     },
     {
       type: 'check', id: 'cube10',
-      q: 'Let $y = x^3$ with $x = 10$ and $dx = 0.1$. Throw away the small quantities of the second and third orders. What is $dy$?',
+      q: { en: 'Let $y = x^3$ with $x = 10$ and $dx = 0.1$. Throw away the small quantities of the second and third orders. What is $dy$?', ru: 'Пусть $y = x^3$, $x = 10$ и $dx = 0.1$. Отбросьте малые величины второго и третьего порядка. Чему равно $dy$?' },
       answer: 30,
-      hint: 'What is left is $dy = 3x^2\\cdot dx$.',
-      explain: '$3 \\times 100 \\times 0.1 = 30$. The exact growth is $10.1^3 - 1000 = 30.301$; the $0.301$ is the rods and the tiny cube.',
+      hint: { en: 'What is left is $dy = 3x^2\\cdot dx$.', ru: 'Остаётся $dy = 3x^2\\cdot dx$.' },
+      explain: { en: '$3 \\times 100 \\times 0.1 = 30$. The exact growth is $10.1^3 - 1000 = 30.301$; the $0.301$ is the rods and the tiny cube.', ru: '$3 \\times 100 \\times 0.1 = 30$. Точное приращение равно $10.1^3 - 1000 = 30.301$; эти $0.301$ — бруски и крошечный кубик.' },
     },
     { type: 'orig', to: 'b24' },
     {
       type: 'widget',
-      title: '$(x + dx)^n$, term by term',
-      caption: 'Each bar is one term of $(x+dx)^n$ multiplied out, here with $x = 1$, drawn on a scale where each step is ten times smaller. Shrink $dx$: every term after the second sinks out of sight, and the second one, $n x^{n-1}\\,dx$, is all that is left of the growth.',
+      title: { en: '$(x + dx)^n$, term by term', ru: '$(x + dx)^n$ по членам' },
+      caption: { en: 'Each bar is one term of $(x+dx)^n$ multiplied out, here with $x = 1$, drawn on a scale where each step is ten times smaller. Shrink $dx$: every term after the second sinks out of sight, and the second one, $n x^{n-1}\\,dx$, is all that is left of the growth.', ru: 'Каждая полоска — один член раскрытого $(x+dx)^n$, здесь при $x = 1$, на шкале, где каждый шаг в десять раз меньше предыдущего. Уменьшайте $dx$: все члены после второго уходят из виду, и от приращения остаётся только второй, $n x^{n-1}\\,dx$.' },
       setup(el, api) {
         let n = 4, r = 0.1;
         const f = api.fig(el, (g, W, H, f) => {
@@ -2149,7 +2240,7 @@ Course.lesson({
             if (hov) api.text(g, v < 1e-4 ? v.toExponential(2) : String(+v.toFixed(6)), lx + Math.max(0, w) + 8, y + rowH / 2, api.css('--ink'), 'left', 12.5, 500);
           }
           const exact = (Math.pow(1 + r, n) - 1) / r;
-          readout.innerHTML = `exact ${api.tex('\\dfrac{dy}{dx} = \\dfrac{(1+dx)^{' + n + '} - 1}{dx}')} = <b>${exact.toFixed(6)}</b> &nbsp; rule ${api.tex('nx^{n-1}')} = <b>${n}</b>`;
+          readout.innerHTML = `${api.L({ en: 'exact', ru: 'точно' })} ${api.tex('\\dfrac{dy}{dx} = \\dfrac{(1+dx)^{' + n + '} - 1}{dx}')} = <b>${exact.toFixed(6)}</b> &nbsp; ${api.L({ en: 'rule', ru: 'правило' })} ${api.tex('nx^{n-1}')} = <b>${n}</b>`;
         }, { height: 300 });
         const readout = api.readout(el);
         const c = api.controls(el);
@@ -2157,11 +2248,11 @@ Course.lesson({
         c.slider({ label: '$dx$', min: 0, max: 3, step: 0.01, value: 1, format: v => `${+Math.pow(10, -v).toPrecision(2)}`, onInput: v => { r = Math.pow(10, -v); f.redraw(); } });
       },
     },
-    { type: 'orig', to: 'b40', key: { b32: 'The rule' } },
+    { type: 'orig', to: 'b40', key: { b32: { en: 'The rule', ru: 'Правило' } } },
     {
       type: 'widget',
-      title: 'The rule on a graph',
-      caption: 'The amber line joins the point at $x$ to the point at $x + dx$ on the curve $y = x^n$. Its slope is $\\dfrac{dy}{dx}$ for that $dx$. Shrink $dx$ and the amber line turns into the dashed tangent, whose slope is $nx^{n-1}$, also for negative and fractional $n$. Drag the blue point along the curve and the orange one to change $dx$, or point anywhere on the curve to see the slope there.',
+      title: { en: 'The rule on a graph', ru: 'Правило на графике' },
+      caption: { en: 'The amber line joins the point at $x$ to the point at $x + dx$ on the curve $y = x^n$. Its slope is $\\dfrac{dy}{dx}$ for that $dx$. Shrink $dx$ and the amber line turns into the dashed tangent, whose slope is $nx^{n-1}$, also for negative and fractional $n$. Drag the blue point along the curve and the orange one to change $dx$, or point anywhere on the curve to see the slope there.', ru: 'Янтарная прямая соединяет на кривой $y = x^n$ точку при $x$ с точкой при $x + dx$. Её наклон и есть $\\dfrac{dy}{dx}$ для этого $dx$. Уменьшайте $dx$ — и янтарная прямая превращается в пунктирную касательную с наклоном $nx^{n-1}$, в том числе при отрицательных и дробных $n$. Тащите синюю точку вдоль кривой, а оранжевую — чтобы менять $dx$; или наведите на любое место кривой, чтобы увидеть наклон там.' },
       setup(el, api) {
         let n = 2, x0 = 1, dxs = 0.5;
         const pw = (x, p) => Math.pow(x, p);
@@ -2187,7 +2278,7 @@ Course.lesson({
             api.line(g, [P.X(hx - 0.35), P.Y(hy - 0.35 * ht)], [P.X(hx + 0.35), P.Y(hy + 0.35 * ht)], api.css('--mute'), 1.6);
             api.circle(g, [P.X(hx), P.Y(hy)], 4, null, api.css('--mute'));
             g.globalAlpha = 1;
-            api.text(g, `slope ${ht.toFixed(2)}`, P.X(hx), P.Y(hy) - 16, api.css('--mute'), 'center', 12);
+            api.text(g, `${api.L({ en: 'slope', ru: 'наклон' })} ${ht.toFixed(2)}`, P.X(hx), P.Y(hy) - 16, api.css('--mute'), 'center', 12);
           } else f.anim('ghost', 0);
           g.restore();
           const K0 = [P.X(x0), P.Y(y0)], K1 = [P.X(x1), P.Y(y1)];
@@ -2196,7 +2287,7 @@ Course.lesson({
           api.knob(g, K1, api.css('--dx'), hot1);
           api.knob(g, K0, api.css('--x'), hot0);
           f.P = P; f.K0 = K0; f.K1 = K1;
-          readout.innerHTML = `${api.tex('y = x^{' + n + '}')} at ${api.tex('x = ' + x0.toFixed(2))}, ${api.tex('dx = ' + +dxs.toPrecision(2))}: &nbsp; slope of the amber line ${api.tex('\\dfrac{dy}{dx}')} = <b>${sec.toFixed(4)}</b> &nbsp;&nbsp; rule ${api.tex('nx^{n-1}')} = <b>${tan.toFixed(4)}</b>`;
+          readout.innerHTML = `${api.tex('y = x^{' + n + '}')} ${api.L({ en: 'at', ru: 'при' })} ${api.tex('x = ' + x0.toFixed(2))}, ${api.tex('dx = ' + +dxs.toPrecision(2))}: &nbsp; ${api.L({ en: 'slope of the amber line', ru: 'наклон янтарной прямой' })} ${api.tex('\\dfrac{dy}{dx}')} = <b>${sec.toFixed(4)}</b> &nbsp;&nbsp; ${api.L({ en: 'rule', ru: 'правило' })} ${api.tex('nx^{n-1}')} = <b>${tan.toFixed(4)}</b>`;
         }, { height: 340 });
         const readout = api.readout(el);
         let sl;
@@ -2207,7 +2298,7 @@ Course.lesson({
         f.canvas.addEventListener('pointerup', () => { f.active = null; f.redraw(); });
         f.canvas.addEventListener('pointercancel', () => { f.active = null; f.redraw(); });
         const c = api.controls(el);
-        c.slider({ label: 'Power $n$', min: -2, max: 4, step: 0.5, value: n, format: v => v === 0.5 ? '½' : v === -0.5 ? '−½' : String(v).replace('-', '−'), onInput: v => { n = v; f.redraw(); } });
+        c.slider({ label: { en: 'Power $n$', ru: 'Степень $n$' }, min: -2, max: 4, step: 0.5, value: n, format: v => v === 0.5 ? '½' : v === -0.5 ? '−½' : String(v).replace('-', '−'), onInput: v => { n = v; f.redraw(); } });
         sl = c.slider({ label: '$dx$', min: 0, max: 3, step: 0.01, value: -Math.log10(dxs), format: v => `${+Math.pow(10, -v).toPrecision(2)}`, onInput: v => { dxs = Math.pow(10, -v); f.redraw(); } });
       },
     },
@@ -2218,24 +2309,24 @@ Course.lesson({
         2: { answer: '-3/2 x^(-5/2)' },
         3: { answer: '2a x^(2a-1)' },
         4: { answer: '2.4 t^1.4', placeholder: 'du/dt = …' },
-        5: { answer: '1/3 u^(-2/3)', placeholder: 'dz/du = …', hint: 'Write the root as a power first: $\\sqrt[3]{u} = u^{1/3}$.' },
+        5: { answer: '1/3 u^(-2/3)', placeholder: 'dz/du = …', hint: { en: 'Write the root as a power first: $\\sqrt[3]{u} = u^{1/3}$.', ru: 'Сначала запишите корень как степень: $\\sqrt[3]{u} = u^{1/3}$.' } },
         6: { answer: '-5/3 x^(-8/3)', hint: '$\\sqrt[3]{x^{-5}} = x^{-5/3}$.' },
         7: { answer: '-8/5 x^(-13/5)', hint: '$\\sqrt[5]{\\dfrac{1}{x^8}} = x^{-8/5}$.' },
-        8: { answer: '2a x^(a-1)', hint: 'The $2$ is a constant multiplier: it simply stays in front.' },
+        8: { answer: '2a x^(a-1)', hint: { en: 'The $2$ is a constant multiplier: it simply stays in front.', ru: '$2$ — постоянный множитель: он просто остаётся впереди.' } },
         9: { answer: '3/q x^((3-q)/q)', hint: '$\\sqrt[q]{x^3} = x^{3/q}$.' },
         10: { answer: '-m/n x^(-(m+n)/n)', hint: '$\\sqrt[n]{\\dfrac{1}{x^m}} = x^{-m/n}$.' },
       },
     },
     {
       type: 'quiz',
-      q: 'Thompson found the rule from $(x + dx)^n$. Which term of that expansion gives $\\dfrac{dy}{dx} = nx^{n-1}$?',
+      q: { en: 'Thompson found the rule from $(x + dx)^n$. Which term of that expansion gives $\\dfrac{dy}{dx} = nx^{n-1}$?', ru: 'Томпсон вывел правило из $(x + dx)^n$. Какой член этого разложения даёт $\\dfrac{dy}{dx} = nx^{n-1}$?' },
       options: [
-        { text: '$nx^{n-1}\\,dx$, the second term', why: '' },
-        { text: '$x^n$, the first term', why: 'That is the original $y$; it is subtracted away.' },
-        { text: 'All the terms with $(dx)^2$ and higher', why: 'Those are the small quantities of higher orders that are thrown away.' },
+        { text: { en: '$nx^{n-1}\\,dx$, the second term', ru: '$nx^{n-1}\\,dx$, второй член' }, why: '' },
+        { text: { en: '$x^n$, the first term', ru: '$x^n$, первый член' }, why: { en: 'That is the original $y$; it is subtracted away.', ru: 'Это исходный $y$; его вычитают.' } },
+        { text: { en: 'All the terms with $(dx)^2$ and higher', ru: 'Все члены с $(dx)^2$ и выше' }, why: { en: 'Those are the small quantities of higher orders that are thrown away.', ru: 'Это малые величины высших порядков, их как раз отбрасывают.' } },
       ],
       answer: 0,
-      explain: 'Subtract $y = x^n$, drop the higher powers of $dx$, and only $dy = nx^{n-1}\\,dx$ is left. Divide by $dx$.',
+      explain: { en: 'Subtract $y = x^n$, drop the higher powers of $dx$, and only $dy = nx^{n-1}\\,dx$ is left. Divide by $dx$.', ru: 'Вычтите $y = x^n$, отбросьте высшие степени $dx$ — останется только $dy = nx^{n-1}\\,dx$. Разделите на $dx$.' },
     },
   ],
 });

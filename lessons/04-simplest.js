@@ -4,15 +4,15 @@ const supNum = n => String(n).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'['
 
 Course.lesson({
   id: 'ch4', num: 4, label: 'IV', chapter: '04', minutes: 25,
-  part: 'Differentiating',
-  title: 'Simplest Cases',
-  summary: 'Grow $x$ by $dx$, throw away the tiny bits, and the rule appears: $x^n$ becomes $nx^{n-1}$.',
+  part: { en: 'Differentiating', ru: 'Дифференцирование' },
+  title: { en: 'Simplest Cases', ru: 'Простейшие случаи' },
+  summary: { en: 'Grow $x$ by $dx$, throw away the tiny bits, and the rule appears: $x^n$ becomes $nx^{n-1}$.', ru: 'Дайте $x$ подрасти на $dx$, отбросьте крошечные кусочки — и появится правило: $x^n$ превращается в $nx^{n-1}$.' },
   blocks: [
     { type: 'orig', to: 'b14' },
     {
       type: 'widget',
-      title: 'Thompson\'s numbers, with $dx$ as small as you like',
-      caption: 'For $y = x^2$ the exact growth is $dy = 2x\\cdot dx + (dx)^2$. The orange digits are the $(dx)^2$ part that Thompson throws away. As $dx$ shrinks, it vanishes and $\\dfrac{dy}{dx}$ settles on $2x$.',
+      title: { en: 'Thompson\'s numbers, with $dx$ as small as you like', ru: 'Числа Томпсона при сколь угодно малом $dx$' },
+      caption: { en: 'For $y = x^2$ the exact growth is $dy = 2x\\cdot dx + (dx)^2$. The orange digits are the $(dx)^2$ part that Thompson throws away. As $dx$ shrinks, it vanishes and $\\dfrac{dy}{dx}$ settles on $2x$.', ru: 'Для $y = x^2$ точное приращение равно $dy = 2x\\cdot dx + (dx)^2$. Оранжевые цифры — это часть $(dx)^2$, которую Томпсон отбрасывает. Чем меньше $dx$, тем быстрее она исчезает, и $\\dfrac{dy}{dx}$ останавливается на $2x$.' },
       setup(el, api) {
         let x = 100;
         const box = api.h('div', 'num-table');
@@ -37,8 +37,8 @@ Course.lesson({
     {
       type: 'widget',
       colors: false,
-      title: 'The cube that grows by $dx$ each way',
-      caption: 'The cube $x^3$ grows by three slabs $x^2\\cdot dx$ (orange), three rods $x\\,(dx)^2$ (violet) and one tiny cube $(dx)^3$ (green). Pull the pieces apart, and point at one to see its size. Make $dx$ small and only the slabs are left worth counting.',
+      title: { en: 'The cube that grows by $dx$ each way', ru: 'Куб, растущий на $dx$ во все стороны' },
+      caption: { en: 'The cube $x^3$ grows by three slabs $x^2\\cdot dx$ (orange), three rods $x\\,(dx)^2$ (violet) and one tiny cube $(dx)^3$ (green). Pull the pieces apart, and point at one to see its size. Make $dx$ small and only the slabs are left worth counting.', ru: 'Куб $x^3$ прирастает тремя пластинами $x^2\\cdot dx$ (оранжевые), тремя брусками $x\\,(dx)^2$ (фиолетовые) и одним крошечным кубиком $(dx)^3$ (зелёный). Раздвиньте части и наведите на любую, чтобы увидеть её размер. Сделайте $dx$ маленьким — и считать стоит только пластины.' },
       setup(el, api) {
         let r = 0.25, apart = 0;
         let apartT = 0.6;
@@ -94,27 +94,33 @@ Course.lesson({
           });
           const info = { cube: ['x^3', 1, 1], slab: ['x^2\\cdot dx', r, 3], rod: ['x\\,(dx)^2', r * r, 3], tiny: ['(dx)^3', r * r * r, 1] };
           const v = n => n < 0.001 ? n.toExponential(2) : +n.toFixed(5);
-          readout.innerHTML = (hovKind ? `${info[hovKind][2] > 1 ? 'each ' : ''}${api.tex(info[hovKind][0])} = <b>${v(info[hovKind][1])}</b> of ${api.tex('x^3')}${info[hovKind][2] > 1 ? `, ${info[hovKind][2]} of them` : ''}<br>` : '') +
-            `slabs ${api.tex('3x^2\\cdot dx')} = ${v(3 * r)}, &nbsp; rods ${api.tex('3x(dx)^2')} = ${v(3 * r * r)}, &nbsp; tiny cube ${api.tex('(dx)^3')} = ${v(r * r * r)} &nbsp;(of ${api.tex('x^3')})`;
+          const many = hovKind && info[hovKind][2] > 1;
+          readout.innerHTML = (hovKind ? api.L({
+            en: `${many ? 'each ' : ''}${api.tex(info[hovKind][0])} = <b>${v(info[hovKind][1])}</b> of ${api.tex('x^3')}${many ? `, ${info[hovKind][2]} of them` : ''}<br>`,
+            ru: `${many ? 'каждая часть ' : ''}${api.tex(info[hovKind][0])} = <b>${v(info[hovKind][1])}</b> от ${api.tex('x^3')}${many ? `, всего их ${info[hovKind][2]}` : ''}<br>`,
+          }) : '') + api.L({
+            en: `slabs ${api.tex('3x^2\\cdot dx')} = ${v(3 * r)}, &nbsp; rods ${api.tex('3x(dx)^2')} = ${v(3 * r * r)}, &nbsp; tiny cube ${api.tex('(dx)^3')} = ${v(r * r * r)} &nbsp;(of ${api.tex('x^3')})`,
+            ru: `пластины ${api.tex('3x^2\\cdot dx')} = ${v(3 * r)}, &nbsp; бруски ${api.tex('3x(dx)^2')} = ${v(3 * r * r)}, &nbsp; кубик ${api.tex('(dx)^3')} = ${v(r * r * r)} &nbsp;(от ${api.tex('x^3')})`,
+          });
         }, { height: 380 });
         const readout = api.readout(el);
         const c = api.controls(el);
-        c.slider({ label: '$dx$ compared with $x$', min: 0.02, max: 0.4, step: 0.01, value: r, format: v => `${Math.round(v * 100)}%`, onInput: v => { r = v; f.redraw(); } });
-        c.seg({ options: [[0.6, 'Pulled apart'], [0, 'Together']], value: 0.6, onChange: v => { apartT = v; f.redraw(); } });
+        c.slider({ label: { en: '$dx$ compared with $x$', ru: '$dx$ по сравнению с $x$' }, min: 0.02, max: 0.4, step: 0.01, value: r, format: v => `${Math.round(v * 100)}%`, onInput: v => { r = v; f.redraw(); } });
+        c.seg({ options: [[0.6, { en: 'Pulled apart', ru: 'Раздвинуты' }], [0, { en: 'Together', ru: 'Вместе' }]], value: 0.6, onChange: v => { apartT = v; f.redraw(); } });
       },
     },
     {
       type: 'check', id: 'cube10',
-      q: 'Let $y = x^3$ with $x = 10$ and $dx = 0.1$. Throw away the small quantities of the second and third orders. What is $dy$?',
+      q: { en: 'Let $y = x^3$ with $x = 10$ and $dx = 0.1$. Throw away the small quantities of the second and third orders. What is $dy$?', ru: 'Пусть $y = x^3$, $x = 10$ и $dx = 0.1$. Отбросьте малые величины второго и третьего порядка. Чему равно $dy$?' },
       answer: 30,
-      hint: 'What is left is $dy = 3x^2\\cdot dx$.',
-      explain: '$3 \\times 100 \\times 0.1 = 30$. The exact growth is $10.1^3 - 1000 = 30.301$; the $0.301$ is the rods and the tiny cube.',
+      hint: { en: 'What is left is $dy = 3x^2\\cdot dx$.', ru: 'Остаётся $dy = 3x^2\\cdot dx$.' },
+      explain: { en: '$3 \\times 100 \\times 0.1 = 30$. The exact growth is $10.1^3 - 1000 = 30.301$; the $0.301$ is the rods and the tiny cube.', ru: '$3 \\times 100 \\times 0.1 = 30$. Точное приращение равно $10.1^3 - 1000 = 30.301$; эти $0.301$ — бруски и крошечный кубик.' },
     },
     { type: 'orig', to: 'b24' },
     {
       type: 'widget',
-      title: '$(x + dx)^n$, term by term',
-      caption: 'Each bar is one term of $(x+dx)^n$ multiplied out, here with $x = 1$, drawn on a scale where each step is ten times smaller. Shrink $dx$: every term after the second sinks out of sight, and the second one, $n x^{n-1}\\,dx$, is all that is left of the growth.',
+      title: { en: '$(x + dx)^n$, term by term', ru: '$(x + dx)^n$ по членам' },
+      caption: { en: 'Each bar is one term of $(x+dx)^n$ multiplied out, here with $x = 1$, drawn on a scale where each step is ten times smaller. Shrink $dx$: every term after the second sinks out of sight, and the second one, $n x^{n-1}\\,dx$, is all that is left of the growth.', ru: 'Каждая полоска — один член раскрытого $(x+dx)^n$, здесь при $x = 1$, на шкале, где каждый шаг в десять раз меньше предыдущего. Уменьшайте $dx$: все члены после второго уходят из виду, и от приращения остаётся только второй, $n x^{n-1}\\,dx$.' },
       setup(el, api) {
         let n = 4, r = 0.1;
         const f = api.fig(el, (g, W, H, f) => {
@@ -141,7 +147,7 @@ Course.lesson({
             if (hov) api.text(g, v < 1e-4 ? v.toExponential(2) : String(+v.toFixed(6)), lx + Math.max(0, w) + 8, y + rowH / 2, api.css('--ink'), 'left', 12.5, 500);
           }
           const exact = (Math.pow(1 + r, n) - 1) / r;
-          readout.innerHTML = `exact ${api.tex('\\dfrac{dy}{dx} = \\dfrac{(1+dx)^{' + n + '} - 1}{dx}')} = <b>${exact.toFixed(6)}</b> &nbsp; rule ${api.tex('nx^{n-1}')} = <b>${n}</b>`;
+          readout.innerHTML = `${api.L({ en: 'exact', ru: 'точно' })} ${api.tex('\\dfrac{dy}{dx} = \\dfrac{(1+dx)^{' + n + '} - 1}{dx}')} = <b>${exact.toFixed(6)}</b> &nbsp; ${api.L({ en: 'rule', ru: 'правило' })} ${api.tex('nx^{n-1}')} = <b>${n}</b>`;
         }, { height: 300 });
         const readout = api.readout(el);
         const c = api.controls(el);
@@ -149,11 +155,11 @@ Course.lesson({
         c.slider({ label: '$dx$', min: 0, max: 3, step: 0.01, value: 1, format: v => `${+Math.pow(10, -v).toPrecision(2)}`, onInput: v => { r = Math.pow(10, -v); f.redraw(); } });
       },
     },
-    { type: 'orig', to: 'b40', key: { b32: 'The rule' } },
+    { type: 'orig', to: 'b40', key: { b32: { en: 'The rule', ru: 'Правило' } } },
     {
       type: 'widget',
-      title: 'The rule on a graph',
-      caption: 'The amber line joins the point at $x$ to the point at $x + dx$ on the curve $y = x^n$. Its slope is $\\dfrac{dy}{dx}$ for that $dx$. Shrink $dx$ and the amber line turns into the dashed tangent, whose slope is $nx^{n-1}$, also for negative and fractional $n$. Drag the blue point along the curve and the orange one to change $dx$, or point anywhere on the curve to see the slope there.',
+      title: { en: 'The rule on a graph', ru: 'Правило на графике' },
+      caption: { en: 'The amber line joins the point at $x$ to the point at $x + dx$ on the curve $y = x^n$. Its slope is $\\dfrac{dy}{dx}$ for that $dx$. Shrink $dx$ and the amber line turns into the dashed tangent, whose slope is $nx^{n-1}$, also for negative and fractional $n$. Drag the blue point along the curve and the orange one to change $dx$, or point anywhere on the curve to see the slope there.', ru: 'Янтарная прямая соединяет на кривой $y = x^n$ точку при $x$ с точкой при $x + dx$. Её наклон и есть $\\dfrac{dy}{dx}$ для этого $dx$. Уменьшайте $dx$ — и янтарная прямая превращается в пунктирную касательную с наклоном $nx^{n-1}$, в том числе при отрицательных и дробных $n$. Тащите синюю точку вдоль кривой, а оранжевую — чтобы менять $dx$; или наведите на любое место кривой, чтобы увидеть наклон там.' },
       setup(el, api) {
         let n = 2, x0 = 1, dxs = 0.5;
         const pw = (x, p) => Math.pow(x, p);
@@ -179,7 +185,7 @@ Course.lesson({
             api.line(g, [P.X(hx - 0.35), P.Y(hy - 0.35 * ht)], [P.X(hx + 0.35), P.Y(hy + 0.35 * ht)], api.css('--mute'), 1.6);
             api.circle(g, [P.X(hx), P.Y(hy)], 4, null, api.css('--mute'));
             g.globalAlpha = 1;
-            api.text(g, `slope ${ht.toFixed(2)}`, P.X(hx), P.Y(hy) - 16, api.css('--mute'), 'center', 12);
+            api.text(g, `${api.L({ en: 'slope', ru: 'наклон' })} ${ht.toFixed(2)}`, P.X(hx), P.Y(hy) - 16, api.css('--mute'), 'center', 12);
           } else f.anim('ghost', 0);
           g.restore();
           const K0 = [P.X(x0), P.Y(y0)], K1 = [P.X(x1), P.Y(y1)];
@@ -188,7 +194,7 @@ Course.lesson({
           api.knob(g, K1, api.css('--dx'), hot1);
           api.knob(g, K0, api.css('--x'), hot0);
           f.P = P; f.K0 = K0; f.K1 = K1;
-          readout.innerHTML = `${api.tex('y = x^{' + n + '}')} at ${api.tex('x = ' + x0.toFixed(2))}, ${api.tex('dx = ' + +dxs.toPrecision(2))}: &nbsp; slope of the amber line ${api.tex('\\dfrac{dy}{dx}')} = <b>${sec.toFixed(4)}</b> &nbsp;&nbsp; rule ${api.tex('nx^{n-1}')} = <b>${tan.toFixed(4)}</b>`;
+          readout.innerHTML = `${api.tex('y = x^{' + n + '}')} ${api.L({ en: 'at', ru: 'при' })} ${api.tex('x = ' + x0.toFixed(2))}, ${api.tex('dx = ' + +dxs.toPrecision(2))}: &nbsp; ${api.L({ en: 'slope of the amber line', ru: 'наклон янтарной прямой' })} ${api.tex('\\dfrac{dy}{dx}')} = <b>${sec.toFixed(4)}</b> &nbsp;&nbsp; ${api.L({ en: 'rule', ru: 'правило' })} ${api.tex('nx^{n-1}')} = <b>${tan.toFixed(4)}</b>`;
         }, { height: 340 });
         const readout = api.readout(el);
         let sl;
@@ -199,7 +205,7 @@ Course.lesson({
         f.canvas.addEventListener('pointerup', () => { f.active = null; f.redraw(); });
         f.canvas.addEventListener('pointercancel', () => { f.active = null; f.redraw(); });
         const c = api.controls(el);
-        c.slider({ label: 'Power $n$', min: -2, max: 4, step: 0.5, value: n, format: v => v === 0.5 ? '½' : v === -0.5 ? '−½' : String(v).replace('-', '−'), onInput: v => { n = v; f.redraw(); } });
+        c.slider({ label: { en: 'Power $n$', ru: 'Степень $n$' }, min: -2, max: 4, step: 0.5, value: n, format: v => v === 0.5 ? '½' : v === -0.5 ? '−½' : String(v).replace('-', '−'), onInput: v => { n = v; f.redraw(); } });
         sl = c.slider({ label: '$dx$', min: 0, max: 3, step: 0.01, value: -Math.log10(dxs), format: v => `${+Math.pow(10, -v).toPrecision(2)}`, onInput: v => { dxs = Math.pow(10, -v); f.redraw(); } });
       },
     },
@@ -210,24 +216,24 @@ Course.lesson({
         2: { answer: '-3/2 x^(-5/2)' },
         3: { answer: '2a x^(2a-1)' },
         4: { answer: '2.4 t^1.4', placeholder: 'du/dt = …' },
-        5: { answer: '1/3 u^(-2/3)', placeholder: 'dz/du = …', hint: 'Write the root as a power first: $\\sqrt[3]{u} = u^{1/3}$.' },
+        5: { answer: '1/3 u^(-2/3)', placeholder: 'dz/du = …', hint: { en: 'Write the root as a power first: $\\sqrt[3]{u} = u^{1/3}$.', ru: 'Сначала запишите корень как степень: $\\sqrt[3]{u} = u^{1/3}$.' } },
         6: { answer: '-5/3 x^(-8/3)', hint: '$\\sqrt[3]{x^{-5}} = x^{-5/3}$.' },
         7: { answer: '-8/5 x^(-13/5)', hint: '$\\sqrt[5]{\\dfrac{1}{x^8}} = x^{-8/5}$.' },
-        8: { answer: '2a x^(a-1)', hint: 'The $2$ is a constant multiplier: it simply stays in front.' },
+        8: { answer: '2a x^(a-1)', hint: { en: 'The $2$ is a constant multiplier: it simply stays in front.', ru: '$2$ — постоянный множитель: он просто остаётся впереди.' } },
         9: { answer: '3/q x^((3-q)/q)', hint: '$\\sqrt[q]{x^3} = x^{3/q}$.' },
         10: { answer: '-m/n x^(-(m+n)/n)', hint: '$\\sqrt[n]{\\dfrac{1}{x^m}} = x^{-m/n}$.' },
       },
     },
     {
       type: 'quiz',
-      q: 'Thompson found the rule from $(x + dx)^n$. Which term of that expansion gives $\\dfrac{dy}{dx} = nx^{n-1}$?',
+      q: { en: 'Thompson found the rule from $(x + dx)^n$. Which term of that expansion gives $\\dfrac{dy}{dx} = nx^{n-1}$?', ru: 'Томпсон вывел правило из $(x + dx)^n$. Какой член этого разложения даёт $\\dfrac{dy}{dx} = nx^{n-1}$?' },
       options: [
-        { text: '$nx^{n-1}\\,dx$, the second term', why: '' },
-        { text: '$x^n$, the first term', why: 'That is the original $y$; it is subtracted away.' },
-        { text: 'All the terms with $(dx)^2$ and higher', why: 'Those are the small quantities of higher orders that are thrown away.' },
+        { text: { en: '$nx^{n-1}\\,dx$, the second term', ru: '$nx^{n-1}\\,dx$, второй член' }, why: '' },
+        { text: { en: '$x^n$, the first term', ru: '$x^n$, первый член' }, why: { en: 'That is the original $y$; it is subtracted away.', ru: 'Это исходный $y$; его вычитают.' } },
+        { text: { en: 'All the terms with $(dx)^2$ and higher', ru: 'Все члены с $(dx)^2$ и выше' }, why: { en: 'Those are the small quantities of higher orders that are thrown away.', ru: 'Это малые величины высших порядков, их как раз отбрасывают.' } },
       ],
       answer: 0,
-      explain: 'Subtract $y = x^n$, drop the higher powers of $dx$, and only $dy = nx^{n-1}\\,dx$ is left. Divide by $dx$.',
+      explain: { en: 'Subtract $y = x^n$, drop the higher powers of $dx$, and only $dy = nx^{n-1}\\,dx$ is left. Divide by $dx$.', ru: 'Вычтите $y = x^n$, отбросьте высшие степени $dx$ — останется только $dy = nx^{n-1}\\,dx$. Разделите на $dx$.' },
     },
   ],
 });

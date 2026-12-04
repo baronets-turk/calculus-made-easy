@@ -31,6 +31,7 @@ const { lessons, glossary, autoterms, files } = loadLessons();
 const ids = new Set();
 for (const term of autoterms) if (!glossary[term[1]]) err('autoterm', `“${term[1]}” has no glossary entry`);
 for (const k in glossary) walkStrings(glossary[k], s => checkMath(`glossary ${k}`, s));
+for (const x of languages().filter(x => x !== 'en')) for (const k in glossary) { const g = glossary[k]; if (typeof g === 'string' || !(x in g) || !(g.term && g.term[x])) err(`glossary ${k}`, `no “${x}” definition or term name`); }
 
 for (const l of lessons) {
   const where = `${files[l.id]} (${l.id})`;
@@ -39,6 +40,20 @@ for (const l of lessons) {
     checkMath(`${where} ${p}`, s);
     for (const m of s.matchAll(/\[\[([^\]|]+)/g)) if (!glossary[m[1].trim().toLowerCase()]) err(`${where} ${p}`, `glossary term [[${m[1]}]] is not defined`);
   });
+  const others = languages().filter(x => x !== 'en' && l.chapter && chapterText(x, l.chapter));
+  if (others.length) {
+    const VIS = new Set(['title', 'summary', 'part', 'caption', 'q', 'hint', 'explain', 'placeholder', 'text', 'why', 'label', 'printAnswer']);
+    const prose = s => /[A-Za-z][a-z]{2,}/.test(String(s).replace(MATH_RE, '').replace(/<[^>]+>/g, '').replace(/\[\[[^\]]*\]\]/g, ''));
+    const walk = (o, p, field) => {
+      if (typeof o === 'string') { if (VIS.has(field) && prose(o)) err(`${where} ${p}`, `not translated (${others.join(', ')}): ${o.slice(0, 50)}`); return; }
+      if (!o || typeof o !== 'object' || o instanceof RegExp) return;
+      if (!Array.isArray(o) && 'en' in o) { for (const x of others) if (!(x in o)) err(`${where} ${p}`, `missing “${x}”`); return; }
+      if (Array.isArray(o)) return o.forEach((x, i) => walk(x, `${p}[${i}]`, field));
+      for (const k in o) if (typeof o[k] !== 'function') walk(o[k], `${p}.${k}`, field === 'notes' || field === 'key' ? field : k);
+    };
+    walk(l, '', '');
+    l.blocks.forEach((b, i) => ['notes', 'key'].forEach(f => b[f] && Object.entries(b[f]).forEach(([id, v]) => { if (typeof v === 'string' && prose(v)) err(`${where} block ${i} ${f}.${id}`, `not translated (${others.join(', ')})`); })));
+  }
   const blockIds = new Set();
   l.blocks.forEach((b, i) => {
     const bw = `${where} block ${i} (${b.type})`;
@@ -51,10 +66,25 @@ for (const l of lessons) {
     if (b.type === 'quiz' && !(b.answer >= 0 && b.answer < b.options.length)) err(bw, 'quiz answer index out of range');
   });
   if (!l.chapter) continue;
+  const en = chapterText('en', l.chapter);
   for (const lang of languages()) {
     const tx = chapterText(lang, l.chapter);
-    if (!tx) { if (lang === 'en') err(where, `no text/en/${l.chapter}.json`); continue; }
-    if (lang === 'en') tx.blocks.forEach(b => checkMath(`text/${lang}/${l.chapter}.json ${b.id}`, b.html));
+    const tw = `text/${lang}/${l.chapter}.json`;
+    if (!tx) { if (lang === 'en') err(where, `no text/en/${l.chapter}.json`); else err(where, `no ${tw}`); continue; }
+    tx.blocks.forEach(b => checkMath(`${tw} ${b.id}`, b.html));
+    if (lang === 'en' || !en) continue;
+    if (tx.blocks.length !== en.blocks.length) err(tw, `${tx.blocks.length} blocks, English has ${en.blocks.length}`);
+    en.blocks.forEach((e, i) => {
+      const b = tx.blocks[i];
+      if (!b) return;
+      for (const k of ['id', 'kind', 'mode', 'set', 'n', 'fig', 'src']) if (b[k] !== e[k]) err(`${tw} ${e.id}`, `${k} is ${JSON.stringify(b[k])}, English has ${JSON.stringify(e[k])}`);
+      if (b.kind === 'fig') return;
+      const refs = s => [...String(s).matchAll(/data-fig="(f\d+)"/g)].map(m => m[1]).join(',');
+      if (refs(b.html) !== refs(e.html)) err(`${tw} ${e.id}`, `figure links ${refs(b.html)} differ from English ${refs(e.html)}`);
+      const maths = s => [...unesc(String(s)).matchAll(MATH_RE)].map(m => m[0].replace(/\\text\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/g, '\\text{}').replace(/\s+/g, ''));
+      const a = maths(b.html).sort(), c = maths(e.html).sort();
+      if (a.join('|') !== c.join('|')) err(`${tw} ${e.id}`, `formulas differ from English (${a.length} vs ${c.length})${a.find((x, j) => x !== c[j]) ? ': ' + a.find((x, j) => x !== c[j]).slice(0, 70) : ''}`);
+    });
   }
   const tx = chapterText('en', l.chapter);
   if (!tx) continue;

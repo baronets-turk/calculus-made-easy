@@ -6,7 +6,10 @@ import { tmpdir } from 'node:os';
 import { chromium } from 'playwright-core';
 import { root, loadLessons } from './load.mjs';
 
-const out = process.argv[2] || join(root, 'build', 'calculus-made-easy.pdf');
+const lang = process.env.LANG_BOOK || 'en';
+const out = process.argv[2] || join(root, 'build', lang === 'en' ? 'calculus-made-easy.pdf' : `calculus-made-easy.${lang}.pdf`);
+const WORDS = { en: { chapter: 'Chapter', answers: 'Answers' }, ru: { chapter: 'Глава', answers: 'Ответы' } }[lang];
+const Ls = x => (x && typeof x === 'object' ? x[lang] || x.en : x);
 mkdirSync(join(out, '..'), { recursive: true });
 const tmp = mkdtempSync(join(tmpdir(), 'cme-pdf-'));
 const { lessons } = loadLessons();
@@ -19,7 +22,7 @@ page.on('pageerror', e => errors.push(e.message));
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
 async function render(file, params) {
-  const url = pathToFileURL(join(root, 'index.html')).href + '?print' + (params ? '&' + params : '');
+  const url = pathToFileURL(join(root, 'index.html')).href + '?print&lang=' + lang + (params ? '&' + params : '');
   await page.goto(url);
   await page.waitForSelector('body.print-ready', { timeout: 60000 });
   await page.evaluate(() => document.fonts.ready);
@@ -31,12 +34,12 @@ function startPages(file) {
   const found = {};
   let from = 3;
   for (const l of lessons) {
-    const needle = l.label ? `Chapter ${l.label}` : norm(l.title);
+    const needle = l.label ? `${WORDS.chapter} ${l.label}` : norm(Ls(l.title));
     const i = pages.findIndex((p, k) => k >= from && p.includes(needle));
     if (i < 0) throw new Error(`could not find the start of ${l.id} in the PDF`);
     found[l.id] = i + 1; from = i + 1;
   }
-  const a = pages.findIndex((p, k) => k >= from && p.startsWith('Answers'));
+  const a = pages.findIndex((p, k) => k >= from && p.startsWith(WORDS.answers));
   if (a >= 0) found.answers = a + 1;
   return found;
 }

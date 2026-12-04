@@ -1,16 +1,22 @@
 {
 Course.lesson({
   id: 'ch3', num: 3, label: 'III', chapter: '03', minutes: 15,
-  part: 'Beginnings',
-  title: 'On Relative Growings',
-  summary: 'When $x$ grows by $dx$, $y$ grows by $dy$. The whole hunt of calculus is for the ratio $\\dfrac{dy}{dx}$.',
+  part: { en: 'Beginnings', ru: 'Начала' },
+  title: { en: 'On Relative Growings', ru: 'Об относительных приращениях' },
+  summary: {
+    en: 'When $x$ grows by $dx$, $y$ grows by $dy$. The whole hunt of calculus is for the ratio $\\dfrac{dy}{dx}$.',
+    ru: 'Когда $x$ вырастает на $dx$, $y$ вырастает на $dy$. Вся охота анализа — за отношением $\\dfrac{dy}{dx}$.',
+  },
   blocks: [
     { type: 'orig', to: 'b7', skip: ['b5'] },
     {
       type: 'widget',
       figs: ['f4'],
-      title: 'A triangle that keeps its shape',
-      caption: 'Drag the blue point to move along the slope, and the orange corner to make $dx$ bigger or smaller. The little triangle with sides $dx$ and $dy$ always has the same shape as the big one, so $\\dfrac{dy}{dx} = \\dfrac{y}{x}$ wherever you are and whatever $dx$ you take. Change the angle to get another ratio.',
+      title: { en: 'A triangle that keeps its shape', ru: 'Треугольник, который не меняет формы' },
+      caption: {
+        en: 'Drag the blue point to move along the slope, and the orange corner to make $dx$ bigger or smaller. The little triangle with sides $dx$ and $dy$ always has the same shape as the big one, so $\\dfrac{dy}{dx} = \\dfrac{y}{x}$ wherever you are and whatever $dx$ you take. Change the angle to get another ratio.',
+        ru: 'Тяните синюю точку, чтобы двигаться вдоль склона, а оранжевый угол — чтобы сделать $dx$ больше или меньше. Маленький треугольник со сторонами $dx$ и $dy$ всегда той же формы, что и большой, поэтому $\\dfrac{dy}{dx} = \\dfrac{y}{x}$, где бы вы ни были и какое бы $dx$ ни взяли. Измените угол — получится другое отношение.',
+      },
       setup(el, api) {
         let X = 0.7, ang = 30, dxr = 0.16;
         const DMAX = 0.4;
@@ -50,19 +56,23 @@ Course.lesson({
         f.canvas.addEventListener('pointerup', () => { f.active = null; f.redraw(); });
         f.canvas.addEventListener('pointercancel', () => { f.active = null; f.redraw(); });
         const c = api.controls(el);
-        c.slider({ label: 'Angle', min: 10, max: 55, step: 1, value: ang, format: v => `${v}°`, onInput: v => { ang = v; f.redraw(); } });
+        c.slider({ label: api.L({ en: 'Angle', ru: 'Угол' }), min: 10, max: 55, step: 1, value: ang, format: v => `${v}°`, onInput: v => { ang = v; f.redraw(); } });
       },
     },
     { type: 'orig', to: 'b8' },
     {
       type: 'widget',
       figs: ['f5'],
-      title: 'The ladder against the wall',
-      caption: 'The ladder is $181$ inches long. Drag its foot $A$ away from the wall. Each time the foot moves out by $dx = 1$ inch, the top $B$ comes down by $dy$. Near the wall the top hardly moves; far out it drops fast. The small graph shows height against distance.',
+      title: { en: 'The ladder against the wall', ru: 'Лестница у стены' },
+      caption: {
+        en: 'The ladder is $181$ inches long. Drag its foot $A$ away from the wall. Each time the foot moves out by $dx = 1$ inch, the top $B$ comes down by $dy$. Near the wall the top hardly moves; far out it drops fast. The small graph shows height against distance.',
+        ru: 'Длина лестницы $181$ дюйм. Отодвигайте её нижний конец $A$ от стены. Каждый раз, когда он отъезжает на $dx = 1$ дюйм, верх $B$ опускается на $dy$. У стены верх почти не движется, а вдали падает быстро. Маленький график показывает высоту в зависимости от расстояния.',
+      },
       setup(el, api) {
         const Lg = 181;
         let x = 19;
         const yOf = x => Math.sqrt(Math.max(0, Lg * Lg - x * x));
+        const IN = api.L({ en: 'in', ru: 'дюйм.' });
         const f = api.fig(el, (g, W, H, f) => {
           const wide = W > 600;
           const sceneW = wide ? W * 0.56 : W;
@@ -85,7 +95,7 @@ Course.lesson({
           api.label(g, 'y', wx + 14, gy - y * s / 2, api.css('--y'));
           const hot = f.anim('k', f.nearHandle || f.dragging ? 1 : 0);
           api.knob(g, A, api.css('--dx'), hot);
-          if (hovL) api.text(g, `181 in`, (A[0] + B[0]) / 2 + 12, (A[1] + B[1]) / 2 - 10, api.css('--ink'), 'left', 12.5, 600);
+          if (hovL) api.text(g, `181 ${IN}`, (A[0] + B[0]) / 2 + 12, (A[1] + B[1]) / 2 - 10, api.css('--ink'), 'left', 12.5, 600);
           if (wide) {
             const P = api.plot({ W: W, H }, { x: [0, 181], y: [0, 190], pad: { l: sceneW + 40, r: 16, t: 20, b: 34 } });
             P.grid(g, { dx: 60, dy: 60, xl: 'x', yl: 'y' });
@@ -101,47 +111,72 @@ Course.lesson({
             }
           }
           f.A = A; f.s = s; f.wx = wx;
-          readout.innerHTML = `${api.tex('x')} = ${x.toFixed(0)} in, &nbsp; ${api.tex('y')} = ${y.toFixed(2)} in. &nbsp; Pull the foot out ${api.tex('dx = 1')} in: the top comes down ${api.tex('dy')} = <b>${dy.toFixed(2)}</b> in, &nbsp; ${api.tex('\\dfrac{dy}{dx}')} = ${(-dy).toFixed(2).replace('-', '−')}`;
+          const ratio = (-dy).toFixed(2).replace('-', '−');
+          readout.innerHTML = api.L({
+            en: `${api.tex('x')} = ${x.toFixed(0)} in, &nbsp; ${api.tex('y')} = ${y.toFixed(2)} in. &nbsp; Pull the foot out ${api.tex('dx = 1')} in: the top comes down ${api.tex('dy')} = <b>${dy.toFixed(2)}</b> in, &nbsp; ${api.tex('\\dfrac{dy}{dx}')} = ${ratio}`,
+            ru: `${api.tex('x')} = ${x.toFixed(0)} дюйм., &nbsp; ${api.tex('y')} = ${y.toFixed(2)} дюйм. &nbsp; Отодвиньте низ на ${api.tex('dx = 1')} дюйм: верх опустится на ${api.tex('dy')} = <b>${dy.toFixed(2)}</b> дюйм., &nbsp; ${api.tex('\\dfrac{dy}{dx}')} = ${ratio}`,
+          });
         }, { height: 320 });
         const readout = api.readout(el);
         api.drag(f, () => f.A ? [{ x: f.A[0], y: f.A[1], set: px => { x = Math.round(Math.max(0, Math.min(179, (px - f.wx) / f.s))); } }] : []);
         const c = api.controls(el);
-        c.button({ label: 'Thompson\'s position: 19 inches', onClick: () => { x = 19; f.redraw(); } });
+        c.button({ label: api.L({ en: 'Thompson\'s position: 19 inches', ru: 'Положение Томпсона: 19 дюймов' }), onClick: () => { x = 19; f.redraw(); } });
       },
     },
     { type: 'orig', to: 'b13', skip: ['b9'] },
     {
       type: 'check', id: 'ladder100',
-      q: 'Same ladder, $181$ inches long, but now its foot is $100$ inches from the wall. Pull the foot out $1$ inch more. How many inches does the top come down? Give two decimals.',
+      q: {
+        en: 'Same ladder, $181$ inches long, but now its foot is $100$ inches from the wall. Pull the foot out $1$ inch more. How many inches does the top come down? Give two decimals.',
+        ru: 'Та же лестница длиной $181$ дюйм, но теперь её низ стоит в $100$ дюймах от стены. Отодвиньте его ещё на $1$ дюйм. На сколько дюймов опустится верх? Дайте два знака после точки.',
+      },
       answer: Math.sqrt(181 * 181 - 100 * 100) - Math.sqrt(181 * 181 - 101 * 101),
       check: { tol: 0.03, rel: true },
-      placeholder: 'e.g. 0.25',
-      hint: 'The height is $\\sqrt{181^2 - x^2}$. Work it out for $x = 100$ and for $x = 101$, and subtract.',
-      explain: 'About $0.67$ inch, six times as much as at $19$ inches. The same $dx$ gives a different $dy$ depending on where you are.',
+      placeholder: { en: 'e.g. 0.25', ru: 'например 0.25' },
+      hint: {
+        en: 'The height is $\\sqrt{181^2 - x^2}$. Work it out for $x = 100$ and for $x = 101$, and subtract.',
+        ru: 'Высота равна $\\sqrt{181^2 - x^2}$. Вычислите её при $x = 100$ и при $x = 101$ и вычтите.',
+      },
+      explain: {
+        en: 'About $0.67$ inch, six times as much as at $19$ inches. The same $dx$ gives a different $dy$ depending on where you are.',
+        ru: 'Около $0.67$ дюйма — вшестеро больше, чем при $19$ дюймах. Одно и то же $dx$ даёт разное $dy$ в зависимости от того, где вы находитесь.',
+      },
     },
     { type: 'orig', to: 'b19' },
-    { type: 'orig', to: 'end', notes: { b20: 'Thompson\'s <i>differential coefficient</i> is what is now called the <b>derivative</b>. Its modern definition is the “limiting case” he describes in the next paragraph: \\[\\frac{dy}{dx} = \\lim_{dx\\to 0}\\frac{y(x+dx) - y(x)}{dx}.\\]' } },
+    { type: 'orig', to: 'end', notes: { b20: {
+      en: 'Thompson\'s <i>differential coefficient</i> is what is now called the <b>derivative</b>. Its modern definition is the “limiting case” he describes in the next paragraph: \\[\\frac{dy}{dx} = \\lim_{dx\\to 0}\\frac{y(x+dx) - y(x)}{dx}.\\]',
+      ru: '<i>Дифференциальный коэффициент</i> Томпсона сейчас называют <b>производной</b>. Её современное определение — тот самый «предельный случай», который он описывает в следующем абзаце: \\[\\frac{dy}{dx} = \\lim_{dx\\to 0}\\frac{y(x+dx) - y(x)}{dx}.\\]',
+    } } },
     {
       type: 'quiz',
-      q: 'For the ladder, the foot moves out by the same $dx = 1$ inch each time. What happens to $dy$, the drop of the top, as the foot gets further from the wall?',
+      q: {
+        en: 'For the ladder, the foot moves out by the same $dx = 1$ inch each time. What happens to $dy$, the drop of the top, as the foot gets further from the wall?',
+        ru: 'Низ лестницы каждый раз отодвигается на одно и то же $dx = 1$ дюйм. Что происходит с $dy$, на сколько опускается верх, по мере того как низ уходит дальше от стены?',
+      },
       options: [
-        { text: 'It gets bigger', why: '' },
-        { text: 'It stays the same', why: 'That is true for the triangle, whose shape never changes. Try the ladder figure at $19$ inches and at $150$ inches.' },
-        { text: 'It gets smaller', why: 'Drag the foot out in the figure and watch $dy$ in the readout.' },
+        { text: { en: 'It gets bigger', ru: 'Становится больше' }, why: '' },
+        { text: { en: 'It stays the same', ru: 'Остаётся прежним' }, why: { en: 'That is true for the triangle, whose shape never changes. Try the ladder figure at $19$ inches and at $150$ inches.', ru: 'Так бывает у треугольника, форма которого не меняется. Попробуйте рисунок с лестницей при $19$ дюймах и при $150$.' } },
+        { text: { en: 'It gets smaller', ru: 'Становится меньше' }, why: { en: 'Drag the foot out in the figure and watch $dy$ in the readout.', ru: 'Отодвиньте низ лестницы на рисунке и следите за $dy$ в строке под ним.' } },
       ],
       answer: 0,
-      explain: 'Near the wall the top hardly moves ($0.11$ inch at $19$ inches); far out it drops quickly. So $\\dfrac{dy}{dx}$ depends on where you are.',
+      explain: {
+        en: 'Near the wall the top hardly moves ($0.11$ inch at $19$ inches); far out it drops quickly. So $\\dfrac{dy}{dx}$ depends on where you are.',
+        ru: 'У стены верх почти не движется ($0.11$ дюйма при $19$ дюймах), а вдали падает быстро. Значит, $\\dfrac{dy}{dx}$ зависит от того, где вы находитесь.',
+      },
     },
     {
       type: 'quiz',
-      q: 'Which of these is an explicit function of $x$?',
+      q: { en: 'Which of these is an explicit function of $x$?', ru: 'Какая из этих записей — явная функция от $x$?' },
       options: [
         { text: '$y = \\dfrac{x^2 + 10}{2}$', why: '' },
-        { text: '$x^2 + 3 = 2y - 7$', why: 'This is the same relation, but it is not solved for $y$, so it is implicit.' },
-        { text: '$x^2 + y^2 = l^2$', why: 'Not solved for either letter: implicit.' },
+        { text: '$x^2 + 3 = 2y - 7$', why: { en: 'This is the same relation, but it is not solved for $y$, so it is implicit.', ru: 'Это та же связь, но она не решена относительно $y$, поэтому она неявная.' } },
+        { text: '$x^2 + y^2 = l^2$', why: { en: 'Not solved for either letter: implicit.', ru: 'Не решена ни относительно одной буквы: неявная.' } },
       ],
       answer: 0,
-      explain: 'It is solved for $y$: put in any $x$ and you get $y$ straight away.',
+      explain: {
+        en: 'It is solved for $y$: put in any $x$ and you get $y$ straight away.',
+        ru: 'Она решена относительно $y$: подставьте любое $x$ — и сразу получите $y$.',
+      },
     },
   ],
 });

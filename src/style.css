@@ -107,6 +107,7 @@ h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.15;margin:0}
 .o-text .katex{font-family:var(--serif);font-size:1em}
 .o-text .katex .mathnormal{font-family:var(--serif);font-style:italic}
 .o-text .katex-display{margin:.9em 0 1.05em;padding:.6em .8em;background:color-mix(in srgb,var(--ink) 3.5%,transparent);border-radius:8px}
+.d-text{display:block;margin:.2em 0}
 .o-key{margin:1.4em 0 1.5em;padding:.75em 1.1em .85em;background:color-mix(in srgb,var(--area) 8%,var(--card));border:1px solid color-mix(in srgb,var(--area) 38%,transparent);border-left:3px solid var(--area);border-radius:4px 10px 10px 4px}
 .o-key .katex-display{background:none;padding:0;margin:.35em 0 .1em;font-size:1.18em}
 .o-key-l{display:block;font:600 11.5px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:color-mix(in srgb,var(--area) 72%,var(--ink))}
@@ -298,6 +299,7 @@ body.print{background:#fff;color:#111;font:10.5pt/1.5 var(--serif);--bg:#fff;--i
 .print .o-n{position:static;font-size:.95em;margin-right:.35em;color:#b4441a}
 .print .o-n::after{display:none}
 .print .o-num{text-indent:0}
+.print .d-text{text-indent:0;margin:2pt 0}
 .print .o-text .katex-display{margin:5pt 0 6pt;padding:3pt 6pt;background:#f4f2ec;border-radius:3pt;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}
 .print .o-key{margin:9pt 0;padding:5pt 9pt 6pt;background:#fbf4e4;border:.6pt solid #e2c48a;border-left:2pt solid #c98a12;border-radius:2pt 5pt 5pt 2pt;text-indent:0;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .print .o-key .katex-display{background:none;padding:0;margin:2pt 0 0}

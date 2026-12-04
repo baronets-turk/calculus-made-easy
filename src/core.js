@@ -25,11 +25,28 @@ const UI = {
     check: 'Check', showAnswer: 'Show the answer', hideAnswer: 'Hide the answer', hint: 'Hint', answer: 'Answer', thompsonAnswer: "Thompson's answer",
     typeHere: 'Type your answer, e.g. 3x^2', youTyped: 'You typed', right: 'Right!', exercises: 'Exercises', try: 'Try it',
     reset: '↺ Reset', resetTitle: 'Put everything back as it was at the start', failed: 'This figure failed to start: ',
-    back: '← Back', next: 'Next →', figure: 'Figure', answers: 'Answers', blockFailed: 'Block failed: ',
+    example: 'Example', back: '← Back', next: 'Next →', figure: 'Figure', answers: 'Answers', blockFailed: 'Block failed: ',
     chComplete: 'Chapter complete.', bookComplete: 'You have finished the book!', onward: 'On to the next one.',
     typingHelp: 'Write powers with ^, fractions with /, roots as sqrt(x) or x^(1/2). Multiplication signs can be left out: 2ax means 2·a·x.',
     epigraph: 'What one fool can do, another can.', epigraphSrc: '(Ancient Simian Proverb.)',
     fullTitle: 'Being a very-simplest introduction to those beautiful methods of reckoning which are generally called by the terrifying names of the Differential Calculus and the Integral Calculus.',
+  },
+  ru: {
+    book: 'Математический анализ — это просто',
+    author: 'Сильванус Ф. Томпсон',
+    chapters: 'Главы', contents: 'Содержание', glossary: 'Словарь', terms: 'терминов', allTerms: 'Все термины →', reference: 'Справка',
+    filter: 'Найти термин…', noDef: 'Определения пока нет.', theme: 'Тема', themeNames: { auto: 'авто', light: 'светлая', dark: 'тёмная' },
+    chapter: 'Глава', minutes: 'мин', done: 'готово', solvedCount: 'упражнений и вопросов решено', saved: 'Прогресс хранится в этом браузере',
+    start: 'Начать читать', cont: 'Продолжить', printBook: 'Книга в PDF',
+    checkYourself: 'Проверьте себя', correct: 'Верно.', notQuite: 'Не совсем.', thinkAgain: 'Подумайте ещё и выберите другой вариант.', solved: 'Решено.',
+    check: 'Проверить', showAnswer: 'Показать ответ', hideAnswer: 'Скрыть ответ', hint: 'Подсказка', answer: 'Ответ', thompsonAnswer: 'Ответ Томпсона',
+    typeHere: 'Введите ответ, например 3x^2', youTyped: 'Вы ввели', right: 'Правильно!', exercises: 'Упражнения', try: 'Попробуйте',
+    reset: '↺ Сначала', resetTitle: 'Вернуть всё как было в начале', failed: 'Рисунок не запустился: ',
+    example: 'Пример', back: '← Назад', next: 'Дальше →', figure: 'Рис.', answers: 'Ответы', blockFailed: 'Блок не отрисовался: ',
+    chComplete: 'Глава пройдена.', bookComplete: 'Вы дочитали книгу!', onward: 'Дальше — следующая.',
+    typingHelp: 'Степень пишите через ^, дробь через /, корень как sqrt(x) или x^(1/2). Знак умножения можно опускать: 2ax значит 2·a·x.',
+    epigraph: 'Что может сделать один дурак, может и другой.', epigraphSrc: '(Древняя обезьянья пословица.)',
+    fullTitle: 'Самое простейшее введение в те прекрасные способы счёта, которые обычно называют устрашающими именами дифференциального и интегрального исчисления.',
   },
 };
 let lang = 'en';
@@ -87,7 +104,7 @@ function tex(src, display, paint) {
   }
   return out;
 }
-const UNIT_RE = /(\d\$?) +(?=(?:inch|inches|feet|foot|ft|yards?|miles?|seconds?|minutes?|hours?|days?|years?|lbs?|pounds?|shillings?|pence|degrees?|per cent|sq\.|cubic|cm|mm|metres?|grammes?)\b)/g;
+const UNIT_RE = /(\d\$?) +(?=(?:inch|inches|feet|foot|ft|yards?|miles?|seconds?|minutes?|hours?|days?|years?|lbs?|pounds?|shillings?|pence|degrees?|per cent|sq\.|cubic|cm|mm|metres?|grammes?|дюйм\p{L}*|фут\p{L}*|ярд\p{L}*|мил\p{L}*|секунд\p{L}*|минут\p{L}*|час\p{L}*|дн\p{L}*|день|лет|год\p{L}*|фунт\p{L}*|шиллинг\p{L}*|пенс\p{L}*|пенни|градус\p{L}*|процент\p{L}*|см|мм|метр\p{L}*|грамм\p{L}*)(?!\p{L}))/gu;
 function math(html, paint) {
   if (!html) return html;
   html = html.replace(UNIT_RE, (m, a) => a + ' ');
@@ -97,8 +114,23 @@ function math(html, paint) {
     if (m[0] === '$') return nwrap(tex(unesc(m.slice(1, -1)), false, paint));
     if (m.startsWith('\\(')) return nwrap(tex(unesc(m.slice(2, -2)), false, paint));
     if (m.startsWith('\\[')) return tex(unesc(m.slice(2, -2)), true, paint) + p;
+    if (env === 'align*') return splitAlign(m, paint) + p;
     return tex(unesc(m), true, paint) + p;
   });
+}
+/** Renders an align* whose rows that are only \text{…} become plain text lines between the formula blocks. */
+function splitAlign(src, paint) {
+  const rows = src.slice('\\begin{align*}'.length, -'\\end{align*}'.length).split(/\\\\/);
+  const out = [];
+  let group = [];
+  const flush = () => { if (group.length) out.push(tex(unesc(`\\begin{align*}${group.join('\\\\')}\\end{align*}`), true, paint)); group = []; };
+  for (const r of rows) {
+    const t = r.match(/^\s*\\text\{([\s\S]*)\}\s*(?:\\[;,!]|\\quad|\s)*$/);
+    if (t && !/&amp;|&(?!\w+;)/.test(r)) { flush(); out.push(`<span class="d-text">${math(t[1].trim(), paint)}</span>`); }
+    else if (r.trim()) group.push(r);
+  }
+  flush();
+  return out.join('');
 }
 const terms = s => String(s || '').replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, k, x) => `<button type="button" class="term" data-k="${esc(k.trim().toLowerCase())}">${x || k}</button>`);
 const rich = (s, paint) => math(terms(L(s)), paint);
@@ -164,8 +196,9 @@ function applyAutoTerms(html, seen) {
   if (!autoTerms.length) return html;
   const parts = html.split(/(<[^>]+>|\$[^$]+\$|\\\[[\s\S]*?\\\]|\\begin\{[\s\S]*?\\end\{[^}]+\})/);
   for (let i = 0; i < parts.length; i += 2) {
-    for (const [pat, key] of autoTerms) {
-      if (seen.has(key)) continue;
+    for (const [p0, key] of autoTerms) {
+      const pat = p0 instanceof RegExp || typeof p0 === 'string' ? p0 : p0[lang];
+      if (!pat || seen.has(key)) continue;
       const re = pat instanceof RegExp ? new RegExp(pat.source, pat.flags.replace('g', '')) : new RegExp(`\\b${pat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
       const m = parts[i].match(re);
       if (m) {
@@ -211,7 +244,7 @@ function renderOrig(b, ctx) {
       default: {
         const tidy = html.replace(/\((<button[^>]*class="figref"[^>]*>[^<]*<\/button>)\)/g, '<span class="nw">($1)</span>');
         const num = tidy.match(/^\((\d+)\)\s*/);
-        el = h('p', 'o-p' + (num ? ' o-num' : ''), num ? `<span class="o-n" aria-label="Example ${num[1]}">${num[1]}</span>${rich(tidy.slice(num[0].length))}` : rich(tidy));
+        el = h('p', 'o-p' + (num ? ' o-num' : ''), num ? `<span class="o-n" aria-label="${t('example')} ${num[1]}">${num[1]}</span>${rich(tidy.slice(num[0].length))}` : rich(tidy));
         if (key[x.id]) {
           const lone = tidy.trim().match(/^\$([^$]+)\$([.,]?)$/);
           el = h('div', 'o-key', `<span class="o-key-l">${esc(L(key[x.id]))}</span>` + (lone ? rich(`\\[${lone[1]}${lone[2]}\\]`) : `<p class="o-key-t">${rich(tidy)}</p>`));
@@ -312,7 +345,7 @@ function answerRow(opt) {
   const line = h('div', 'ans-line');
   const inp = h('input', 'ans-in');
   inp.type = 'text'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('autocapitalize', 'off');
-  inp.placeholder = opt.placeholder || t('typeHere');
+  inp.placeholder = L(opt.placeholder) || t('typeHere');
   inp.value = store.typed[opt.key] || '';
   const go = h('button', 'btn', t('check'));
   line.append(inp, go);
@@ -414,7 +447,7 @@ const easeOut = x => 1 - Math.pow(1 - x, 3);
 let themeFigs = [];
 function widgetAPI(el, own, paint = true) {
   const wr = s => rich(s, paint);
-  const api = { css, h, esc, rich: wr, tex: (s, d) => tex(s, !!d, paint), math: s => math(s, paint), print: PRINT() };
+  const api = { css, h, esc, rich: wr, tex: (s, d) => tex(s, !!d, paint), math: s => math(s, paint), print: PRINT(), lang, L };
   api.fig = (parent, draw, opt = {}) => {
     const box = h('div', 'fig');
     box.style.height = (opt.height || 320) + 'px';
@@ -721,7 +754,7 @@ function refreshSidebar() {
     <div class="overall"><div class="bar"><i style="width:${total[1] ? (100 * total[0] / total[1]).toFixed(1) : 0}%"></i></div><span>${total[0]} / ${total[1]} ${t('solvedCount')}</span><div class="sync">${t('saved')}</div></div>
     ${partsOf().map(p => `<div class="part"><div class="pn">${esc(p.name)}</div>${p.items.map(l => `<a class="li${cur === 'ch:' + l.id ? ' on' : ''}" href="${lessonHref(l.id)}">${ring(lessonProgress(l))}<span class="n">${numLabel(l)}</span><span class="t">${esc(L(l.title))}</span></a>`).join('')}</div>`).join('')}
     <div class="part"><div class="pn">${t('reference')}</div><a class="li${cur === 'glossary' ? ' on' : ''}" href="${GLOSSARY_HREF}"><span class="n">Aa</span><span class="t">${t('glossary')} (${Object.keys(glossary).length} ${t('terms')})</span></a></div>
-    <div class="side-foot"><button class="btn ghost" id="themeBtn">${t('theme')}: ${t('themeNames')[document.documentElement.dataset.theme || 'auto']}</button>${Object.keys(texts).length > 1 ? `<button class="btn ghost" id="langBtn">${lang.toUpperCase()}</button>` : ''}</div>`;
+    <div class="side-foot"><button class="btn ghost" id="themeBtn">${t('theme')}: ${t('themeNames')[document.documentElement.dataset.theme || 'auto']}</button>${Object.keys(texts).length > 1 ? `<button class="btn ghost" id="langBtn" lang="${nextLang()}">${({ en: 'English', ru: 'Русский' })[nextLang()] || nextLang().toUpperCase()}</button>` : ''}</div>`;
   $('#themeBtn', sideEl).onclick = () => {
     const order = ['auto', 'light', 'dark'], curT = document.documentElement.dataset.theme || 'auto';
     const next = order[(order.indexOf(curT) + 1) % 3];
@@ -733,8 +766,7 @@ function refreshSidebar() {
   };
   const lb = $('#langBtn', sideEl);
   if (lb) lb.onclick = () => {
-    const ls = Object.keys(texts);
-    lang = ls[(ls.indexOf(lang) + 1) % ls.length];
+    lang = nextLang();
     try { localStorage.setItem(LS_KEY + '.lang', lang); } catch (e) {}
     document.documentElement.lang = lang;
     route();
@@ -776,8 +808,9 @@ function showGlossary() {
   const inp = h('input', 'gl-search'); inp.placeholder = t('filter'); inp.type = 'search';
   s.append(inp);
   const list = h('dl', 'gl');
-  const keys = Object.keys(glossary).sort();
-  const paint = q => { list.innerHTML = keys.filter(k => !q || k.includes(q) || String(L(glossary[k])).toLowerCase().includes(q)).map(k => `<dt id="g-${esc(k)}">${esc(k)}</dt><dd>${rich(glossary[k])}</dd>`).join(''); };
+  const name = k => (glossary[k] && glossary[k].term && glossary[k].term[lang]) || k;
+  const keys = Object.keys(glossary).sort((a, b) => name(a).localeCompare(name(b), lang));
+  const paint = q => { list.innerHTML = keys.filter(k => !q || name(k).toLowerCase().includes(q) || String(L(glossary[k])).toLowerCase().includes(q)).map(k => `<dt id="g-${esc(k)}">${esc(name(k))}</dt><dd>${rich(glossary[k])}</dd>`).join(''); };
   inp.oninput = () => paint(inp.value.trim().toLowerCase());
   paint('');
   s.append(list);
@@ -875,8 +908,10 @@ function showPrint() {
   }));
 }
 
+function nextLang() { const ls = Object.keys(texts); return ls[(ls.indexOf(lang) + 1) % ls.length]; }
 function route() {
   dispose();
+  document.title = t('book');
   const r = currentRoute();
   if (r.kind === 'print') return showPrint();
   if (r.kind === 'lesson') showLesson(r.id);

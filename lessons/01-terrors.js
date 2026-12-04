@@ -1,17 +1,19 @@
 {
 Course.lesson({
   id: 'ch1', num: 1, label: 'I', chapter: '01', minutes: 5,
-  part: 'Beginnings',
-  title: 'To Deliver You from the Preliminary Terrors',
-  summary: 'The two symbols that frighten everyone: $d$ means “a little bit of”, $\\int$ means “the sum of”.',
+  part: { en: 'Beginnings', ru: 'Начала' },
+  title: { en: 'To Deliver You from the Preliminary Terrors', ru: 'Избавляем вас от предварительных страхов' },
+  summary: { en: 'The two symbols that frighten everyone: $d$ means “a little bit of”, $\\int$ means “the sum of”.', ru: 'Два знака, которых все боятся: $d$ значит «кусочек», $\\int$ значит «сумма».' },
   blocks: [
     { type: 'orig', to: 'b6' },
     {
       type: 'widget',
-      title: 'An hour cut into little bits',
-      caption: 'Each bit is one $dt$. However finely you cut, adding all the bits back together, $\\int dt$, gives the whole hour. Point at a bit to see its size.',
+      title: { en: 'An hour cut into little bits', ru: 'Час, разрезанный на кусочки' },
+      caption: { en: 'Each bit is one $dt$. However finely you cut, adding all the bits back together, $\\int dt$, gives the whole hour. Point at a bit to see its size.', ru: 'Каждый кусочек — это одно $dt$. Как мелко ни режь, сложив все кусочки обратно, $\\int dt$, получишь целый час. Наведите на кусочек, чтобы увидеть его размер.' },
       setup(el, api) {
         const steps = [1, 2, 4, 6, 12, 60, 360, 3600];
+        const ru = api.lang === 'ru';
+        const plural = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; };
         let k = 4;
         const f = api.fig(el, (g, W, H, f) => {
           const n = steps[k];
@@ -33,31 +35,33 @@ Course.lesson({
             g.fillRect(xx, y - grow, Math.max(w, 1), bh + grow);
             g.strokeStyle = api.alpha(api.css('--dx'), lift); g.lineWidth = 1.5; g.strokeRect(xx, y - grow, Math.max(w, 1), bh + grow);
           }
+          const hour = ru ? '1 час' : '1 hour';
           api.text(g, '0', x0, y + bh + 16, api.css('--mute'), 'center', 12);
-          api.text(g, '1 hour', x1, y + bh + 16, api.css('--mute'), 'center', 12);
+          api.text(g, hour, x1, y + bh + 16, api.css('--mute'), 'center', 12);
           const secs = 3600 / n;
-          const size = secs >= 60 ? `${+(secs / 60).toFixed(2)} min` : `${+secs.toFixed(2)} s`;
+          const size = secs >= 60 ? `${+(secs / 60).toFixed(2)} ${ru ? 'мин' : 'min'}` : `${+secs.toFixed(2)} ${ru ? 'с' : 's'}`;
           if (hovI >= 0) {
             const cx = x0 + (hovI + 0.5) * w;
-            api.text(g, `bit ${hovI + 1} of ${n}:  dt = ${size}`, Math.max(90, Math.min(W - 90, cx)), y - 26, api.css('--dx'), 'center', 13, 600);
+            api.text(g, ru ? `кусочек ${hovI + 1} из ${n}:  dt = ${size}` : `bit ${hovI + 1} of ${n}:  dt = ${size}`, Math.max(90, Math.min(W - 90, cx)), y - 26, api.css('--dx'), 'center', 13, 600);
           }
-          api.text(g, `${n} bit${n > 1 ? 's' : ''} × ${size} = 1 hour`, W / 2, y + bh + 44, api.css('--ink'), 'center', 15, 600);
+          const bits = ru ? plural(n, 'кусочек', 'кусочка', 'кусочков') : `bit${n > 1 ? 's' : ''}`;
+          api.text(g, `${n} ${bits} × ${size} = ${hour}`, W / 2, y + bh + 44, api.css('--ink'), 'center', 15, 600);
         }, { height: 230 });
         const c = api.controls(el);
-        c.slider({ label: 'Number of bits', min: 0, max: steps.length - 1, step: 1, value: k, format: v => steps[v].toLocaleString('en'), onInput: v => { k = v; f.redraw(); } });
+        c.slider({ label: { en: 'Number of bits', ru: 'Число кусочков' }, min: 0, max: steps.length - 1, step: 1, value: k, format: v => steps[v].toLocaleString(api.lang), onInput: v => { k = v; f.redraw(); } });
       },
     },
     { type: 'orig', to: 'end' },
     {
       type: 'quiz',
-      q: 'What does $\\int dx$ mean?',
+      q: { en: 'What does $\\int dx$ mean?', ru: 'Что значит $\\int dx$?' },
       options: [
-        { text: 'The sum of all the little bits of $x$, which is the whole of $x$', why: '' },
-        { text: '$d$ multiplied by $x$, then summed', why: '$d$ is not a number to multiply by. $dx$ is one symbol: a little bit of $x$.' },
-        { text: 'A very small part of $x$', why: 'That is $dx$ alone. The long S in front means “add them all up”.' },
+        { text: { en: 'The sum of all the little bits of $x$, which is the whole of $x$', ru: 'Сумма всех кусочков $x$, то есть весь $x$ целиком' }, why: '' },
+        { text: { en: '$d$ multiplied by $x$, then summed', ru: '$d$, умноженное на $x$, а потом сложенное' }, why: { en: '$d$ is not a number to multiply by. $dx$ is one symbol: a little bit of $x$.', ru: '$d$ — не число, на него не умножают. $dx$ — один знак: кусочек $x$.' } },
+        { text: { en: 'A very small part of $x$', ru: 'Очень маленькая часть $x$' }, why: { en: 'That is $dx$ alone. The long S in front means “add them all up”.', ru: 'Это просто $dx$. Вытянутая S впереди значит «сложите их все».' } },
       ],
       answer: 0,
-      explain: 'The long S is “the sum of”, and $dx$ is a little bit of $x$, so $\\int dx$ adds every little bit back into the whole.',
+      explain: { en: 'The long S is “the sum of”, and $dx$ is a little bit of $x$, so $\\int dx$ adds every little bit back into the whole.', ru: 'Вытянутая S — это «сумма», а $dx$ — кусочек $x$, так что $\\int dx$ складывает все кусочки обратно в целое.' },
     },
   ],
 });
