@@ -1,0 +1,59 @@
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { chromium } from 'playwright-core';
+import { root, loadLessons } from './load.mjs';
+
+const out = process.argv[2] || join(root, 'build', 'calculus-made-easy.pdf');
+mkdirSync(join(out, '..'), { recursive: true });
+const tmp = mkdtempSync(join(tmpdir(), 'cme-pdf-'));
+const { lessons } = loadLessons();
+const norm = s => s.replace(/\s+/g, ' ').trim();
+
+const browser = await chromium.launch({ channel: 'chrome' });
+const page = await browser.newPage();
+const errors = [];
+page.on('pageerror', e => errors.push(e.message));
+page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+
+async function render(file, params) {
+  const url = pathToFileURL(join(root, 'index.html')).href + '?print' + (params ? '&' + params : '');
+  await page.goto(url);
+  await page.waitForSelector('body.print-ready', { timeout: 60000 });
+  await page.evaluate(() => document.fonts.ready);
+  await page.pdf({ path: file, preferCSSPageSize: true, printBackground: true, tagged: true, outline: true });
+}
+
+function startPages(file) {
+  const pages = execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8', maxBuffer: 64 << 20 }).split('\f').map(norm);
+  const found = {};
+  let from = 3;
+  for (const l of lessons) {
+    const needle = l.label ? `Chapter ${l.label}` : norm(l.title);
+    const i = pages.findIndex((p, k) => k >= from && p.includes(needle));
+    if (i < 0) throw new Error(`could not find the start of ${l.id} in the PDF`);
+    found[l.id] = i + 1; from = i + 1;
+  }
+  const a = pages.findIndex((p, k) => k >= from && p.startsWith('Answers'));
+  if (a >= 0) found.answers = a + 1;
+  return found;
+}
+
+let pad = new Set(), found = {};
+const draft = join(tmp, 'draft.pdf');
+for (let pass = 0; pass < 5; pass++) {
+  await render(draft, `pad=${[...pad].join(',')}`);
+  found = startPages(draft);
+  const even = Object.entries(found).filter(([, n]) => n % 2 === 0).map(([id]) => id);
+  if (!even.length) break;
+  const first = Object.keys(found).find(id => even.includes(id));
+  pad.add(first);
+}
+const pageParam = Object.entries(found).map(([id, n]) => `${id}:${n}`).join(',');
+await render(out, `pad=${[...pad].join(',')}&pages=${pageParam}`);
+await browser.close();
+rmSync(tmp, { recursive: true, force: true });
+if (errors.length) { console.log('Page errors:\n' + errors.join('\n')); process.exitCode = 1; }
+console.log(`Wrote ${out}\nChapters start on pages: ${pageParam}`);

@@ -1,0 +1,141 @@
+{
+Course.lesson({
+  id: 'ch3', num: 3, label: 'III', chapter: '03', minutes: 15,
+  part: 'Beginnings',
+  title: 'On Relative Growings',
+  summary: 'When $x$ grows by $dx$, $y$ grows by $dy$. The whole hunt of calculus is for the ratio $\\dfrac{dy}{dx}$.',
+  blocks: [
+    { type: 'orig', to: 'b7', skip: ['b5'] },
+    {
+      type: 'widget',
+      figs: ['f4'],
+      title: 'A triangle that keeps its shape',
+      caption: 'Drag the corner to make the triangle bigger. The little triangle with sides $dx$ and $dy$ has the same shape as the big one, so $\\dfrac{dy}{dx} = \\dfrac{y}{x}$ wherever you are. Change the angle to get another ratio.',
+      setup(el, api) {
+        let X = 0.62, ang = 30, dxr = 0.16;
+        const f = api.fig(el, (g, W, H, f) => {
+          const ox = 30, oy = H - 34, maxX = W - 90;
+          const tn = Math.tan(ang * Math.PI / 180);
+          const scale = Math.min(maxX - ox, (oy - 24) / tn / (1 + dxr));
+          const x = X * scale, y = x * tn, d = x * dxr, dy = d * tn;
+          const A = [ox, oy], B = [ox + x, oy], C = [ox + x, oy - y], B2 = [ox + x + d, oy], C2 = [ox + x + d, oy - y - dy];
+          const hovSmall = api.inRect(f.ptr, B[0] - 6, C2[1] - 6, d + 12, y + dy + 12) && f.ptr.x > B[0];
+          const ls = f.anim('s', hovSmall ? 1 : 0);
+          g.fillStyle = api.alpha(api.css('--x'), 0.1); g.beginPath(); g.moveTo(...A); g.lineTo(...B); g.lineTo(...C); g.closePath(); g.fill();
+          g.fillStyle = api.alpha(api.css('--dx'), 0.18 + 0.25 * ls); g.beginPath(); g.moveTo(...C); g.lineTo(C[0] + d, C[1]); g.lineTo(...C2); g.closePath(); g.fill();
+          api.line(g, A, B2, api.css('--ink'), 1.8); api.line(g, A, C2, api.css('--ink'), 1.8);
+          api.line(g, B, C, api.css('--y'), 2); api.line(g, B2, C2, api.css('--ink'), 1.4);
+          api.line(g, C, [C[0] + d, C[1]], api.css('--mute'), 1, [4, 3]);
+          api.line(g, [C[0] + d, C[1]], C2, api.css('--dy'), 2.6 + ls);
+          api.line(g, B, B2, api.css('--dx'), 2.6 + ls);
+          g.strokeStyle = api.css('--mute'); g.lineWidth = 1; g.beginPath(); g.arc(ox, oy, 46, -ang * Math.PI / 180, 0); g.stroke();
+          api.text(g, `${ang}°`, ox + 56, oy - 12, api.css('--mute'), 'left', 12.5);
+          api.label(g, 'x', ox + x / 2, oy + 16, api.css('--x'));
+          api.label(g, 'y', B[0] - 12, oy - y / 2, api.css('--y'));
+          api.label(g, 'dx', B[0] + d / 2, oy + 16, api.css('--dx'));
+          api.label(g, 'dy', C2[0] + 18, C2[1] + dy / 2, api.css('--dy'));
+          const hot = f.anim('k', f.nearHandle || f.dragging ? 1 : 0);
+          api.knob(g, C, api.css('--x'), hot);
+          f.C = C; f.scale = scale; f.ox = ox;
+          readout.innerHTML = `${api.tex('\\dfrac{y}{x}')} = ${(y / x).toFixed(3)} &nbsp;&nbsp; ${api.tex('\\dfrac{dy}{dx}')} = ${(dy / d).toFixed(3)}` + (ang === 30 ? ` &nbsp;= ${api.tex('\\dfrac{1}{1.73}')}` : '');
+        }, { height: 300 });
+        const readout = api.readout(el);
+        api.drag(f, () => f.C ? [{ x: f.C[0], y: f.C[1], set: px => { X = Math.max(0.15, Math.min(1, (px - f.ox) / f.scale)); } }] : []);
+        const c = api.controls(el);
+        c.slider({ label: 'Angle', min: 10, max: 55, step: 1, value: ang, format: v => `${v}°`, onInput: v => { ang = v; f.redraw(); } });
+        c.slider({ label: '$dx$ compared with $x$', min: 0.03, max: 0.3, step: 0.01, value: dxr, format: v => `${Math.round(v * 100)}%`, onInput: v => { dxr = v; f.redraw(); } });
+      },
+    },
+    { type: 'orig', to: 'b8' },
+    {
+      type: 'widget',
+      figs: ['f5'],
+      title: 'The ladder against the wall',
+      caption: 'The ladder is $181$ inches long. Drag its foot $A$ away from the wall. Each time the foot moves out by $dx = 1$ inch, the top $B$ comes down by $dy$. Near the wall the top hardly moves; far out it drops fast. The small graph shows height against distance.',
+      setup(el, api) {
+        const Lg = 181;
+        let x = 19;
+        const yOf = x => Math.sqrt(Math.max(0, Lg * Lg - x * x));
+        const f = api.fig(el, (g, W, H, f) => {
+          const wide = W > 600;
+          const sceneW = wide ? W * 0.56 : W;
+          const s = Math.min((sceneW - 70) / Lg, (H - 50) / Lg);
+          const wx = 40, gy = H - 26;
+          g.fillStyle = api.css('--line'); g.fillRect(wx - 12, 14, 12, gy - 14);
+          api.line(g, [wx - 12, gy], [sceneW - 10, gy], api.css('--mute'), 1.5);
+          const y = yOf(x), y2 = yOf(x + 1), dy = y - y2;
+          const A = [wx + x * s, gy], B = [wx, gy - y * s];
+          const A2 = [wx + (x + 1) * s, gy], B2 = [wx, gy - y2 * s];
+          const hovL = api.near(f.ptr, (A[0] + B[0]) / 2, (A[1] + B[1]) / 2, 40);
+          const ll = f.anim('l', hovL ? 1 : 0);
+          api.line(g, A2, B2, api.alpha(api.css('--mute'), 0.6), 3, [5, 4]);
+          api.line(g, A, B, api.css('--ink'), 4 + ll);
+          api.line(g, B2, B, api.css('--dy'), 3);
+          api.line(g, A, A2, api.css('--dx'), 3);
+          api.label(g, 'A', A[0], gy + 14, api.css('--ink'));
+          api.label(g, 'B', wx + 12, B[1] - 6, api.css('--ink'));
+          api.label(g, 'x', wx + x * s / 2, gy - 12, api.css('--x'));
+          api.label(g, 'y', wx + 14, gy - y * s / 2, api.css('--y'));
+          const hot = f.anim('k', f.nearHandle || f.dragging ? 1 : 0);
+          api.knob(g, A, api.css('--dx'), hot);
+          if (hovL) api.text(g, `181 in`, (A[0] + B[0]) / 2 + 12, (A[1] + B[1]) / 2 - 10, api.css('--ink'), 'left', 12.5, 600);
+          if (wide) {
+            const P = api.plot({ W: W, H }, { x: [0, 181], y: [0, 190], pad: { l: sceneW + 40, r: 16, t: 20, b: 34 } });
+            P.grid(g, { dx: 60, dy: 60, xl: 'x', yl: 'y' });
+            P.curve(g, yOf, api.css('--y'), 2.2, 0, 181);
+            api.circle(g, [P.X(x), P.Y(y)], 5, api.css('--card'), api.css('--y'), 2);
+            const sl = -x / Math.max(y, 1e-6);
+            const tl = 28;
+            api.line(g, [P.X(x - tl), P.Y(y - sl * tl)], [P.X(x + tl), P.Y(y + sl * tl)], api.css('--dy'), 1.8);
+            if (P.inside(f.ptr) && !f.dragging) {
+              const hx = Math.max(0, Math.min(180, P.iX(f.ptr.x)));
+              api.circle(g, [P.X(hx), P.Y(yOf(hx))], 4, null, api.alpha(api.css('--mute'), 0.7));
+              api.text(g, `x = ${hx.toFixed(0)}, y = ${yOf(hx).toFixed(1)}`, P.X(hx), P.Y(yOf(hx)) - 14, api.css('--mute'), 'center', 12);
+            }
+          }
+          f.A = A; f.s = s; f.wx = wx;
+          readout.innerHTML = `${api.tex('x')} = ${x.toFixed(0)} in, &nbsp; ${api.tex('y')} = ${y.toFixed(2)} in. &nbsp; Pull the foot out ${api.tex('dx = 1')} in: the top comes down ${api.tex('dy')} = <b>${dy.toFixed(2)}</b> in, &nbsp; ${api.tex('\\dfrac{dy}{dx}')} = ${(-dy).toFixed(2)}`;
+        }, { height: 320 });
+        const readout = api.readout(el);
+        api.drag(f, () => f.A ? [{ x: f.A[0], y: f.A[1], set: px => { x = Math.round(Math.max(0, Math.min(179, (px - f.wx) / f.s))); } }] : []);
+        const c = api.controls(el);
+        c.button({ label: 'Thompson\'s position: 19 inches', onClick: () => { x = 19; f.redraw(); } });
+      },
+    },
+    { type: 'orig', to: 'b13', skip: ['b9'] },
+    {
+      type: 'check', id: 'ladder100',
+      q: 'Same ladder, $181$ inches long, but now its foot is $100$ inches from the wall. Pull the foot out $1$ inch more. How many inches does the top come down? Give two decimals.',
+      answer: Math.sqrt(181 * 181 - 100 * 100) - Math.sqrt(181 * 181 - 101 * 101),
+      check: { tol: 0.03, rel: true },
+      placeholder: 'e.g. 0.25',
+      hint: 'The height is $\\sqrt{181^2 - x^2}$. Work it out for $x = 100$ and for $x = 101$, and subtract.',
+      explain: 'About $0.67$ inch, six times as much as at $19$ inches. The same $dx$ gives a different $dy$ depending on where you are.',
+    },
+    { type: 'orig', to: 'b19' },
+    { type: 'orig', to: 'end', notes: { b20: 'Thompson\'s <i>differential coefficient</i> is what is now called the <b>derivative</b>. Its modern definition is the “limiting case” he describes in the next paragraph: \\[\\frac{dy}{dx} = \\lim_{dx\\to 0}\\frac{y(x+dx) - y(x)}{dx}.\\]' } },
+    {
+      type: 'quiz',
+      q: 'For the ladder, the foot moves out by the same $dx = 1$ inch each time. What happens to $dy$, the drop of the top, as the foot gets further from the wall?',
+      options: [
+        { text: 'It gets bigger', why: '' },
+        { text: 'It stays the same', why: 'That is true for the triangle, whose shape never changes. Try the ladder figure at $19$ inches and at $150$ inches.' },
+        { text: 'It gets smaller', why: 'Drag the foot out in the figure and watch $dy$ in the readout.' },
+      ],
+      answer: 0,
+      explain: 'Near the wall the top hardly moves ($0.11$ inch at $19$ inches); far out it drops quickly. So $\\dfrac{dy}{dx}$ depends on where you are.',
+    },
+    {
+      type: 'quiz',
+      q: 'Which of these is an explicit function of $x$?',
+      options: [
+        { text: '$y = \\dfrac{x^2 + 10}{2}$', why: '' },
+        { text: '$x^2 + 3 = 2y - 7$', why: 'This is the same relation, but it is not solved for $y$, so it is implicit.' },
+        { text: '$x^2 + y^2 = l^2$', why: 'Not solved for either letter: implicit.' },
+      ],
+      answer: 0,
+      explain: 'It is solved for $y$: put in any $x$ and you get $y$ straight away.',
+    },
+  ],
+});
+}
