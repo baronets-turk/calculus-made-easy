@@ -87,6 +87,7 @@ h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.15;margin:0}
 .hero-stage .fig{background:var(--card);border:1px solid var(--line)}
 .hero-cap{color:var(--mute);font-size:14.5px;margin:10px 2px 0}
 .nw{white-space:nowrap}
+.c-x{color:var(--x)}.c-dx{color:var(--dx)}.c-y{color:var(--y)}.c-dy{color:var(--dy)}
 .home-sec{max-width:1180px;margin:0 auto;padding:clamp(28px,4vw,48px) max(4vw,16px) 0}
 .home-sec h2{font:600 clamp(26px,3vw,34px) var(--serif);margin-bottom:16px}
 .map-part{margin-bottom:22px}
@@ -96,7 +97,7 @@ h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.15;margin:0}
 .map a.done{border-color:color-mix(in srgb,var(--ok) 50%,var(--line))}
 .map small{color:var(--mute);font-size:12.5px}
 .map b{display:block;font:600 18px/1.25 var(--serif);margin:3px 0 4px}
-.map span{display:block;color:var(--mute);font-size:14px;line-height:1.45}
+.map a>span{display:block;color:var(--mute);font-size:14px;line-height:1.45}
 .mbar{display:block;height:3px;background:var(--line);border-radius:2px;margin-top:12px;overflow:hidden}
 .mbar i{display:block;height:100%;background:var(--ok)}
 .main>.home-sec:last-child{padding-bottom:60px}
@@ -163,9 +164,9 @@ h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.15;margin:0}
 .st-title{font-weight:600;padding:14px 18px 0}
 .st-nav{display:flex;gap:6px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line)}
 .st-pill{font:500 13.5px var(--sans);color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 6px;cursor:pointer;display:flex;gap:7px;align-items:center}
-.st-pill span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--panel);font-size:12px}
+.st-pill>span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--panel);font-size:12px}
 .st-pill.on{color:var(--ink);border-color:var(--ink)}
-.st-pill.on span{background:var(--ink);color:var(--bg)}
+.st-pill.on>span{background:var(--ink);color:var(--bg)}
 .st-body{padding:16px 18px;min-height:120px;max-width:none}
 .st-body h4{font-size:18px;margin-bottom:8px}
 .st-foot{display:flex;justify-content:space-between;padding:0 18px 14px}
@@ -638,29 +639,33 @@ const unesc = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;
 const mathCache = new Map();
 const MATH_RE = /\\begin\{(align\*|alignat\*|aligned|equation\*|gather\*)\}[\s\S]*?\\end\{\1\}|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^$]+\$/g;
 const MATH_PUNCT_RE = new RegExp(`(${MATH_RE.source.replace('\\1', '\\2')})([.,;:!?)]?)`, 'g');
-function tex(src, display) {
-  const key = (display ? 'D' : 'I') + src;
+/** Colours x, dx, y, dy in a TeX string the way figures draw them (classes c-x, c-dx, c-y, c-dy). */
+const paintTex = s => s.replace(/(?<![\\a-zA-Z])(d?)([xy])(?![a-zA-Z])/g, (m, d, v) => `\\htmlClass{c-${d}${v}}{${d}${v}}`);
+const KATEX_TRUST = ctx => ctx.command === '\\htmlClass' && /^c-d?[xy]$/.test(ctx.class);
+function tex(src, display, paint) {
+  const key = (display ? 'D' : 'I') + (paint ? 'P' : '') + src;
   let out = mathCache.get(key);
   if (out === undefined) {
     src = src.replace(/(\d),(?=\d{3}(?!\d))/g, '$1{,}');
-    try { out = window.katex.renderToString(src, { displayMode: display, throwOnError: false, strict: 'ignore', output: 'html' }); }
+    if (paint) src = paintTex(src);
+    try { out = window.katex.renderToString(src, { displayMode: display, throwOnError: false, strict: 'ignore', output: 'html', trust: KATEX_TRUST }); }
     catch (e) { out = `<code>${esc(src)}</code>`; }
     mathCache.set(key, out);
   }
   return out;
 }
-function math(html) {
+function math(html, paint) {
   if (!html || html.indexOf('$') < 0 && html.indexOf('\\') < 0) return html;
   return html.replace(MATH_PUNCT_RE, (all, m, env, p) => {
     const nwrap = s => p ? `<span class="nw">${s}${p}</span>` : s;
-    if (m[0] === '$') return nwrap(tex(unesc(m.slice(1, -1)), false));
-    if (m.startsWith('\\(')) return nwrap(tex(unesc(m.slice(2, -2)), false));
-    if (m.startsWith('\\[')) return tex(unesc(m.slice(2, -2)), true) + p;
-    return tex(unesc(m), true) + p;
+    if (m[0] === '$') return nwrap(tex(unesc(m.slice(1, -1)), false, paint));
+    if (m.startsWith('\\(')) return nwrap(tex(unesc(m.slice(2, -2)), false, paint));
+    if (m.startsWith('\\[')) return tex(unesc(m.slice(2, -2)), true, paint) + p;
+    return tex(unesc(m), true, paint) + p;
   });
 }
 const terms = s => String(s || '').replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, k, x) => `<button type="button" class="term" data-k="${esc(k.trim().toLowerCase())}">${x || k}</button>`);
-const rich = s => math(terms(L(s)));
+const rich = (s, paint) => math(terms(L(s)), paint);
 
 /* ---------------- toast ---------------- */
 function toast(msg, kind = 'ok') {
@@ -962,8 +967,9 @@ function renderExercises(b, ctx) {
 const EASE_MS = 240;
 const easeOut = x => 1 - Math.pow(1 - x, 3);
 let themeFigs = [];
-function widgetAPI(el, own) {
-  const api = { css, h, esc, rich, tex, math, print: PRINT() };
+function widgetAPI(el, own, paint = true) {
+  const wr = s => rich(s, paint);
+  const api = { css, h, esc, rich: wr, tex: (s, d) => tex(s, !!d, paint), math: s => math(s, paint), print: PRINT() };
   api.fig = (parent, draw, opt = {}) => {
     const box = h('div', 'fig');
     box.style.height = (opt.height || 320) + 'px';
@@ -1032,7 +1038,7 @@ function widgetAPI(el, own) {
       row,
       slider({ label, min = 0, max = 1, step = 0.01, value = 0, format = v => (+v).toFixed(2), onInput }) {
         const l = h('label', 'ctl-s');
-        const top = h('span', 'ctl-top', `<span>${rich(label)}</span>`);
+        const top = h('span', 'ctl-top', `<span>${wr(label)}</span>`);
         const out = h('b', '', format(value));
         top.append(out);
         const inp = h('input'); inp.type = 'range'; inp.min = min; inp.max = max; inp.step = step; inp.value = value;
@@ -1042,9 +1048,9 @@ function widgetAPI(el, own) {
       },
       seg({ label, options, value, onChange }) {
         const l = h('div', 'ctl-seg');
-        if (label) l.append(h('span', 'ctl-lab', rich(label)));
+        if (label) l.append(h('span', 'ctl-lab', wr(label)));
         const g = h('div', 'seg');
-        const btns = options.map(([v, text]) => { const b = h('button', '', rich(text)); b.type = 'button'; b.onclick = () => { set(v); if (onChange) onChange(v); }; g.append(b); return [v, b]; });
+        const btns = options.map(([v, text]) => { const b = h('button', '', wr(text)); b.type = 'button'; b.onclick = () => { set(v); if (onChange) onChange(v); }; g.append(b); return [v, b]; });
         const set = v => btns.forEach(([x, b]) => b.classList.toggle('on', x === v));
         set(value);
         l.append(g); row.append(l);
@@ -1054,11 +1060,11 @@ function widgetAPI(el, own) {
         const l = h('label', 'ctl-c');
         const inp = h('input'); inp.type = 'checkbox'; inp.checked = value;
         inp.addEventListener('change', () => onChange && onChange(inp.checked));
-        l.append(inp, h('span', '', rich(label))); row.append(l);
+        l.append(inp, h('span', '', wr(label))); row.append(l);
         return { input: inp, get value() { return inp.checked; } };
       },
       button({ label, primary, onClick }) {
-        const bt = h('button', 'btn' + (primary ? ' pri' : ''), rich(label));
+        const bt = h('button', 'btn' + (primary ? ' pri' : ''), wr(label));
         bt.onclick = onClick; row.append(bt);
         return bt;
       },
@@ -1101,6 +1107,11 @@ function widgetAPI(el, own) {
   api.alpha = (color, a) => color.startsWith('rgba') ? color.replace(/[\d.]+\)$/, a + ')') : color.replace('rgb(', 'rgba(').replace(')', `, ${a})`);
   api.inRect = (p, x, y, w, hh) => p.in && p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + hh;
   api.near = (p, x, y, r = 14) => p.in && Math.hypot(p.x - x, p.y - y) <= r;
+  api.segDist = (p, a, b) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
+    const k = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L)) : 0;
+    return Math.hypot(p[0] - a[0] - k * dx, p[1] - a[1] - k * dy);
+  };
   api.plot = (f, o) => {
     const pad = Object.assign({ l: 46, r: 18, t: 16, b: 34 }, o.pad || {});
     const [x0, x1] = o.x, [y0, y1] = o.y;
@@ -1167,19 +1178,20 @@ function renderWidget(b) {
   const d = h('figure', 'b-widget');
   if (b.figs) d.dataset.fig = b.figs[0];
   const head = h('div', 'w-head');
-  head.append(h('div', 'w-title', b.title ? rich(b.title) : ''));
+  const paint = b.colors !== false;
+  head.append(h('div', 'w-title', b.title ? rich(b.title, paint) : ''));
   const bReset = h('button', 'w-reset', t('reset'));
   bReset.type = 'button'; bReset.title = t('resetTitle');
   head.append(bReset);
   d.append(head);
   const el = h('div', 'w-body');
   d.append(el);
-  if (b.caption) d.append(h('figcaption', '', rich(b.caption)));
+  if (b.caption) d.append(h('figcaption', '', rich(b.caption, paint)));
   let mine = [];
   const stopMine = () => { mine.forEach(fn => { try { fn(); } catch (e) {} }); mine = []; };
   onDispose(stopMine);
   const start = () => {
-    try { b.setup(el, widgetAPI(el, fn => mine.push(fn))); }
+    try { b.setup(el, widgetAPI(el, fn => mine.push(fn), paint)); }
     catch (e) { console.error(e); el.append(h('div', 'cl bad', t('failed') + esc(e.message))); }
   };
   bReset.onclick = () => {
@@ -1531,7 +1543,7 @@ Course.hero = (el, api) => {
     let cx, cy;
     if (wide) { cx = plotW + (W - plotW) / 2; cy = H / 2; }
     else { cx = W - r - 14; cy = r + 14; }
-    const lift = f.anim('lens', api.inRect(f.ptr, cx - r, cy - r, 2 * r, 2 * r) ? 1 : 0);
+    const lift = f.anim('lens', api.near(f.ptr, cx, cy, r) ? 1 : 0);
     const rr = r + 3 * lift;
     g.save();
     g.beginPath(); g.arc(cx, cy, rr, 0, Math.PI * 2);
@@ -1594,21 +1606,29 @@ Course.lesson({
           const n = steps[k];
           const x0 = 24, x1 = W - 24, y = H * 0.42, bh = Math.min(70, H * 0.3);
           const w = (x1 - x0) / n;
-          const hovI = api.inRect(f.ptr, x0, y - 30, x1 - x0, bh + 60) ? Math.min(n - 1, Math.floor((f.ptr.x - x0) / w)) : -1;
+          const hovI = api.inRect(f.ptr, x0, y - 8, x1 - x0, bh + 8) ? Math.min(n - 1, Math.floor((f.ptr.x - x0) / w)) : -1;
+          const gapPx = n <= 60 ? 1 : 0;
           for (let i = 0; i < n; i++) {
-            const lift = n <= 360 ? f.anim('b' + i, i === hovI ? 1 : 0) : (i === hovI ? 1 : 0);
-            const xx = x0 + i * w;
-            g.fillStyle = i === hovI || lift > 0.02 ? api.alpha(api.css('--dx'), 0.35 + 0.5 * lift) : (i % 2 ? api.alpha(api.css('--x'), 0.22) : api.alpha(api.css('--x'), 0.34));
-            g.fillRect(xx + (n <= 60 ? 1 : 0), y - 6 * lift, Math.max(w - (n <= 60 ? 2 : 0), 0.6), bh);
+            g.fillStyle = i % 2 ? api.alpha(api.css('--x'), 0.22) : api.alpha(api.css('--x'), 0.34);
+            g.fillRect(x0 + i * w + gapPx, y, Math.max(w - 2 * gapPx, 0.6), bh);
           }
           g.strokeStyle = api.css('--ink'); g.lineWidth = 1.5; g.strokeRect(x0, y, x1 - x0, bh);
+          for (let i = 0; i < n; i++) {
+            const lift = n <= 360 ? f.anim('b' + i, i === hovI ? 1 : 0) : (i === hovI ? 1 : 0);
+            if (lift < 0.01) continue;
+            const xx = x0 + i * w, grow = 8 * lift;
+            g.fillStyle = api.css('--card'); g.fillRect(xx, y - grow, Math.max(w, 1), bh + grow);
+            g.fillStyle = api.alpha(api.css('--dx'), 0.25 + 0.6 * lift);
+            g.fillRect(xx, y - grow, Math.max(w, 1), bh + grow);
+            g.strokeStyle = api.alpha(api.css('--dx'), lift); g.lineWidth = 1.5; g.strokeRect(xx, y - grow, Math.max(w, 1), bh + grow);
+          }
           api.text(g, '0', x0, y + bh + 16, api.css('--mute'), 'center', 12);
           api.text(g, '1 hour', x1, y + bh + 16, api.css('--mute'), 'center', 12);
           const secs = 3600 / n;
           const size = secs >= 60 ? `${+(secs / 60).toFixed(2)} min` : `${+secs.toFixed(2)} s`;
           if (hovI >= 0) {
             const cx = x0 + (hovI + 0.5) * w;
-            api.text(g, `bit ${hovI + 1} of ${n}:  dt = ${size}`, Math.max(90, Math.min(W - 90, cx)), y - 22, api.css('--dx'), 'center', 13, 600);
+            api.text(g, `bit ${hovI + 1} of ${n}:  dt = ${size}`, Math.max(90, Math.min(W - 90, cx)), y - 26, api.css('--dx'), 'center', 13, 600);
           }
           api.text(g, `${n} bit${n > 1 ? 's' : ''} × ${size} = 1 hour`, W / 2, y + bh + 44, api.css('--ink'), 'center', 15, 600);
         }, { height: 230 });
@@ -1661,7 +1681,8 @@ Course.lesson({
           const x0 = 18, wBar = Math.max(160, W - x0 - 190), bh = 22;
           for (let r = 0; r < rows; r++) {
             const y = top + r * gap;
-            const hov = api.inRect(f.ptr, 0, y - 6, W, gap - 4);
+            const tx0 = x0 + wBar + 22;
+            const hov = api.inRect(f.ptr, x0, y + 16, wBar, bh + 4) || api.inRect(f.ptr, tx0, y + 16, W - tx0 - 14, bh + 4);
             const lift = f.anim('r' + r, hov ? 1 : 0);
             const yy = y - 2 * lift;
             g.fillStyle = api.alpha(api.css('--x'), 0.18 + 0.08 * lift);
@@ -1699,44 +1720,62 @@ Course.lesson({
       caption: 'The square $x^2$ grows by two strips of $x \\cdot dx$ and one corner of $(dx)^2$. Make $dx$ smaller and the strips shrink like $dx$, but the corner shrinks like $dx$ times $dx$. Point at a piece to see its area.',
       setup(el, api) {
         let r = 1 / 5;
-        const parts = {};
         const f = api.fig(el, (g, W, H, f) => {
           const wide = W > 560;
           const side = Math.min(wide ? W * 0.55 : W - 60, H - 50);
           const x = side / (1 + r), d = x * r;
           const ox = wide ? 40 : (W - side) / 2, oy = 24 + d;
-          const hit = (k, X, Y, w, h) => { parts[k] = [X, Y, w, h]; return api.inRect(f.ptr, X - 3, Y - 3, w + 6, h + 6); };
-          const hv = { sq: hit('sq', ox, oy, x, x), top: hit('top', ox, oy - d, x, d), right: hit('right', ox + x, oy, d, x), corner: hit('corner', ox + x, oy - d, d, d) };
-          let which = hv.corner ? 'corner' : hv.top ? 'top' : hv.right ? 'right' : hv.sq ? 'sq' : null;
-          const L = k => f.anim(k, which === k ? 1 : 0);
-          const ls = L('sq'), lt = L('top'), lr = L('right'), lc = L('corner');
-          g.fillStyle = api.alpha(api.css('--x'), 0.13 + 0.12 * ls); g.fillRect(ox, oy, x, x);
-          g.fillStyle = api.alpha(api.css('--dx'), 0.45 + 0.4 * lt); g.fillRect(ox, oy - d - 4 * lt, x, d);
-          g.fillStyle = api.alpha(api.css('--dx'), 0.45 + 0.4 * lr); g.fillRect(ox + x + 4 * lr, oy, d, x);
-          g.fillStyle = api.alpha(api.css('--y'), 0.7 + 0.3 * lc); g.fillRect(ox + x + 4 * lc, oy - d - 4 * lc, d, d);
-          g.strokeStyle = api.css('--ink'); g.lineWidth = 1.3;
-          g.strokeRect(ox, oy, x, x); g.strokeRect(ox, oy - d - 4 * lt, x, d); g.strokeRect(ox + x + 4 * lr, oy, d, x); g.strokeRect(ox + x + 4 * lc, oy - d - 4 * lc, d, d);
-          api.label(g, 'x²', ox + x / 2, oy + x / 2, api.css('--x'), 'center', 22);
+          const pieces = [
+            { k: 'sq', b: [ox, oy, x, x], dir: [-1, 1], col: '--x', a: 0.13, da: 0.12 },
+            { k: 'top', b: [ox, oy - d, x, d], dir: [-1, -1], col: '--dx', a: 0.45, da: 0.4 },
+            { k: 'right', b: [ox + x, oy, d, x], dir: [1, 1], col: '--dx', a: 0.45, da: 0.4 },
+            { k: 'corner', b: [ox + x, oy - d, d, d], dir: [1, -1], col: '--y', a: 0.7, da: 0.3 },
+          ];
+          const inside = (p, b, pad) => p[0] >= b[0] - pad && p[0] <= b[0] + b[2] + pad && p[1] >= b[1] - pad && p[1] <= b[1] + b[3] + pad;
+          const pick = (p, pad) => { for (const k of ['corner', 'top', 'right', 'sq']) if (inside(p, pieces.find(q => q.k === k).b, pad)) return k; return null; };
+          const lens = wide ? (() => {
+            const cx = ox + side + (W - ox - side) / 2, cy = H / 2, R = Math.min(90, (W - ox - side) / 2 - 16, H / 2 - 20);
+            const z = Math.max(1, Math.min(60, 46 / Math.max(d, 0.01)));
+            const wx = ox + x + d / 2, wy = oy - d / 2;
+            return { cx, cy, R, z, wx, wy, toWorld: p => [wx + (p[0] - cx) / z, wy + (p[1] - cy) / z] };
+          })() : null;
+          let which = null;
+          if (f.ptr.in) {
+            const p = [f.ptr.x, f.ptr.y];
+            if (lens && Math.hypot(p[0] - lens.cx, p[1] - lens.cy) <= lens.R) which = pick(lens.toWorld(p), 0);
+            else which = pick(p, 0);
+          }
+          const lift = {};
+          pieces.forEach(q => { lift[q.k] = f.anim(q.k, which === q.k ? 1 : 0); });
+          const S = 4;
+          const drawPieces = (px, lw) => {
+            pieces.forEach(q => {
+              const l = lift[q.k], [bx, by, bw, bh] = q.b;
+              const X = bx + q.dir[0] * S * l * px, Y = by + q.dir[1] * S * l * px;
+              g.fillStyle = api.css('--card'); g.fillRect(X, Y, bw, bh);
+              g.fillStyle = api.alpha(api.css(q.col), q.a + q.da * l); g.fillRect(X, Y, bw, bh);
+              g.strokeStyle = api.css('--ink'); g.lineWidth = lw; g.strokeRect(X, Y, bw, bh);
+            });
+          };
+          drawPieces(1, 1.3);
+          const off = (k, i) => pieces.find(q => q.k === k).dir[i] * S * lift[k];
+          api.label(g, 'x²', ox + x / 2 + off('sq', 0), oy + x / 2 + off('sq', 1), api.css('--x'), 'center', 22);
           api.label(g, 'x', ox + x / 2, oy + x + 16, api.css('--mute'));
           api.label(g, 'x', ox - 14, oy + x / 2, api.css('--mute'));
-          if (d > 10) { api.label(g, 'x·dx', ox + x / 2, oy - d / 2 - 4 * lt, api.css('--ink'), 'center', 14); }
+          if (d > 10) { api.label(g, 'x·dx', ox + x / 2 + off('top', 0), oy - d / 2 + off('top', 1), api.css('--ink'), 'center', 14); }
           api.label(g, 'dx', ox + x + d / 2, oy + x + 16, api.css('--dx'), 'center', 14);
           const area = { sq: ['x^2', 1], top: ['x \\cdot dx', r], right: ['x \\cdot dx', r], corner: ['(dx)^2', r * r] };
           const info = which ? area[which] : null;
-          if (wide) {
-            const cx = ox + side + (W - ox - side) / 2, cy = H / 2, R = Math.min(90, (W - ox - side) / 2 - 16, H / 2 - 20);
-            const z = Math.max(1, Math.min(60, 46 / Math.max(d, 0.01)));
+          if (lens) {
+            const { cx, cy, R, z, wx, wy } = lens;
             g.save(); g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fillStyle = api.css('--card'); g.fill(); g.clip();
-            const ccx = ox + x, ccy = oy;
-            g.translate(cx, cy); g.scale(z, z); g.translate(-ccx - d / 2, -ccy + d / 2);
-            g.fillStyle = api.alpha(api.css('--x'), 0.13); g.fillRect(ox, oy, x, x);
-            g.fillStyle = api.alpha(api.css('--dx'), 0.55); g.fillRect(ox, oy - d, x, d); g.fillRect(ox + x, oy, d, x);
-            g.fillStyle = api.alpha(api.css('--y'), 0.8); g.fillRect(ox + x, oy - d, d, d);
-            g.lineWidth = 1.3 / z; g.strokeStyle = api.css('--ink'); g.strokeRect(ox, oy, x, x); g.strokeRect(ox + x, oy - d, d, d);
+            g.translate(cx, cy); g.scale(z, z); g.translate(-wx, -wy);
+            drawPieces(1 / z, 1.3 / z);
             g.restore();
-            api.circle(g, [cx, cy], R, api.css('--line'), null, 1.5);
+            const lh = f.anim('lens', which ? 1 : 0);
+            api.circle(g, [cx, cy], R, api.alpha(api.css('--y'), 0.25 + 0.35 * lh), null, 1.5);
             api.text(g, `corner, magnified × ${Math.round(z)}`, cx, cy + R + 14, api.css('--mute'), 'center', 12);
-            api.circle(g, [ox + x + d / 2, oy - d / 2], Math.max(6, d * 0.9), api.alpha(api.css('--y'), 0.6), null, 1);
+            api.circle(g, [wx, wy], Math.max(6, d * 0.9), api.alpha(api.css('--y'), 0.6), null, 1);
           }
           readout.innerHTML = (info ? `${api.tex(info[0])} &nbsp;=&nbsp; <b>${info[1] < 0.001 ? info[1].toExponential(2) : +info[1].toFixed(5)}</b> of ${api.tex('x^2')}<br>` : '') +
             `${api.tex('dx = \\tfrac{1}{' + Math.round(1 / r) + '}\\,x')}: &nbsp; strips ${api.tex('2x\\cdot dx')} = ${+(2 * r).toFixed(5)} of ${api.tex('x^2')}, &nbsp; corner ${api.tex('(dx)^2')} = 1/${Math.round(1 / (r * r)).toLocaleString('en')} of ${api.tex('x^2')}`;
@@ -1795,16 +1834,17 @@ Course.lesson({
       type: 'widget',
       figs: ['f4'],
       title: 'A triangle that keeps its shape',
-      caption: 'Drag the corner to make the triangle bigger. The little triangle with sides $dx$ and $dy$ has the same shape as the big one, so $\\dfrac{dy}{dx} = \\dfrac{y}{x}$ wherever you are. Change the angle to get another ratio.',
+      caption: 'Drag the blue point to move along the slope, and the orange corner to make $dx$ bigger or smaller. The little triangle with sides $dx$ and $dy$ always has the same shape as the big one, so $\\dfrac{dy}{dx} = \\dfrac{y}{x}$ wherever you are and whatever $dx$ you take. Change the angle to get another ratio.',
       setup(el, api) {
-        let X = 0.62, ang = 30, dxr = 0.16;
+        let X = 0.7, ang = 30, dxr = 0.16;
+        const DMAX = 0.4;
         const f = api.fig(el, (g, W, H, f) => {
-          const ox = 30, oy = H - 34, maxX = W - 90;
+          const ox = 30, oy = H - 34, maxX = W - 60;
           const tn = Math.tan(ang * Math.PI / 180);
-          const scale = Math.min(maxX - ox, (oy - 24) / tn / (1 + dxr));
+          const scale = Math.min((maxX - ox) / (1 + DMAX), (oy - 24) / tn / (1 + DMAX));
           const x = X * scale, y = x * tn, d = x * dxr, dy = d * tn;
           const A = [ox, oy], B = [ox + x, oy], C = [ox + x, oy - y], B2 = [ox + x + d, oy], C2 = [ox + x + d, oy - y - dy];
-          const hovSmall = api.inRect(f.ptr, B[0] - 6, C2[1] - 6, d + 12, y + dy + 12) && f.ptr.x > B[0];
+          const hovSmall = api.inRect(f.ptr, C[0] - 4, C2[1] - 4, d + 8, dy + 8);
           const ls = f.anim('s', hovSmall ? 1 : 0);
           g.fillStyle = api.alpha(api.css('--x'), 0.1); g.beginPath(); g.moveTo(...A); g.lineTo(...B); g.lineTo(...C); g.closePath(); g.fill();
           g.fillStyle = api.alpha(api.css('--dx'), 0.18 + 0.25 * ls); g.beginPath(); g.moveTo(...C); g.lineTo(C[0] + d, C[1]); g.lineTo(...C2); g.closePath(); g.fill();
@@ -1819,16 +1859,22 @@ Course.lesson({
           api.label(g, 'y', B[0] - 12, oy - y / 2, api.css('--y'));
           api.label(g, 'dx', B[0] + d / 2, oy + 16, api.css('--dx'));
           api.label(g, 'dy', C2[0] + 18, C2[1] + dy / 2, api.css('--dy'));
-          const hot = f.anim('k', f.nearHandle || f.dragging ? 1 : 0);
-          api.knob(g, C, api.css('--x'), hot);
-          f.C = C; f.scale = scale; f.ox = ox;
+          const hotX = f.anim('kx', f.active === 'x' || (!f.dragging && api.near(f.ptr, C[0], C[1], 20)) ? 1 : 0);
+          const hotD = f.anim('kd', f.active === 'dx' || (!f.dragging && api.near(f.ptr, C2[0], C2[1], 20)) ? 1 : 0);
+          api.knob(g, C, api.css('--x'), hotX);
+          api.knob(g, C2, api.css('--dx'), hotD);
+          f.C = C; f.C2 = C2; f.x = x; f.scale = scale; f.ox = ox;
           readout.innerHTML = `${api.tex('\\dfrac{y}{x}')} = ${(y / x).toFixed(3)} &nbsp;&nbsp; ${api.tex('\\dfrac{dy}{dx}')} = ${(dy / d).toFixed(3)}` + (ang === 30 ? ` &nbsp;= ${api.tex('\\dfrac{1}{1.73}')}` : '');
         }, { height: 300 });
         const readout = api.readout(el);
-        api.drag(f, () => f.C ? [{ x: f.C[0], y: f.C[1], set: px => { X = Math.max(0.15, Math.min(1, (px - f.ox) / f.scale)); } }] : []);
+        api.drag(f, () => f.C ? [
+          { x: f.C2[0], y: f.C2[1], set: px => { f.active = 'dx'; dxr = Math.max(0.03, Math.min(DMAX, (px - f.C[0]) / f.x)); } },
+          { x: f.C[0], y: f.C[1], set: px => { f.active = 'x'; X = Math.max(0.15, Math.min(1, (px - f.ox) / f.scale)); } },
+        ] : [], { radius: 22 });
+        f.canvas.addEventListener('pointerup', () => { f.active = null; f.redraw(); });
+        f.canvas.addEventListener('pointercancel', () => { f.active = null; f.redraw(); });
         const c = api.controls(el);
         c.slider({ label: 'Angle', min: 10, max: 55, step: 1, value: ang, format: v => `${v}°`, onInput: v => { ang = v; f.redraw(); } });
-        c.slider({ label: '$dx$ compared with $x$', min: 0.03, max: 0.3, step: 0.01, value: dxr, format: v => `${Math.round(v * 100)}%`, onInput: v => { dxr = v; f.redraw(); } });
       },
     },
     { type: 'orig', to: 'b8' },
@@ -1851,7 +1897,7 @@ Course.lesson({
           const y = yOf(x), y2 = yOf(x + 1), dy = y - y2;
           const A = [wx + x * s, gy], B = [wx, gy - y * s];
           const A2 = [wx + (x + 1) * s, gy], B2 = [wx, gy - y2 * s];
-          const hovL = api.near(f.ptr, (A[0] + B[0]) / 2, (A[1] + B[1]) / 2, 40);
+          const hovL = f.ptr.in && api.segDist([f.ptr.x, f.ptr.y], A, B) < 7 && !api.near(f.ptr, A[0], A[1], 14);
           const ll = f.anim('l', hovL ? 1 : 0);
           api.line(g, A2, B2, api.alpha(api.css('--mute'), 0.6), 3, [5, 4]);
           api.line(g, A, B, api.css('--ink'), 4 + ll);
@@ -1966,6 +2012,7 @@ Course.lesson({
     { type: 'orig', to: 'b19' },
     {
       type: 'widget',
+      colors: false,
       title: 'The cube that grows by $dx$ each way',
       caption: 'The cube $x^3$ grows by three slabs $x^2\\cdot dx$ (orange), three rods $x\\,(dx)^2$ (violet) and one tiny cube $(dx)^3$ (green). Pull the pieces apart, and point at one to see its size. Make $dx$ small and only the slabs are left worth counting.',
       setup(el, api) {
@@ -2058,12 +2105,12 @@ Course.lesson({
           for (let k = 0; k <= n; k++) {
             const y = top + k * rowH;
             const coef = choose(n, k), v = coef * Math.pow(r, k);
-            const hov = api.inRect(f.ptr, 0, y, W, rowH);
+            const bh = Math.min(22, rowH * 0.62);
+            const w = toX(v) - lx;
+            const hov = api.inRect(f.ptr, lx - 100, y + (rowH - bh) / 2 - 2, 100 + Math.max(w, 8), bh + 4);
             const lift = f.anim('k' + k, hov ? 1 : 0);
             const col = k === 0 ? api.css('--x') : k === 1 ? api.css('--dx') : api.css('--y');
-            const bh = Math.min(22, rowH * 0.62);
             g.fillStyle = api.alpha(col, (k >= 2 ? 0.55 : 0.75) + 0.25 * lift);
-            const w = toX(v) - lx;
             g.fillRect(lx, y + (rowH - bh) / 2 - 2 * lift, Math.max(0, w), bh);
             const label = (coef === 1 ? '' : coef) + (n - k > 0 ? 'x' + (n - k > 1 ? supNum(n - k) : '') : '') + (k > 0 ? (k === 1 ? '·dx' : `(dx)${supNum(k)}`) : '');
             api.text(g, label || '1', lx - 10, y + rowH / 2, hov ? api.css('--ink') : col, 'right', 13.5, 600);
@@ -2082,7 +2129,7 @@ Course.lesson({
     {
       type: 'widget',
       title: 'The rule on a graph',
-      caption: 'The green line joins the point $x$ to the point $x + dx$ on the curve $y = x^n$. Its slope is $\\dfrac{dy}{dx}$ for that $dx$. Shrink $dx$ and the slope settles on $nx^{n-1}$, also for negative and fractional $n$. Drag the point, or point anywhere on the curve to see the slope there.',
+      caption: 'The amber line joins the point at $x$ to the point at $x + dx$ on the curve $y = x^n$. Its slope is $\\dfrac{dy}{dx}$ for that $dx$. Shrink $dx$ and the amber line turns into the dashed tangent, whose slope is $nx^{n-1}$, also for negative and fractional $n$. Drag the blue point along the curve and the orange one to change $dx$, or point anywhere on the curve to see the slope there.',
       setup(el, api) {
         let n = 2, x0 = 1, dxs = 0.5;
         const pw = (x, p) => Math.pow(x, p);
@@ -2093,10 +2140,14 @@ Course.lesson({
           P.curve(g, x => pw(x, n), api.css('--ink'), 2.5, 0.01, 2.6);
           const y0 = pw(x0, n), x1 = x0 + dxs, y1 = pw(x1, n), sec = (y1 - y0) / dxs, tan = n * pw(x0, n - 1);
           const ext = 3;
-          api.line(g, [P.X(x0 - ext), P.Y(y0 - ext * tan)], [P.X(x0 + ext), P.Y(y0 + ext * tan)], api.alpha(api.css('--dx'), 0.8), 1.5, [6, 4]);
-          api.line(g, [P.X(x0 - ext), P.Y(y0 - ext * sec)], [P.X(x0 + ext), P.Y(y0 + ext * sec)], api.css('--dy'), 2.2);
-          api.line(g, [P.X(x0), P.Y(y0)], [P.X(x1), P.Y(y0)], api.css('--dx'), 2);
-          api.line(g, [P.X(x1), P.Y(y0)], [P.X(x1), P.Y(y1)], api.css('--y'), 2);
+          api.line(g, [P.X(x0 - ext), P.Y(y0 - ext * tan)], [P.X(x0 + ext), P.Y(y0 + ext * tan)], api.css('--mute'), 1.5, [6, 4]);
+          api.line(g, [P.X(x0 - ext), P.Y(y0 - ext * sec)], [P.X(x0 + ext), P.Y(y0 + ext * sec)], api.css('--area'), 2.2);
+          api.line(g, [P.X(x0), P.Y(y0)], [P.X(x1), P.Y(y0)], api.css('--dx'), 2.4);
+          api.line(g, [P.X(x1), P.Y(y0)], [P.X(x1), P.Y(y1)], api.css('--dy'), 2.4);
+          if (dxs > 0.12) {
+            api.label(g, 'dx', (P.X(x0) + P.X(x1)) / 2, P.Y(y0) + 14, api.css('--dx'), 'center', 14);
+            api.label(g, 'dy', P.X(x1) + 16, (P.Y(y0) + P.Y(y1)) / 2, api.css('--dy'), 'center', 14);
+          }
           if (P.inside(f.ptr) && !f.dragging && !f.nearHandle) {
             const hx = Math.max(0.05, P.iX(f.ptr.x)), hy = pw(hx, n), ht = n * pw(hx, n - 1);
             const a = f.anim('ghost', 1);
@@ -2107,17 +2158,25 @@ Course.lesson({
             api.text(g, `slope ${ht.toFixed(2)}`, P.X(hx), P.Y(hy) - 16, api.css('--mute'), 'center', 12);
           } else f.anim('ghost', 0);
           g.restore();
-          api.circle(g, [P.X(x1), P.Y(y1)], 4.5, api.css('--card'), api.css('--dy'), 2);
-          const hot = f.anim('k', f.nearHandle || f.dragging ? 1 : 0);
-          api.knob(g, [P.X(x0), P.Y(y0)], api.css('--dx'), hot);
-          f.P = P;
-          readout.innerHTML = `${api.tex('y = x^{' + n + '}')} at ${api.tex('x = ' + x0.toFixed(2))}: &nbsp; green slope ${api.tex('\\dfrac{dy}{dx}')} = <b>${sec.toFixed(4)}</b> &nbsp;&nbsp; rule ${api.tex('nx^{n-1}')} = <b>${tan.toFixed(4)}</b>`;
+          const K0 = [P.X(x0), P.Y(y0)], K1 = [P.X(x1), P.Y(y1)];
+          const hot0 = f.anim('k0', f.active === 'x' || (!f.dragging && api.near(f.ptr, K0[0], K0[1], 20)) ? 1 : 0);
+          const hot1 = f.anim('k1', f.active === 'dx' || (!f.dragging && api.near(f.ptr, K1[0], K1[1], 20)) ? 1 : 0);
+          api.knob(g, K1, api.css('--dx'), hot1);
+          api.knob(g, K0, api.css('--x'), hot0);
+          f.P = P; f.K0 = K0; f.K1 = K1;
+          readout.innerHTML = `${api.tex('y = x^{' + n + '}')} at ${api.tex('x = ' + x0.toFixed(2))}, ${api.tex('dx = ' + +dxs.toPrecision(2))}: &nbsp; slope of the amber line ${api.tex('\\dfrac{dy}{dx}')} = <b>${sec.toFixed(4)}</b> &nbsp;&nbsp; rule ${api.tex('nx^{n-1}')} = <b>${tan.toFixed(4)}</b>`;
         }, { height: 340 });
         const readout = api.readout(el);
-        api.drag(f, () => f.P ? [{ x: f.P.X(x0), y: f.P.Y(pw(x0, n)), set: px => { x0 = Math.max(0.15, Math.min(2.2, f.P.iX(px))); } }] : []);
+        let sl;
+        api.drag(f, () => f.P ? [
+          { x: f.K0[0], y: f.K0[1], set: px => { f.active = 'x'; x0 = Math.max(0.15, Math.min(2.2, f.P.iX(px))); } },
+          { x: f.K1[0], y: f.K1[1], set: px => { f.active = 'dx'; dxs = Math.max(0.001, Math.min(1, f.P.iX(px) - x0)); sl.set(-Math.log10(dxs)); } },
+        ] : [], { radius: 22 });
+        f.canvas.addEventListener('pointerup', () => { f.active = null; f.redraw(); });
+        f.canvas.addEventListener('pointercancel', () => { f.active = null; f.redraw(); });
         const c = api.controls(el);
         c.slider({ label: 'Power $n$', min: -2, max: 4, step: 0.5, value: n, format: v => v === 0.5 ? '½' : v === -0.5 ? '−½' : String(v).replace('-', '−'), onInput: v => { n = v; f.redraw(); } });
-        c.slider({ label: '$dx$', min: 0, max: 3, step: 0.01, value: -Math.log10(dxs), format: v => `${+Math.pow(10, -v).toPrecision(2)}`, onInput: v => { dxs = Math.pow(10, -v); f.redraw(); } });
+        sl = c.slider({ label: '$dx$', min: 0, max: 3, step: 0.01, value: -Math.log10(dxs), format: v => `${+Math.pow(10, -v).toPrecision(2)}`, onInput: v => { dxs = Math.pow(10, -v); f.redraw(); } });
       },
     },
     {

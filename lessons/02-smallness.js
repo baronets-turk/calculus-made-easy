@@ -24,7 +24,8 @@ Course.lesson({
           const x0 = 18, wBar = Math.max(160, W - x0 - 190), bh = 22;
           for (let r = 0; r < rows; r++) {
             const y = top + r * gap;
-            const hov = api.inRect(f.ptr, 0, y - 6, W, gap - 4);
+            const tx0 = x0 + wBar + 22;
+            const hov = api.inRect(f.ptr, x0, y + 16, wBar, bh + 4) || api.inRect(f.ptr, tx0, y + 16, W - tx0 - 14, bh + 4);
             const lift = f.anim('r' + r, hov ? 1 : 0);
             const yy = y - 2 * lift;
             g.fillStyle = api.alpha(api.css('--x'), 0.18 + 0.08 * lift);
@@ -62,44 +63,62 @@ Course.lesson({
       caption: 'The square $x^2$ grows by two strips of $x \\cdot dx$ and one corner of $(dx)^2$. Make $dx$ smaller and the strips shrink like $dx$, but the corner shrinks like $dx$ times $dx$. Point at a piece to see its area.',
       setup(el, api) {
         let r = 1 / 5;
-        const parts = {};
         const f = api.fig(el, (g, W, H, f) => {
           const wide = W > 560;
           const side = Math.min(wide ? W * 0.55 : W - 60, H - 50);
           const x = side / (1 + r), d = x * r;
           const ox = wide ? 40 : (W - side) / 2, oy = 24 + d;
-          const hit = (k, X, Y, w, h) => { parts[k] = [X, Y, w, h]; return api.inRect(f.ptr, X - 3, Y - 3, w + 6, h + 6); };
-          const hv = { sq: hit('sq', ox, oy, x, x), top: hit('top', ox, oy - d, x, d), right: hit('right', ox + x, oy, d, x), corner: hit('corner', ox + x, oy - d, d, d) };
-          let which = hv.corner ? 'corner' : hv.top ? 'top' : hv.right ? 'right' : hv.sq ? 'sq' : null;
-          const L = k => f.anim(k, which === k ? 1 : 0);
-          const ls = L('sq'), lt = L('top'), lr = L('right'), lc = L('corner');
-          g.fillStyle = api.alpha(api.css('--x'), 0.13 + 0.12 * ls); g.fillRect(ox, oy, x, x);
-          g.fillStyle = api.alpha(api.css('--dx'), 0.45 + 0.4 * lt); g.fillRect(ox, oy - d - 4 * lt, x, d);
-          g.fillStyle = api.alpha(api.css('--dx'), 0.45 + 0.4 * lr); g.fillRect(ox + x + 4 * lr, oy, d, x);
-          g.fillStyle = api.alpha(api.css('--y'), 0.7 + 0.3 * lc); g.fillRect(ox + x + 4 * lc, oy - d - 4 * lc, d, d);
-          g.strokeStyle = api.css('--ink'); g.lineWidth = 1.3;
-          g.strokeRect(ox, oy, x, x); g.strokeRect(ox, oy - d - 4 * lt, x, d); g.strokeRect(ox + x + 4 * lr, oy, d, x); g.strokeRect(ox + x + 4 * lc, oy - d - 4 * lc, d, d);
-          api.label(g, 'x²', ox + x / 2, oy + x / 2, api.css('--x'), 'center', 22);
+          const pieces = [
+            { k: 'sq', b: [ox, oy, x, x], dir: [-1, 1], col: '--x', a: 0.13, da: 0.12 },
+            { k: 'top', b: [ox, oy - d, x, d], dir: [-1, -1], col: '--dx', a: 0.45, da: 0.4 },
+            { k: 'right', b: [ox + x, oy, d, x], dir: [1, 1], col: '--dx', a: 0.45, da: 0.4 },
+            { k: 'corner', b: [ox + x, oy - d, d, d], dir: [1, -1], col: '--y', a: 0.7, da: 0.3 },
+          ];
+          const inside = (p, b, pad) => p[0] >= b[0] - pad && p[0] <= b[0] + b[2] + pad && p[1] >= b[1] - pad && p[1] <= b[1] + b[3] + pad;
+          const pick = (p, pad) => { for (const k of ['corner', 'top', 'right', 'sq']) if (inside(p, pieces.find(q => q.k === k).b, pad)) return k; return null; };
+          const lens = wide ? (() => {
+            const cx = ox + side + (W - ox - side) / 2, cy = H / 2, R = Math.min(90, (W - ox - side) / 2 - 16, H / 2 - 20);
+            const z = Math.max(1, Math.min(60, 46 / Math.max(d, 0.01)));
+            const wx = ox + x + d / 2, wy = oy - d / 2;
+            return { cx, cy, R, z, wx, wy, toWorld: p => [wx + (p[0] - cx) / z, wy + (p[1] - cy) / z] };
+          })() : null;
+          let which = null;
+          if (f.ptr.in) {
+            const p = [f.ptr.x, f.ptr.y];
+            if (lens && Math.hypot(p[0] - lens.cx, p[1] - lens.cy) <= lens.R) which = pick(lens.toWorld(p), 0);
+            else which = pick(p, 0);
+          }
+          const lift = {};
+          pieces.forEach(q => { lift[q.k] = f.anim(q.k, which === q.k ? 1 : 0); });
+          const S = 4;
+          const drawPieces = (px, lw) => {
+            pieces.forEach(q => {
+              const l = lift[q.k], [bx, by, bw, bh] = q.b;
+              const X = bx + q.dir[0] * S * l * px, Y = by + q.dir[1] * S * l * px;
+              g.fillStyle = api.css('--card'); g.fillRect(X, Y, bw, bh);
+              g.fillStyle = api.alpha(api.css(q.col), q.a + q.da * l); g.fillRect(X, Y, bw, bh);
+              g.strokeStyle = api.css('--ink'); g.lineWidth = lw; g.strokeRect(X, Y, bw, bh);
+            });
+          };
+          drawPieces(1, 1.3);
+          const off = (k, i) => pieces.find(q => q.k === k).dir[i] * S * lift[k];
+          api.label(g, 'x²', ox + x / 2 + off('sq', 0), oy + x / 2 + off('sq', 1), api.css('--x'), 'center', 22);
           api.label(g, 'x', ox + x / 2, oy + x + 16, api.css('--mute'));
           api.label(g, 'x', ox - 14, oy + x / 2, api.css('--mute'));
-          if (d > 10) { api.label(g, 'x·dx', ox + x / 2, oy - d / 2 - 4 * lt, api.css('--ink'), 'center', 14); }
+          if (d > 10) { api.label(g, 'x·dx', ox + x / 2 + off('top', 0), oy - d / 2 + off('top', 1), api.css('--ink'), 'center', 14); }
           api.label(g, 'dx', ox + x + d / 2, oy + x + 16, api.css('--dx'), 'center', 14);
           const area = { sq: ['x^2', 1], top: ['x \\cdot dx', r], right: ['x \\cdot dx', r], corner: ['(dx)^2', r * r] };
           const info = which ? area[which] : null;
-          if (wide) {
-            const cx = ox + side + (W - ox - side) / 2, cy = H / 2, R = Math.min(90, (W - ox - side) / 2 - 16, H / 2 - 20);
-            const z = Math.max(1, Math.min(60, 46 / Math.max(d, 0.01)));
+          if (lens) {
+            const { cx, cy, R, z, wx, wy } = lens;
             g.save(); g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fillStyle = api.css('--card'); g.fill(); g.clip();
-            const ccx = ox + x, ccy = oy;
-            g.translate(cx, cy); g.scale(z, z); g.translate(-ccx - d / 2, -ccy + d / 2);
-            g.fillStyle = api.alpha(api.css('--x'), 0.13); g.fillRect(ox, oy, x, x);
-            g.fillStyle = api.alpha(api.css('--dx'), 0.55); g.fillRect(ox, oy - d, x, d); g.fillRect(ox + x, oy, d, x);
-            g.fillStyle = api.alpha(api.css('--y'), 0.8); g.fillRect(ox + x, oy - d, d, d);
-            g.lineWidth = 1.3 / z; g.strokeStyle = api.css('--ink'); g.strokeRect(ox, oy, x, x); g.strokeRect(ox + x, oy - d, d, d);
+            g.translate(cx, cy); g.scale(z, z); g.translate(-wx, -wy);
+            drawPieces(1 / z, 1.3 / z);
             g.restore();
-            api.circle(g, [cx, cy], R, api.css('--line'), null, 1.5);
+            const lh = f.anim('lens', which ? 1 : 0);
+            api.circle(g, [cx, cy], R, api.alpha(api.css('--y'), 0.25 + 0.35 * lh), null, 1.5);
             api.text(g, `corner, magnified × ${Math.round(z)}`, cx, cy + R + 14, api.css('--mute'), 'center', 12);
-            api.circle(g, [ox + x + d / 2, oy - d / 2], Math.max(6, d * 0.9), api.alpha(api.css('--y'), 0.6), null, 1);
+            api.circle(g, [wx, wy], Math.max(6, d * 0.9), api.alpha(api.css('--y'), 0.6), null, 1);
           }
           readout.innerHTML = (info ? `${api.tex(info[0])} &nbsp;=&nbsp; <b>${info[1] < 0.001 ? info[1].toExponential(2) : +info[1].toFixed(5)}</b> of ${api.tex('x^2')}<br>` : '') +
             `${api.tex('dx = \\tfrac{1}{' + Math.round(1 / r) + '}\\,x')}: &nbsp; strips ${api.tex('2x\\cdot dx')} = ${+(2 * r).toFixed(5)} of ${api.tex('x^2')}, &nbsp; corner ${api.tex('(dx)^2')} = 1/${Math.round(1 / (r * r)).toLocaleString('en')} of ${api.tex('x^2')}`;

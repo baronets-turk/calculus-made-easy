@@ -17,21 +17,29 @@ Course.lesson({
           const n = steps[k];
           const x0 = 24, x1 = W - 24, y = H * 0.42, bh = Math.min(70, H * 0.3);
           const w = (x1 - x0) / n;
-          const hovI = api.inRect(f.ptr, x0, y - 30, x1 - x0, bh + 60) ? Math.min(n - 1, Math.floor((f.ptr.x - x0) / w)) : -1;
+          const hovI = api.inRect(f.ptr, x0, y - 8, x1 - x0, bh + 8) ? Math.min(n - 1, Math.floor((f.ptr.x - x0) / w)) : -1;
+          const gapPx = n <= 60 ? 1 : 0;
           for (let i = 0; i < n; i++) {
-            const lift = n <= 360 ? f.anim('b' + i, i === hovI ? 1 : 0) : (i === hovI ? 1 : 0);
-            const xx = x0 + i * w;
-            g.fillStyle = i === hovI || lift > 0.02 ? api.alpha(api.css('--dx'), 0.35 + 0.5 * lift) : (i % 2 ? api.alpha(api.css('--x'), 0.22) : api.alpha(api.css('--x'), 0.34));
-            g.fillRect(xx + (n <= 60 ? 1 : 0), y - 6 * lift, Math.max(w - (n <= 60 ? 2 : 0), 0.6), bh);
+            g.fillStyle = i % 2 ? api.alpha(api.css('--x'), 0.22) : api.alpha(api.css('--x'), 0.34);
+            g.fillRect(x0 + i * w + gapPx, y, Math.max(w - 2 * gapPx, 0.6), bh);
           }
           g.strokeStyle = api.css('--ink'); g.lineWidth = 1.5; g.strokeRect(x0, y, x1 - x0, bh);
+          for (let i = 0; i < n; i++) {
+            const lift = n <= 360 ? f.anim('b' + i, i === hovI ? 1 : 0) : (i === hovI ? 1 : 0);
+            if (lift < 0.01) continue;
+            const xx = x0 + i * w, grow = 8 * lift;
+            g.fillStyle = api.css('--card'); g.fillRect(xx, y - grow, Math.max(w, 1), bh + grow);
+            g.fillStyle = api.alpha(api.css('--dx'), 0.25 + 0.6 * lift);
+            g.fillRect(xx, y - grow, Math.max(w, 1), bh + grow);
+            g.strokeStyle = api.alpha(api.css('--dx'), lift); g.lineWidth = 1.5; g.strokeRect(xx, y - grow, Math.max(w, 1), bh + grow);
+          }
           api.text(g, '0', x0, y + bh + 16, api.css('--mute'), 'center', 12);
           api.text(g, '1 hour', x1, y + bh + 16, api.css('--mute'), 'center', 12);
           const secs = 3600 / n;
           const size = secs >= 60 ? `${+(secs / 60).toFixed(2)} min` : `${+secs.toFixed(2)} s`;
           if (hovI >= 0) {
             const cx = x0 + (hovI + 0.5) * w;
-            api.text(g, `bit ${hovI + 1} of ${n}:  dt = ${size}`, Math.max(90, Math.min(W - 90, cx)), y - 22, api.css('--dx'), 'center', 13, 600);
+            api.text(g, `bit ${hovI + 1} of ${n}:  dt = ${size}`, Math.max(90, Math.min(W - 90, cx)), y - 26, api.css('--dx'), 'center', 13, 600);
           }
           api.text(g, `${n} bit${n > 1 ? 's' : ''} × ${size} = 1 hour`, W / 2, y + bh + 44, api.css('--ink'), 'center', 15, 600);
         }, { height: 230 });

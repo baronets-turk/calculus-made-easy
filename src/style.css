@@ -74,6 +74,7 @@ h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.15;margin:0}
 .hero-stage .fig{background:var(--card);border:1px solid var(--line)}
 .hero-cap{color:var(--mute);font-size:14.5px;margin:10px 2px 0}
 .nw{white-space:nowrap}
+.c-x{color:var(--x)}.c-dx{color:var(--dx)}.c-y{color:var(--y)}.c-dy{color:var(--dy)}
 .home-sec{max-width:1180px;margin:0 auto;padding:clamp(28px,4vw,48px) max(4vw,16px) 0}
 .home-sec h2{font:600 clamp(26px,3vw,34px) var(--serif);margin-bottom:16px}
 .map-part{margin-bottom:22px}
@@ -83,7 +84,7 @@ h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.15;margin:0}
 .map a.done{border-color:color-mix(in srgb,var(--ok) 50%,var(--line))}
 .map small{color:var(--mute);font-size:12.5px}
 .map b{display:block;font:600 18px/1.25 var(--serif);margin:3px 0 4px}
-.map span{display:block;color:var(--mute);font-size:14px;line-height:1.45}
+.map a>span{display:block;color:var(--mute);font-size:14px;line-height:1.45}
 .mbar{display:block;height:3px;background:var(--line);border-radius:2px;margin-top:12px;overflow:hidden}
 .mbar i{display:block;height:100%;background:var(--ok)}
 .main>.home-sec:last-child{padding-bottom:60px}
@@ -150,9 +151,9 @@ h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.15;margin:0}
 .st-title{font-weight:600;padding:14px 18px 0}
 .st-nav{display:flex;gap:6px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line)}
 .st-pill{font:500 13.5px var(--sans);color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 6px;cursor:pointer;display:flex;gap:7px;align-items:center}
-.st-pill span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--panel);font-size:12px}
+.st-pill>span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--panel);font-size:12px}
 .st-pill.on{color:var(--ink);border-color:var(--ink)}
-.st-pill.on span{background:var(--ink);color:var(--bg)}
+.st-pill.on>span{background:var(--ink);color:var(--bg)}
 .st-body{padding:16px 18px;min-height:120px;max-width:none}
 .st-body h4{font-size:18px;margin-bottom:8px}
 .st-foot{display:flex;justify-content:space-between;padding:0 18px 14px}

@@ -36,6 +36,7 @@ Course.lesson({
     { type: 'orig', to: 'b19' },
     {
       type: 'widget',
+      colors: false,
       title: 'The cube that grows by $dx$ each way',
       caption: 'The cube $x^3$ grows by three slabs $x^2\\cdot dx$ (orange), three rods $x\\,(dx)^2$ (violet) and one tiny cube $(dx)^3$ (green). Pull the pieces apart, and point at one to see its size. Make $dx$ small and only the slabs are left worth counting.',
       setup(el, api) {
@@ -128,12 +129,12 @@ Course.lesson({
           for (let k = 0; k <= n; k++) {
             const y = top + k * rowH;
             const coef = choose(n, k), v = coef * Math.pow(r, k);
-            const hov = api.inRect(f.ptr, 0, y, W, rowH);
+            const bh = Math.min(22, rowH * 0.62);
+            const w = toX(v) - lx;
+            const hov = api.inRect(f.ptr, lx - 100, y + (rowH - bh) / 2 - 2, 100 + Math.max(w, 8), bh + 4);
             const lift = f.anim('k' + k, hov ? 1 : 0);
             const col = k === 0 ? api.css('--x') : k === 1 ? api.css('--dx') : api.css('--y');
-            const bh = Math.min(22, rowH * 0.62);
             g.fillStyle = api.alpha(col, (k >= 2 ? 0.55 : 0.75) + 0.25 * lift);
-            const w = toX(v) - lx;
             g.fillRect(lx, y + (rowH - bh) / 2 - 2 * lift, Math.max(0, w), bh);
             const label = (coef === 1 ? '' : coef) + (n - k > 0 ? 'x' + (n - k > 1 ? supNum(n - k) : '') : '') + (k > 0 ? (k === 1 ? '·dx' : `(dx)${supNum(k)}`) : '');
             api.text(g, label || '1', lx - 10, y + rowH / 2, hov ? api.css('--ink') : col, 'right', 13.5, 600);
@@ -152,7 +153,7 @@ Course.lesson({
     {
       type: 'widget',
       title: 'The rule on a graph',
-      caption: 'The green line joins the point $x$ to the point $x + dx$ on the curve $y = x^n$. Its slope is $\\dfrac{dy}{dx}$ for that $dx$. Shrink $dx$ and the slope settles on $nx^{n-1}$, also for negative and fractional $n$. Drag the point, or point anywhere on the curve to see the slope there.',
+      caption: 'The amber line joins the point at $x$ to the point at $x + dx$ on the curve $y = x^n$. Its slope is $\\dfrac{dy}{dx}$ for that $dx$. Shrink $dx$ and the amber line turns into the dashed tangent, whose slope is $nx^{n-1}$, also for negative and fractional $n$. Drag the blue point along the curve and the orange one to change $dx$, or point anywhere on the curve to see the slope there.',
       setup(el, api) {
         let n = 2, x0 = 1, dxs = 0.5;
         const pw = (x, p) => Math.pow(x, p);
@@ -163,10 +164,14 @@ Course.lesson({
           P.curve(g, x => pw(x, n), api.css('--ink'), 2.5, 0.01, 2.6);
           const y0 = pw(x0, n), x1 = x0 + dxs, y1 = pw(x1, n), sec = (y1 - y0) / dxs, tan = n * pw(x0, n - 1);
           const ext = 3;
-          api.line(g, [P.X(x0 - ext), P.Y(y0 - ext * tan)], [P.X(x0 + ext), P.Y(y0 + ext * tan)], api.alpha(api.css('--dx'), 0.8), 1.5, [6, 4]);
-          api.line(g, [P.X(x0 - ext), P.Y(y0 - ext * sec)], [P.X(x0 + ext), P.Y(y0 + ext * sec)], api.css('--dy'), 2.2);
-          api.line(g, [P.X(x0), P.Y(y0)], [P.X(x1), P.Y(y0)], api.css('--dx'), 2);
-          api.line(g, [P.X(x1), P.Y(y0)], [P.X(x1), P.Y(y1)], api.css('--y'), 2);
+          api.line(g, [P.X(x0 - ext), P.Y(y0 - ext * tan)], [P.X(x0 + ext), P.Y(y0 + ext * tan)], api.css('--mute'), 1.5, [6, 4]);
+          api.line(g, [P.X(x0 - ext), P.Y(y0 - ext * sec)], [P.X(x0 + ext), P.Y(y0 + ext * sec)], api.css('--area'), 2.2);
+          api.line(g, [P.X(x0), P.Y(y0)], [P.X(x1), P.Y(y0)], api.css('--dx'), 2.4);
+          api.line(g, [P.X(x1), P.Y(y0)], [P.X(x1), P.Y(y1)], api.css('--dy'), 2.4);
+          if (dxs > 0.12) {
+            api.label(g, 'dx', (P.X(x0) + P.X(x1)) / 2, P.Y(y0) + 14, api.css('--dx'), 'center', 14);
+            api.label(g, 'dy', P.X(x1) + 16, (P.Y(y0) + P.Y(y1)) / 2, api.css('--dy'), 'center', 14);
+          }
           if (P.inside(f.ptr) && !f.dragging && !f.nearHandle) {
             const hx = Math.max(0.05, P.iX(f.ptr.x)), hy = pw(hx, n), ht = n * pw(hx, n - 1);
             const a = f.anim('ghost', 1);
@@ -177,17 +182,25 @@ Course.lesson({
             api.text(g, `slope ${ht.toFixed(2)}`, P.X(hx), P.Y(hy) - 16, api.css('--mute'), 'center', 12);
           } else f.anim('ghost', 0);
           g.restore();
-          api.circle(g, [P.X(x1), P.Y(y1)], 4.5, api.css('--card'), api.css('--dy'), 2);
-          const hot = f.anim('k', f.nearHandle || f.dragging ? 1 : 0);
-          api.knob(g, [P.X(x0), P.Y(y0)], api.css('--dx'), hot);
-          f.P = P;
-          readout.innerHTML = `${api.tex('y = x^{' + n + '}')} at ${api.tex('x = ' + x0.toFixed(2))}: &nbsp; green slope ${api.tex('\\dfrac{dy}{dx}')} = <b>${sec.toFixed(4)}</b> &nbsp;&nbsp; rule ${api.tex('nx^{n-1}')} = <b>${tan.toFixed(4)}</b>`;
+          const K0 = [P.X(x0), P.Y(y0)], K1 = [P.X(x1), P.Y(y1)];
+          const hot0 = f.anim('k0', f.active === 'x' || (!f.dragging && api.near(f.ptr, K0[0], K0[1], 20)) ? 1 : 0);
+          const hot1 = f.anim('k1', f.active === 'dx' || (!f.dragging && api.near(f.ptr, K1[0], K1[1], 20)) ? 1 : 0);
+          api.knob(g, K1, api.css('--dx'), hot1);
+          api.knob(g, K0, api.css('--x'), hot0);
+          f.P = P; f.K0 = K0; f.K1 = K1;
+          readout.innerHTML = `${api.tex('y = x^{' + n + '}')} at ${api.tex('x = ' + x0.toFixed(2))}, ${api.tex('dx = ' + +dxs.toPrecision(2))}: &nbsp; slope of the amber line ${api.tex('\\dfrac{dy}{dx}')} = <b>${sec.toFixed(4)}</b> &nbsp;&nbsp; rule ${api.tex('nx^{n-1}')} = <b>${tan.toFixed(4)}</b>`;
         }, { height: 340 });
         const readout = api.readout(el);
-        api.drag(f, () => f.P ? [{ x: f.P.X(x0), y: f.P.Y(pw(x0, n)), set: px => { x0 = Math.max(0.15, Math.min(2.2, f.P.iX(px))); } }] : []);
+        let sl;
+        api.drag(f, () => f.P ? [
+          { x: f.K0[0], y: f.K0[1], set: px => { f.active = 'x'; x0 = Math.max(0.15, Math.min(2.2, f.P.iX(px))); } },
+          { x: f.K1[0], y: f.K1[1], set: px => { f.active = 'dx'; dxs = Math.max(0.001, Math.min(1, f.P.iX(px) - x0)); sl.set(-Math.log10(dxs)); } },
+        ] : [], { radius: 22 });
+        f.canvas.addEventListener('pointerup', () => { f.active = null; f.redraw(); });
+        f.canvas.addEventListener('pointercancel', () => { f.active = null; f.redraw(); });
         const c = api.controls(el);
         c.slider({ label: 'Power $n$', min: -2, max: 4, step: 0.5, value: n, format: v => v === 0.5 ? '½' : v === -0.5 ? '−½' : String(v).replace('-', '−'), onInput: v => { n = v; f.redraw(); } });
-        c.slider({ label: '$dx$', min: 0, max: 3, step: 0.01, value: -Math.log10(dxs), format: v => `${+Math.pow(10, -v).toPrecision(2)}`, onInput: v => { dxs = Math.pow(10, -v); f.redraw(); } });
+        sl = c.slider({ label: '$dx$', min: 0, max: 3, step: 0.01, value: -Math.log10(dxs), format: v => `${+Math.pow(10, -v).toPrecision(2)}`, onInput: v => { dxs = Math.pow(10, -v); f.redraw(); } });
       },
     },
     {

@@ -56,7 +56,7 @@ Course.hero = (el, api) => {
     let cx, cy;
     if (wide) { cx = plotW + (W - plotW) / 2; cy = H / 2; }
     else { cx = W - r - 14; cy = r + 14; }
-    const lift = f.anim('lens', api.inRect(f.ptr, cx - r, cy - r, 2 * r, 2 * r) ? 1 : 0);
+    const lift = f.anim('lens', api.near(f.ptr, cx, cy, r) ? 1 : 0);
     const rr = r + 3 * lift;
     g.save();
     g.beginPath(); g.arc(cx, cy, rr, 0, Math.PI * 2);

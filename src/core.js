@@ -72,29 +72,33 @@ const unesc = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;
 const mathCache = new Map();
 const MATH_RE = /\\begin\{(align\*|alignat\*|aligned|equation\*|gather\*)\}[\s\S]*?\\end\{\1\}|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^$]+\$/g;
 const MATH_PUNCT_RE = new RegExp(`(${MATH_RE.source.replace('\\1', '\\2')})([.,;:!?)]?)`, 'g');
-function tex(src, display) {
-  const key = (display ? 'D' : 'I') + src;
+/** Colours x, dx, y, dy in a TeX string the way figures draw them (classes c-x, c-dx, c-y, c-dy). */
+const paintTex = s => s.replace(/(?<![\\a-zA-Z])(d?)([xy])(?![a-zA-Z])/g, (m, d, v) => `\\htmlClass{c-${d}${v}}{${d}${v}}`);
+const KATEX_TRUST = ctx => ctx.command === '\\htmlClass' && /^c-d?[xy]$/.test(ctx.class);
+function tex(src, display, paint) {
+  const key = (display ? 'D' : 'I') + (paint ? 'P' : '') + src;
   let out = mathCache.get(key);
   if (out === undefined) {
     src = src.replace(/(\d),(?=\d{3}(?!\d))/g, '$1{,}');
-    try { out = window.katex.renderToString(src, { displayMode: display, throwOnError: false, strict: 'ignore', output: 'html' }); }
+    if (paint) src = paintTex(src);
+    try { out = window.katex.renderToString(src, { displayMode: display, throwOnError: false, strict: 'ignore', output: 'html', trust: KATEX_TRUST }); }
     catch (e) { out = `<code>${esc(src)}</code>`; }
     mathCache.set(key, out);
   }
   return out;
 }
-function math(html) {
+function math(html, paint) {
   if (!html || html.indexOf('$') < 0 && html.indexOf('\\') < 0) return html;
   return html.replace(MATH_PUNCT_RE, (all, m, env, p) => {
     const nwrap = s => p ? `<span class="nw">${s}${p}</span>` : s;
-    if (m[0] === '$') return nwrap(tex(unesc(m.slice(1, -1)), false));
-    if (m.startsWith('\\(')) return nwrap(tex(unesc(m.slice(2, -2)), false));
-    if (m.startsWith('\\[')) return tex(unesc(m.slice(2, -2)), true) + p;
-    return tex(unesc(m), true) + p;
+    if (m[0] === '$') return nwrap(tex(unesc(m.slice(1, -1)), false, paint));
+    if (m.startsWith('\\(')) return nwrap(tex(unesc(m.slice(2, -2)), false, paint));
+    if (m.startsWith('\\[')) return tex(unesc(m.slice(2, -2)), true, paint) + p;
+    return tex(unesc(m), true, paint) + p;
   });
 }
 const terms = s => String(s || '').replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, k, x) => `<button type="button" class="term" data-k="${esc(k.trim().toLowerCase())}">${x || k}</button>`);
-const rich = s => math(terms(L(s)));
+const rich = (s, paint) => math(terms(L(s)), paint);
 
 /* ---------------- toast ---------------- */
 function toast(msg, kind = 'ok') {
@@ -396,8 +400,9 @@ function renderExercises(b, ctx) {
 const EASE_MS = 240;
 const easeOut = x => 1 - Math.pow(1 - x, 3);
 let themeFigs = [];
-function widgetAPI(el, own) {
-  const api = { css, h, esc, rich, tex, math, print: PRINT() };
+function widgetAPI(el, own, paint = true) {
+  const wr = s => rich(s, paint);
+  const api = { css, h, esc, rich: wr, tex: (s, d) => tex(s, !!d, paint), math: s => math(s, paint), print: PRINT() };
   api.fig = (parent, draw, opt = {}) => {
     const box = h('div', 'fig');
     box.style.height = (opt.height || 320) + 'px';
@@ -466,7 +471,7 @@ function widgetAPI(el, own) {
       row,
       slider({ label, min = 0, max = 1, step = 0.01, value = 0, format = v => (+v).toFixed(2), onInput }) {
         const l = h('label', 'ctl-s');
-        const top = h('span', 'ctl-top', `<span>${rich(label)}</span>`);
+        const top = h('span', 'ctl-top', `<span>${wr(label)}</span>`);
         const out = h('b', '', format(value));
         top.append(out);
         const inp = h('input'); inp.type = 'range'; inp.min = min; inp.max = max; inp.step = step; inp.value = value;
@@ -476,9 +481,9 @@ function widgetAPI(el, own) {
       },
       seg({ label, options, value, onChange }) {
         const l = h('div', 'ctl-seg');
-        if (label) l.append(h('span', 'ctl-lab', rich(label)));
+        if (label) l.append(h('span', 'ctl-lab', wr(label)));
         const g = h('div', 'seg');
-        const btns = options.map(([v, text]) => { const b = h('button', '', rich(text)); b.type = 'button'; b.onclick = () => { set(v); if (onChange) onChange(v); }; g.append(b); return [v, b]; });
+        const btns = options.map(([v, text]) => { const b = h('button', '', wr(text)); b.type = 'button'; b.onclick = () => { set(v); if (onChange) onChange(v); }; g.append(b); return [v, b]; });
         const set = v => btns.forEach(([x, b]) => b.classList.toggle('on', x === v));
         set(value);
         l.append(g); row.append(l);
@@ -488,11 +493,11 @@ function widgetAPI(el, own) {
         const l = h('label', 'ctl-c');
         const inp = h('input'); inp.type = 'checkbox'; inp.checked = value;
         inp.addEventListener('change', () => onChange && onChange(inp.checked));
-        l.append(inp, h('span', '', rich(label))); row.append(l);
+        l.append(inp, h('span', '', wr(label))); row.append(l);
         return { input: inp, get value() { return inp.checked; } };
       },
       button({ label, primary, onClick }) {
-        const bt = h('button', 'btn' + (primary ? ' pri' : ''), rich(label));
+        const bt = h('button', 'btn' + (primary ? ' pri' : ''), wr(label));
         bt.onclick = onClick; row.append(bt);
         return bt;
       },
@@ -535,6 +540,11 @@ function widgetAPI(el, own) {
   api.alpha = (color, a) => color.startsWith('rgba') ? color.replace(/[\d.]+\)$/, a + ')') : color.replace('rgb(', 'rgba(').replace(')', `, ${a})`);
   api.inRect = (p, x, y, w, hh) => p.in && p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + hh;
   api.near = (p, x, y, r = 14) => p.in && Math.hypot(p.x - x, p.y - y) <= r;
+  api.segDist = (p, a, b) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
+    const k = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L)) : 0;
+    return Math.hypot(p[0] - a[0] - k * dx, p[1] - a[1] - k * dy);
+  };
   api.plot = (f, o) => {
     const pad = Object.assign({ l: 46, r: 18, t: 16, b: 34 }, o.pad || {});
     const [x0, x1] = o.x, [y0, y1] = o.y;
@@ -601,19 +611,20 @@ function renderWidget(b) {
   const d = h('figure', 'b-widget');
   if (b.figs) d.dataset.fig = b.figs[0];
   const head = h('div', 'w-head');
-  head.append(h('div', 'w-title', b.title ? rich(b.title) : ''));
+  const paint = b.colors !== false;
+  head.append(h('div', 'w-title', b.title ? rich(b.title, paint) : ''));
   const bReset = h('button', 'w-reset', t('reset'));
   bReset.type = 'button'; bReset.title = t('resetTitle');
   head.append(bReset);
   d.append(head);
   const el = h('div', 'w-body');
   d.append(el);
-  if (b.caption) d.append(h('figcaption', '', rich(b.caption)));
+  if (b.caption) d.append(h('figcaption', '', rich(b.caption, paint)));
   let mine = [];
   const stopMine = () => { mine.forEach(fn => { try { fn(); } catch (e) {} }); mine = []; };
   onDispose(stopMine);
   const start = () => {
-    try { b.setup(el, widgetAPI(el, fn => mine.push(fn))); }
+    try { b.setup(el, widgetAPI(el, fn => mine.push(fn), paint)); }
     catch (e) { console.error(e); el.append(h('div', 'cl bad', t('failed') + esc(e.message))); }
   };
   bReset.onclick = () => {

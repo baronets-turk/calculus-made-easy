@@ -10,16 +10,17 @@ Course.lesson({
       type: 'widget',
       figs: ['f4'],
       title: 'A triangle that keeps its shape',
-      caption: 'Drag the corner to make the triangle bigger. The little triangle with sides $dx$ and $dy$ has the same shape as the big one, so $\\dfrac{dy}{dx} = \\dfrac{y}{x}$ wherever you are. Change the angle to get another ratio.',
+      caption: 'Drag the blue point to move along the slope, and the orange corner to make $dx$ bigger or smaller. The little triangle with sides $dx$ and $dy$ always has the same shape as the big one, so $\\dfrac{dy}{dx} = \\dfrac{y}{x}$ wherever you are and whatever $dx$ you take. Change the angle to get another ratio.',
       setup(el, api) {
-        let X = 0.62, ang = 30, dxr = 0.16;
+        let X = 0.7, ang = 30, dxr = 0.16;
+        const DMAX = 0.4;
         const f = api.fig(el, (g, W, H, f) => {
-          const ox = 30, oy = H - 34, maxX = W - 90;
+          const ox = 30, oy = H - 34, maxX = W - 60;
           const tn = Math.tan(ang * Math.PI / 180);
-          const scale = Math.min(maxX - ox, (oy - 24) / tn / (1 + dxr));
+          const scale = Math.min((maxX - ox) / (1 + DMAX), (oy - 24) / tn / (1 + DMAX));
           const x = X * scale, y = x * tn, d = x * dxr, dy = d * tn;
           const A = [ox, oy], B = [ox + x, oy], C = [ox + x, oy - y], B2 = [ox + x + d, oy], C2 = [ox + x + d, oy - y - dy];
-          const hovSmall = api.inRect(f.ptr, B[0] - 6, C2[1] - 6, d + 12, y + dy + 12) && f.ptr.x > B[0];
+          const hovSmall = api.inRect(f.ptr, C[0] - 4, C2[1] - 4, d + 8, dy + 8);
           const ls = f.anim('s', hovSmall ? 1 : 0);
           g.fillStyle = api.alpha(api.css('--x'), 0.1); g.beginPath(); g.moveTo(...A); g.lineTo(...B); g.lineTo(...C); g.closePath(); g.fill();
           g.fillStyle = api.alpha(api.css('--dx'), 0.18 + 0.25 * ls); g.beginPath(); g.moveTo(...C); g.lineTo(C[0] + d, C[1]); g.lineTo(...C2); g.closePath(); g.fill();
@@ -34,16 +35,22 @@ Course.lesson({
           api.label(g, 'y', B[0] - 12, oy - y / 2, api.css('--y'));
           api.label(g, 'dx', B[0] + d / 2, oy + 16, api.css('--dx'));
           api.label(g, 'dy', C2[0] + 18, C2[1] + dy / 2, api.css('--dy'));
-          const hot = f.anim('k', f.nearHandle || f.dragging ? 1 : 0);
-          api.knob(g, C, api.css('--x'), hot);
-          f.C = C; f.scale = scale; f.ox = ox;
+          const hotX = f.anim('kx', f.active === 'x' || (!f.dragging && api.near(f.ptr, C[0], C[1], 20)) ? 1 : 0);
+          const hotD = f.anim('kd', f.active === 'dx' || (!f.dragging && api.near(f.ptr, C2[0], C2[1], 20)) ? 1 : 0);
+          api.knob(g, C, api.css('--x'), hotX);
+          api.knob(g, C2, api.css('--dx'), hotD);
+          f.C = C; f.C2 = C2; f.x = x; f.scale = scale; f.ox = ox;
           readout.innerHTML = `${api.tex('\\dfrac{y}{x}')} = ${(y / x).toFixed(3)} &nbsp;&nbsp; ${api.tex('\\dfrac{dy}{dx}')} = ${(dy / d).toFixed(3)}` + (ang === 30 ? ` &nbsp;= ${api.tex('\\dfrac{1}{1.73}')}` : '');
         }, { height: 300 });
         const readout = api.readout(el);
-        api.drag(f, () => f.C ? [{ x: f.C[0], y: f.C[1], set: px => { X = Math.max(0.15, Math.min(1, (px - f.ox) / f.scale)); } }] : []);
+        api.drag(f, () => f.C ? [
+          { x: f.C2[0], y: f.C2[1], set: px => { f.active = 'dx'; dxr = Math.max(0.03, Math.min(DMAX, (px - f.C[0]) / f.x)); } },
+          { x: f.C[0], y: f.C[1], set: px => { f.active = 'x'; X = Math.max(0.15, Math.min(1, (px - f.ox) / f.scale)); } },
+        ] : [], { radius: 22 });
+        f.canvas.addEventListener('pointerup', () => { f.active = null; f.redraw(); });
+        f.canvas.addEventListener('pointercancel', () => { f.active = null; f.redraw(); });
         const c = api.controls(el);
         c.slider({ label: 'Angle', min: 10, max: 55, step: 1, value: ang, format: v => `${v}°`, onInput: v => { ang = v; f.redraw(); } });
-        c.slider({ label: '$dx$ compared with $x$', min: 0.03, max: 0.3, step: 0.01, value: dxr, format: v => `${Math.round(v * 100)}%`, onInput: v => { dxr = v; f.redraw(); } });
       },
     },
     { type: 'orig', to: 'b8' },
@@ -66,7 +73,7 @@ Course.lesson({
           const y = yOf(x), y2 = yOf(x + 1), dy = y - y2;
           const A = [wx + x * s, gy], B = [wx, gy - y * s];
           const A2 = [wx + (x + 1) * s, gy], B2 = [wx, gy - y2 * s];
-          const hovL = api.near(f.ptr, (A[0] + B[0]) / 2, (A[1] + B[1]) / 2, 40);
+          const hovL = f.ptr.in && api.segDist([f.ptr.x, f.ptr.y], A, B) < 7 && !api.near(f.ptr, A[0], A[1], 14);
           const ll = f.anim('l', hovL ? 1 : 0);
           api.line(g, A2, B2, api.alpha(api.css('--mute'), 0.6), 3, [5, 4]);
           api.line(g, A, B, api.css('--ink'), 4 + ll);
