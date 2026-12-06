@@ -178,7 +178,7 @@
   {
    "id": "b32",
    "kind": "p",
-   "html": "The great reason why $\\epsilon$ is regarded of importance is that $\\epsilon^x$ possesses a property, not possessed by any other function of $x$, that <i>when you differentiate it its value remains unchanged</i>; or, in other words, its differential coefficient is the same as itself. This can be instantly seen by differentiating it with respect to $x$, thus: \\begin{align*} \\frac{d(\\epsilon^x)}{dx} &amp;= 0 + 1 + \\frac{2x}{1 · 2} + \\frac{3x^2}{1 · 2 · 3} + \\frac{4x^3}{1 · 2 · 3 · 4} \\\\ &amp;\\phantom{= 0 + 1 + \\frac{2x}{1 · 2} + \\frac{3x^2}{1 · 2 · 3}\\ } + \\frac{5x^4}{1 · 2 · 3 · 4 · 5} + \\text{etc}. \\\\ or &amp;= 1 + x + \\frac{x^2}{1 · 2} + \\frac{x^3}{1 · 2 · 3} + \\frac{x^4}{1 · 2 · 3 · 4} + \\text{etc}., \\end{align*} which is exactly the same as the original series.",
+   "html": "The great reason why $\\epsilon$ is regarded of importance is that $\\epsilon^x$ possesses a property, not possessed by any other function of $x$, that <i>when you differentiate it its value remains unchanged</i>; or, in other words, its differential coefficient is the same as itself. This can be instantly seen by differentiating it with respect to $x$, thus: \\begin{align*} \\frac{d(\\epsilon^x)}{dx} &amp;= 0 + 1 + \\frac{2x}{1 · 2} + \\frac{3x^2}{1 · 2 · 3} + \\frac{4x^3}{1 · 2 · 3 · 4} \\\\ &amp;\\phantom{= 0 + 1 + \\frac{2x}{1 · 2} + \\frac{3x^2}{1 · 2 · 3}\\ } + \\frac{5x^4}{1 · 2 · 3 · 4 · 5} + \\text{etc}. \\\\ \\text{or } &amp;= 1 + x + \\frac{x^2}{1 · 2} + \\frac{x^3}{1 · 2 · 3} + \\frac{x^4}{1 · 2 · 3 · 4} + \\text{etc}., \\end{align*} which is exactly the same as the original series.",
    "anchors": [
     "unchanged"
    ]
@@ -414,7 +414,7 @@
   {
    "id": "b74",
    "kind": "p",
-   "html": "(3) $y = \\epsilon^{\\frac{2x}{x+1}}$. \\begin{align*} \\log_\\epsilon y &amp;= \\frac{2x}{x+1},\\quad \\frac{1}{y}\\, \\frac{dy}{dx} = \\frac{2(x+1)-2x}{(x+1)^2}; \\\\ hence \\frac{dy}{dx} &amp;= \\frac{2}{(x+1)^2} \\epsilon^{\\frac{2x}{x+1}}. \\end{align*}"
+   "html": "(3) $y = \\epsilon^{\\frac{2x}{x+1}}$. \\begin{align*} \\log_\\epsilon y &amp;= \\frac{2x}{x+1},\\quad \\frac{1}{y}\\, \\frac{dy}{dx} = \\frac{2(x+1)-2x}{(x+1)^2}; \\\\ \\text{hence } \\frac{dy}{dx} &amp;= \\frac{2}{(x+1)^2} \\epsilon^{\\frac{2x}{x+1}}. \\end{align*}"
   },
   {
    "id": "b75",
@@ -454,7 +454,7 @@
   {
    "id": "b82",
    "kind": "p",
-   "html": "(9) $y=\\dfrac{\\sqrt[2]{x^2+a}}{\\sqrt[3]{x^3-a}}$. \\begin{align*} \\log_\\epsilon y &amp;= \\frac{1}{2} \\log_\\epsilon(x^2+a) - \\frac{1}{3} \\log_\\epsilon(x^3-a). \\\\ \\frac{1}{y}\\, \\frac{dy}{dx} &amp;= \\frac{1}{2}\\, \\frac{2x}{x^2+a} - \\frac{1}{3}\\, \\frac{3x^2}{x^3-a} = \\frac{x}{x^2+a} - \\frac{x^2}{x^3-a} \\\\ and \\frac{dy}{dx} &amp;= \\frac{\\sqrt[2]{x^2+a}}{\\sqrt[3]{x^3-a}} \\left\\{ \\frac{x}{x^2+a} - \\frac{x^2}{x^3-a} \\right\\}. \\end{align*}"
+   "html": "(9) $y=\\dfrac{\\sqrt[2]{x^2+a}}{\\sqrt[3]{x^3-a}}$. \\begin{align*} \\log_\\epsilon y &amp;= \\frac{1}{2} \\log_\\epsilon(x^2+a) - \\frac{1}{3} \\log_\\epsilon(x^3-a). \\\\ \\frac{1}{y}\\, \\frac{dy}{dx} &amp;= \\frac{1}{2}\\, \\frac{2x}{x^2+a} - \\frac{1}{3}\\, \\frac{3x^2}{x^3-a} = \\frac{x}{x^2+a} - \\frac{x^2}{x^3-a} \\\\ \\text{and } \\frac{dy}{dx} &amp;= \\frac{\\sqrt[2]{x^2+a}}{\\sqrt[3]{x^3-a}} \\left\\{ \\frac{x}{x^2+a} - \\frac{x^2}{x^3-a} \\right\\}. \\end{align*}"
   },
   {
    "id": "b83",

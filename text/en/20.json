@@ -38,7 +38,7 @@
   {
    "id": "b7",
    "kind": "p",
-   "html": "(3) Try $\\int \\cos^2 \\theta\\, d\\theta$. \\begin{align*} u &amp;= \\cos \\theta, &amp;\\cos \\theta\\, d\\theta &amp;= dv. \\\\ \\text{Hence }\\; du&amp;= -\\sin \\theta\\, d\\theta, &amp; v &amp;=\\sin \\theta, \\end{align*} \\begin{align*} \\int \\cos^2 \\theta\\, d\\theta &amp;= \\cos \\theta \\sin \\theta+ \\int \\sin^2 \\theta\\, d\\theta \\\\ &amp;= \\frac{2 \\cos\\theta \\sin\\theta}{2} +\\int(1-\\cos^2 \\theta)\\, d\\theta \\\\ &amp;= \\frac{\\sin 2\\theta}{2} + \\int d\\theta - \\int \\cos^2 \\theta\\, d\\theta. \\end{align*} \\begin{align*} \\text{Hence}\\; 2 \\int \\cos^2 \\theta\\, d\\theta &amp;= \\frac{\\sin 2\\theta}{2} + \\theta \\\\ and \\int \\cos^2 \\theta\\, d\\theta &amp;= \\frac{\\sin 2\\theta}{4} + \\frac{\\theta}{2} + C. \\end{align*}",
+   "html": "(3) Try $\\int \\cos^2 \\theta\\, d\\theta$. \\begin{align*} u &amp;= \\cos \\theta, &amp;\\cos \\theta\\, d\\theta &amp;= dv. \\\\ \\text{Hence }\\; du&amp;= -\\sin \\theta\\, d\\theta, &amp; v &amp;=\\sin \\theta, \\end{align*} \\begin{align*} \\int \\cos^2 \\theta\\, d\\theta &amp;= \\cos \\theta \\sin \\theta+ \\int \\sin^2 \\theta\\, d\\theta \\\\ &amp;= \\frac{2 \\cos\\theta \\sin\\theta}{2} +\\int(1-\\cos^2 \\theta)\\, d\\theta \\\\ &amp;= \\frac{\\sin 2\\theta}{2} + \\int d\\theta - \\int \\cos^2 \\theta\\, d\\theta. \\end{align*} \\begin{align*} \\text{Hence}\\; 2 \\int \\cos^2 \\theta\\, d\\theta &amp;= \\frac{\\sin 2\\theta}{2} + \\theta \\\\ \\text{and } \\int \\cos^2 \\theta\\, d\\theta &amp;= \\frac{\\sin 2\\theta}{4} + \\frac{\\theta}{2} + C. \\end{align*}",
    "anchors": [
     "moreexamples"
    ]
@@ -61,7 +61,7 @@
   {
    "id": "b11",
    "kind": "p",
-   "html": "(5) Find $\\int \\sqrt{1-x^2}\\, dx$. \\begin{align*} \\text{Write}\\; u &amp;= \\sqrt{1-x^2},\\quad dx=dv; \\\\ \\text{then }\\; du &amp;= -\\frac{x\\, dx}{\\sqrt{1-x^2}}\\quad \\text{(see } \\style{ border-bottom-width: 1px; border-bottom-style: dotted; }{\\href{9.html}{\\text{Chap. IX}}}) \\end{align*} and $x=v$; so that \\[ \\int \\sqrt{1-x^2}\\, dx=x \\sqrt{1-x^2} + \\int \\frac{x^2\\, dx}{\\sqrt{1-x^2}}. \\]"
+   "html": "(5) Find $\\int \\sqrt{1-x^2}\\, dx$. \\begin{align*} \\text{Write}\\; u &amp;= \\sqrt{1-x^2},\\quad dx=dv; \\\\ \\text{then }\\; du &amp;= -\\frac{x\\, dx}{\\sqrt{1-x^2}}\\quad \\text{(see } \\text{Chap. IX}) \\end{align*} and $x=v$; so that \\[ \\int \\sqrt{1-x^2}\\, dx=x \\sqrt{1-x^2} + \\int \\frac{x^2\\, dx}{\\sqrt{1-x^2}}. \\]"
   },
   {
    "id": "b12",
@@ -91,7 +91,7 @@
   {
    "id": "b17",
    "kind": "p",
-   "html": "(1) $\\int \\sqrt{3+x}\\, dx$. \\begin{align*} Let 3+x &amp;= u,\\quad dx = du; \\\\ replace \\int u^{\\frac{1}{2}}\\, du &amp;= \\tfrac{2}{3} u^{\\frac{3}{2}} = \\tfrac{2}{3}(3+x)^{\\frac{3}{2}}. \\end{align*}"
+   "html": "(1) $\\int \\sqrt{3+x}\\, dx$. \\begin{align*} \\text{Let } 3+x &amp;= u,\\quad dx = du; \\\\ replace \\int u^{\\frac{1}{2}}\\, du &amp;= \\tfrac{2}{3} u^{\\frac{3}{2}} = \\tfrac{2}{3}(3+x)^{\\frac{3}{2}}. \\end{align*}"
   },
   {
    "id": "b18",

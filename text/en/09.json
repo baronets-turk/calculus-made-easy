@@ -99,7 +99,7 @@
   {
    "id": "b18",
    "kind": "p",
-   "html": "Hence \\begin{align*} \\frac{dy}{dx} &amp;= - \\frac{(1 + x)^{\\frac{1}{2}}}{2(1 + x)\\sqrt{1-x}} - \\frac{(1 - x)^{\\frac{1}{2}}}{2(1 + x)\\sqrt{1+x}} \\\\ &amp;= - \\frac{1}{2\\sqrt{1+x}\\sqrt{1-x}} - \\frac{\\sqrt{1-x}}{2 \\sqrt{(1+x)^3}};\\\\ or \\frac{dy}{dx} &amp;= - \\frac{1}{(1+x)\\sqrt{1-x^2}}. \\end{align*}"
+   "html": "Hence \\begin{align*} \\frac{dy}{dx} &amp;= - \\frac{(1 + x)^{\\frac{1}{2}}}{2(1 + x)\\sqrt{1-x}} - \\frac{(1 - x)^{\\frac{1}{2}}}{2(1 + x)\\sqrt{1+x}} \\\\ &amp;= - \\frac{1}{2\\sqrt{1+x}\\sqrt{1-x}} - \\frac{\\sqrt{1-x}}{2 \\sqrt{(1+x)^3}};\\\\ \\text{or } \\frac{dy}{dx} &amp;= - \\frac{1}{(1+x)\\sqrt{1-x^2}}. \\end{align*}"
   },
   {
    "id": "b19",
@@ -129,7 +129,7 @@
   {
    "id": "b24",
    "kind": "p",
-   "html": "Now let $(x^2+x+a)^{\\frac{1}{2}}=v$ and $(x^2+x+a) = w$. \\begin{align*} \\frac{dw}{dx} &amp;= 2x+1;\\quad v = w^{\\frac{1}{2}};\\quad \\frac{dv}{dw} = \\tfrac{1}{2}w^{-\\frac{1}{2}}. \\\\ \\frac{dv}{dx} &amp;= \\frac{dv}{dw} × \\frac{dw}{dx} = \\tfrac{1}{2}(x^2+x+a)^{-\\frac{1}{2}}(2x+1). \\\\ Hence \\frac{du}{dx} &amp;= 1 + \\frac{2x+1}{2\\sqrt{x^2+x+a}}, \\\\ \\frac{dy}{dx} &amp;= \\frac{dy}{du} × \\frac{du}{dx}\\\\ &amp;= 3\\left(x+\\sqrt{x^2+x+a}\\right)^2 \\left(1 +\\frac{2x+1}{2\\sqrt{x^2+x+a}}\\right). \\end{align*}"
+   "html": "Now let $(x^2+x+a)^{\\frac{1}{2}}=v$ and $(x^2+x+a) = w$. \\begin{align*} \\frac{dw}{dx} &amp;= 2x+1;\\quad v = w^{\\frac{1}{2}};\\quad \\frac{dv}{dw} = \\tfrac{1}{2}w^{-\\frac{1}{2}}. \\\\ \\frac{dv}{dx} &amp;= \\frac{dv}{dw} × \\frac{dw}{dx} = \\tfrac{1}{2}(x^2+x+a)^{-\\frac{1}{2}}(2x+1). \\\\ \\text{Hence } \\frac{du}{dx} &amp;= 1 + \\frac{2x+1}{2\\sqrt{x^2+x+a}}, \\\\ \\frac{dy}{dx} &amp;= \\frac{dy}{du} × \\frac{du}{dx}\\\\ &amp;= 3\\left(x+\\sqrt{x^2+x+a}\\right)^2 \\left(1 +\\frac{2x+1}{2\\sqrt{x^2+x+a}}\\right). \\end{align*}"
   },
   {
    "id": "b25",
@@ -154,7 +154,7 @@
   {
    "id": "b29",
    "kind": "p",
-   "html": "Hence \\begin{align*} \\frac{dy}{dx} &amp;= (a^2+x^2)^{\\frac{1}{6}} \\frac{x}{3(a^2-x^2)^{\\frac{7}{6}}} + \\frac{x}{3(a^2-x^2)^{\\frac{1}{6}} (a^2+x^2)^{\\frac{5}{6}}}; \\\\ or \\frac{dy}{dx} &amp;= \\frac{x}{3} \\left[\\sqrt[6]{\\frac{a^2+x^2}{(a^2-x^2)^7}} + \\frac{1}{\\sqrt[6]{(a^2-x^2)(a^2+x^2)^5]}} \\right]. \\end{align*}"
+   "html": "Hence \\begin{align*} \\frac{dy}{dx} &amp;= (a^2+x^2)^{\\frac{1}{6}} \\frac{x}{3(a^2-x^2)^{\\frac{7}{6}}} + \\frac{x}{3(a^2-x^2)^{\\frac{1}{6}} (a^2+x^2)^{\\frac{5}{6}}}; \\\\ \\text{or } \\frac{dy}{dx} &amp;= \\frac{x}{3} \\left[\\sqrt[6]{\\frac{a^2+x^2}{(a^2-x^2)^7}} + \\frac{1}{\\sqrt[6]{(a^2-x^2)(a^2+x^2)^5]}} \\right]. \\end{align*}"
   },
   {
    "id": "b30",
@@ -358,60 +358,42 @@
   {
    "id": "b57",
    "kind": "p",
-   "html": "The process can be extended to three or more differential coefficients, so that $\\dfrac{dy}{dx} = \\dfrac{dy}{dz} × \\dfrac{dz}{dv} × \\dfrac{dv}{dx}$.",
-   "mode": "ans",
-   "set": "VI"
+   "html": "The process can be extended to three or more differential coefficients, so that $\\dfrac{dy}{dx} = \\dfrac{dy}{dz} × \\dfrac{dz}{dv} × \\dfrac{dv}{dx}$."
   },
   {
    "id": "b58",
    "kind": "p",
-   "html": "<i>Examples</i> (1) If $z = 3x^4$; $v = \\dfrac{7}{z^2}$; $y =\\sqrt{1+v}$, find $\\dfrac{dv}{dx}$.",
-   "mode": "ans",
-   "set": "VI"
+   "html": "<i>Examples</i> (1) If $z = 3x^4$; $v = \\dfrac{7}{z^2}$; $y =\\sqrt{1+v}$, find $\\dfrac{dv}{dx}$."
   },
   {
    "id": "b59",
    "kind": "p",
-   "html": "We have \\begin{align*} \\frac{dy}{dv} &amp;= \\frac{1}{2\\sqrt{1+v}};\\quad \\frac{dv}{dz} = -\\frac{14}{z^3};\\quad \\frac{dz}{dx} = 12x^3. \\\\ \\frac{dy}{dx} &amp;= -\\frac{168x^3}{(2\\sqrt{1+v})z^3} = -\\frac{28}{3x^5\\sqrt{9x^8+7}}. \\end{align*}",
-   "mode": "ans",
-   "set": "VI"
+   "html": "We have \\begin{align*} \\frac{dy}{dv} &amp;= \\frac{1}{2\\sqrt{1+v}};\\quad \\frac{dv}{dz} = -\\frac{14}{z^3};\\quad \\frac{dz}{dx} = 12x^3. \\\\ \\frac{dy}{dx} &amp;= -\\frac{168x^3}{(2\\sqrt{1+v})z^3} = -\\frac{28}{3x^5\\sqrt{9x^8+7}}. \\end{align*}"
   },
   {
    "id": "b60",
    "kind": "p",
-   "html": "(2) If $t = \\dfrac{1}{5\\sqrt{\\theta}}$; $x = t^3 + \\dfrac{t}{2}$; $v = \\dfrac{7x^2}{\\sqrt[3]{x-1}}$, find $\\dfrac{dv}{d\\theta}$. \\[ \\frac{dv}{dx} = \\frac{7x(5x-6)}{3\\sqrt[3]{(x-1)^4}};\\quad \\frac{dx}{dt} = 3t^2 + \\tfrac{1}{2};\\quad \\frac{dt}{d\\theta} = -\\frac{1}{10\\sqrt{\\theta^3}}. \\\\ Hence \\; \\frac{dv}{d\\theta} = -\\frac{7x(5x-6)(3t^2+\\frac{1}{2})} {30\\sqrt[3]{(x-1)^4} \\sqrt{\\theta^3}}, \\] an expression in which $x$ must be replaced by its value, and $t$ by its value in terms of $\\theta$.",
-   "mode": "ans",
-   "set": "VI",
-   "n": 2
+   "html": "(2) If $t = \\dfrac{1}{5\\sqrt{\\theta}}$; $x = t^3 + \\dfrac{t}{2}$; $v = \\dfrac{7x^2}{\\sqrt[3]{x-1}}$, find $\\dfrac{dv}{d\\theta}$. \\[ \\frac{dv}{dx} = \\frac{7x(5x-6)}{3\\sqrt[3]{(x-1)^4}};\\quad \\frac{dx}{dt} = 3t^2 + \\tfrac{1}{2};\\quad \\frac{dt}{d\\theta} = -\\frac{1}{10\\sqrt{\\theta^3}}. \\\\ \\text{Hence} \\; \\frac{dv}{d\\theta} = -\\frac{7x(5x-6)(3t^2+\\frac{1}{2})} {30\\sqrt[3]{(x-1)^4} \\sqrt{\\theta^3}}, \\] an expression in which $x$ must be replaced by its value, and $t$ by its value in terms of $\\theta$."
   },
   {
    "id": "b61",
    "kind": "p",
-   "html": "(3) If $\\theta = \\dfrac{3a^2x}{\\sqrt{x^3}}$; $\\omega = \\dfrac{\\sqrt{1-\\theta^2}}{1+\\theta}$; and $\\phi = \\sqrt{3} - \\dfrac{1}{\\omega\\sqrt{2}}$, find $\\dfrac{d\\phi}{dx}$.",
-   "mode": "ans",
-   "set": "VI",
-   "n": 3
+   "html": "(3) If $\\theta = \\dfrac{3a^2x}{\\sqrt{x^3}}$; $\\omega = \\dfrac{\\sqrt{1-\\theta^2}}{1+\\theta}$; and $\\phi = \\sqrt{3} - \\dfrac{1}{\\omega\\sqrt{2}}$, find $\\dfrac{d\\phi}{dx}$."
   },
   {
    "id": "b62",
    "kind": "p",
-   "html": "We get \\begin{gather*} \\theta = 3a^2x^{-\\frac{1}{2}};\\quad \\omega = \\sqrt{\\frac{1-\\theta}{1+\\theta}};\\quad \\text{and}\\quad \\phi = \\sqrt{3} - \\frac{1}{\\sqrt{2}} \\omega^{-1}. \\\\ \\frac{d\\theta}{dx} = -\\frac{3a^2}{2\\sqrt{x^3}};\\quad \\frac{d\\omega}{d\\theta} = -\\frac{1}{(1+\\theta)\\sqrt{1-\\theta^2}} \\end{gather*} (see example 5, here); and \\[ \\frac{d\\phi}{d\\omega} = \\frac{1}{\\sqrt{2}\\omega^2}. \\]",
-   "mode": "ans",
-   "set": "VI"
+   "html": "We get \\begin{gather*} \\theta = 3a^2x^{-\\frac{1}{2}};\\quad \\omega = \\sqrt{\\frac{1-\\theta}{1+\\theta}};\\quad \\text{and}\\quad \\phi = \\sqrt{3} - \\frac{1}{\\sqrt{2}} \\omega^{-1}. \\\\ \\frac{d\\theta}{dx} = -\\frac{3a^2}{2\\sqrt{x^3}};\\quad \\frac{d\\omega}{d\\theta} = -\\frac{1}{(1+\\theta)\\sqrt{1-\\theta^2}} \\end{gather*} (see example 5, here); and \\[ \\frac{d\\phi}{d\\omega} = \\frac{1}{\\sqrt{2}\\omega^2}. \\]"
   },
   {
    "id": "b63",
    "kind": "p",
-   "html": "So that $\\dfrac{d\\theta}{dx} = \\dfrac{1}{\\sqrt{2} × \\omega^2} × \\dfrac{1}{(1+\\theta) \\sqrt{1-\\theta^2}} × \\dfrac{3a^2}{2\\sqrt{x^3}}$.",
-   "mode": "ans",
-   "set": "VI"
+   "html": "So that $\\dfrac{d\\theta}{dx} = \\dfrac{1}{\\sqrt{2} × \\omega^2} × \\dfrac{1}{(1+\\theta) \\sqrt{1-\\theta^2}} × \\dfrac{3a^2}{2\\sqrt{x^3}}$."
   },
   {
    "id": "b64",
    "kind": "p",
-   "html": "Replace now first $\\omega$, then $\\theta$ by its value.",
-   "mode": "ans",
-   "set": "VI"
+   "html": "Replace now first $\\omega$, then $\\theta$ by its value."
   },
   {
    "id": "b65",

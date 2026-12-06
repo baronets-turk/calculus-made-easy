@@ -265,7 +265,7 @@
   {
    "id": "b43",
    "kind": "p",
-   "html": "(3) Now for a slightly harder case. \\begin{align*} Let y= ax^2 + b. \\end{align*}"
+   "html": "(3) Now for a slightly harder case. \\begin{align*} \\text{Let } y= ax^2 + b. \\end{align*}"
   },
   {
    "id": "b44",

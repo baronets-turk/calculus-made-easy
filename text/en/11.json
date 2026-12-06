@@ -169,7 +169,7 @@
   {
    "id": "b31",
    "kind": "p",
-   "html": "That is to say, when $x$ is made $=\\frac{1}{2}$, the corresponding value of $y$ will be either a maximum or a minimum. Accordingly, putting $x=\\frac{1}{2}$ in the original equation, we get \\begin{align*} y &amp;= (\\tfrac{1}{2})^2 - \\tfrac{1}{2}, \\\\ or \\; y &amp;= -\\tfrac{1}{4}. \\end{align*}"
+   "html": "That is to say, when $x$ is made $=\\frac{1}{2}$, the corresponding value of $y$ will be either a maximum or a minimum. Accordingly, putting $x=\\frac{1}{2}$ in the original equation, we get \\begin{align*} y &amp;= (\\tfrac{1}{2})^2 - \\tfrac{1}{2}, \\\\ \\text{or}\\; y &amp;= -\\tfrac{1}{4}. \\end{align*}"
   },
   {
    "id": "b32",
@@ -184,7 +184,7 @@
   {
    "id": "b34",
    "kind": "p",
-   "html": "<i>Further Examples</i>. A most interesting example is afforded by a curve that has both a maximum and a minimum. Its equation is: \\begin{align*} y &amp;=\\tfrac{1}{3} x^3 - 2x^2 + 3x + 1. \\\\ Now \\; \\dfrac{dy}{dx} &amp;= x^2 - 4x +3. \\end{align*}",
+   "html": "<i>Further Examples</i>. A most interesting example is afforded by a curve that has both a maximum and a minimum. Its equation is: \\begin{align*} y &amp;=\\tfrac{1}{3} x^3 - 2x^2 + 3x + 1. \\\\ \\text{Now}\\; \\dfrac{dy}{dx} &amp;= x^2 - 4x +3. \\end{align*}",
    "anchors": [
     "figure28"
    ]
@@ -266,7 +266,7 @@
   {
    "id": "b48",
    "kind": "p",
-   "html": "If the curve is such that there is no place that is a maximum or minimum, the process of equating to zero will yield an impossible result. For instance: \\begin{align*} Let \\; y &amp;= ax^3 + bx + c. \\\\ Then \\; \\frac{dy}{dx} &amp;= 3ax^2 + b. \\end{align*}"
+   "html": "If the curve is such that there is no place that is a maximum or minimum, the process of equating to zero will yield an impossible result. For instance: \\begin{align*} \\text{Let}\\; y &amp;= ax^3 + bx + c. \\\\ \\text{Then}\\; \\frac{dy}{dx} &amp;= 3ax^2 + b. \\end{align*}"
   },
   {
    "id": "b49",

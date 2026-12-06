@@ -318,6 +318,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 
 /* misc */
 .l-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid var(--line)}
+.l-nav .btn{white-space:normal;max-width:100%}
 .l-prog{color:var(--mute);font-size:14px}
 .gl-search{font:inherit;width:100%;max-width:420px;margin:18px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .gl{display:grid;grid-template-columns:minmax(120px,max-content) minmax(0,1fr);gap:10px 24px;margin:0}

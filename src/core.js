@@ -92,7 +92,7 @@ const mathCache = new Map();
 const MATH_RE = /\\begin\{(align\*|alignat\*|aligned|equation\*|gather\*)\}[\s\S]*?\\end\{\1\}|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^$]+\$/g;
 const MATH_PUNCT_RE = new RegExp(`(${MATH_RE.source.replace('\\1', '\\2')})([.,;:!?)]?)`, 'g');
 /** Colours x, dx, y, dy in a TeX string the way figures draw them (classes c-x, c-dx, c-y, c-dy). */
-const paintTex = s => s.replace(/(?<![\\a-zA-Z])(d?)([xy])(?![a-zA-Z])/g, (m, d, v) => `\\htmlClass{c-${d}${v}}{${d}${v}}`);
+const paintTex = s => s.replace(/(?<![\\a-zA-Z])(d?)([xy])(?![a-zA-Z])/g, (m, d, v) => `{\\htmlClass{c-${d}${v}}{${d}${v}}}`);
 const KATEX_TRUST = ctx => ctx.command === '\\htmlClass' && /^c-d?[xy]$/.test(ctx.class);
 function tex(src, display, paint) {
   const key = (display ? 'D' : 'I') + (paint ? 'P' : '') + src;
@@ -112,7 +112,7 @@ function math(html, paint) {
   html = html.replace(UNIT_RE, (m, a) => a + ' ');
   if (html.indexOf('$') < 0 && html.indexOf('\\') < 0) return html;
   return html.replace(MATH_PUNCT_RE, (all, m, env, p) => {
-    const nwrap = s => p ? `<span class="nw">${s}${p}</span>` : s;
+    const nwrap = s => p && m.length < 40 ? `<span class="nw">${s}${p}</span>` : s + p;
     if (m[0] === '$') return nwrap(tex(unesc(m.slice(1, -1)), false, paint));
     if (m.startsWith('\\(')) return nwrap(tex(unesc(m.slice(2, -2)), false, paint));
     if (m.startsWith('\\[')) return tex(unesc(m.slice(2, -2)), true, paint) + p;
@@ -622,19 +622,25 @@ function renderExercises(b, ctx) {
   const firstItem = ex.findIndex(x => x.n);
   const lastItem = ex.length - 1 - [...ex].reverse().findIndex(x => x.n);
   ex.slice(0, firstItem).forEach(x => d.append(h('p', 'o-p ex-intro', rich(x.html))));
+  const group = (arr, upTo) => { const out = []; arr.slice(0, upTo).forEach(x => { if (x.n) out.push({ n: x.n, parts: [x] }); else if (out.length) out[out.length - 1].parts.push(x); }); return out; };
+  const strip = s => s.replace(/^\(\d+\)\s*/, '');
+  const ansGroups = group(ans, ans.length);
   const list = h('ol', 'ex-list');
-  ex.filter(x => x.n).forEach(x => {
+  group(ex, lastItem + 1).forEach(gx => {
+    const x = gx.parts[0];
     const li = h('li', 'ex-item');
-    const q = h('div', 'ex-q o-p', rich(x.html.replace(/^\(\d+\)\s*/, '')));
+    const q = h('div', 'ex-q');
+    gx.parts.forEach((p, k) => q.append(h('div', 'o-p', rich(k ? p.html : strip(p.html)))));
     li.append(h('span', 'ex-n', `(${x.n})`), q);
-    const a = ans.find(y => y.n === x.n);
+    const ag = ansGroups.filter(y => y.n === x.n).flatMap(y => y.parts);
+    const a = ag.length ? { html: ag.map((p, k) => k ? p.html : strip(p.html)).join('<br>') } : null;
     const item = (b.items || {})[x.n];
-    if (PRINT()) { if (a) ctx.answers.push({ label: `${t('exercises')} ${b.set} (${x.n})`, html: rich(a.html.replace(/^\(\d+\)\s*/, '')) }); }
+    if (PRINT()) { if (a) ctx.answers.push({ label: `${t('exercises')} ${b.set} (${x.n})`, html: rich(a.html) }); }
     else {
       const box = h('div', 'ex-work');
       if (item) box.append(answerRow({ key: `${ctx.lesson.id}:ex-${b.set}-${x.n}`, lesson: ctx.lesson, answer: item.answer, check: item.check, keys: item.keys, placeholder: item.placeholder }));
       if (item && item.hint) box.append(revealer(t('hint'), t('hint'), rich(item.hint)));
-      if (a) box.append(revealer(t('thompsonAnswer'), t('hideAnswer'), rich(a.html.replace(/^\(\d+\)\s*/, ''))));
+      if (a) box.append(revealer(t('thompsonAnswer'), t('hideAnswer'), rich(a.html)));
       li.append(box);
     }
     list.append(li);
@@ -871,7 +877,7 @@ function widgetAPI(el, own, paint = true) {
 }
 function renderWidget(b) {
   const d = h('figure', 'b-widget');
-  if (b.figs) d.dataset.fig = b.figs[0];
+  if (b.figs) d.dataset.fig = b.figs.join(' ');
   const paint = b.colors !== false;
   const el = h('div', 'w-body');
   d.append(el);
@@ -928,7 +934,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') hidePop(); });
 document.addEventListener('click', e => {
   const r = e.target.closest && e.target.closest('.figref');
   if (!r) return;
-  const f = document.querySelector(`[data-fig="${r.dataset.fig}"]:not(.figref)`);
+  const f = document.querySelector(`[data-fig~="${r.dataset.fig}"]:not(.figref)`);
   if (!f) return;
   f.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' });
   f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash');

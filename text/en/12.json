@@ -129,7 +129,7 @@
   {
    "id": "b22",
    "kind": "p",
-   "html": "As the output cannot be negative, $P=+\\sqrt{\\dfrac{b}{a}} - c$. \\begin{align*} Now \\frac{d^2C}{dP^2} &amp;= + \\frac{b(2c + 2P)}{(c + P)^4}, \\end{align*} which is positive for all the values of $P$; hence $P = +\\sqrt{\\dfrac{b}{a}} - c$ corresponds to a minimum."
+   "html": "As the output cannot be negative, $P=+\\sqrt{\\dfrac{b}{a}} - c$. \\begin{align*} \\text{Now}\\; \\frac{d^2C}{dP^2} &amp;= + \\frac{b(2c + 2P)}{(c + P)^4}, \\end{align*} which is positive for all the values of $P$; hence $P = +\\sqrt{\\dfrac{b}{a}} - c$ corresponds to a minimum."
   },
   {
    "id": "b23",
@@ -168,7 +168,8 @@
    "kind": "p",
    "html": "(You are advised to plot the graph of any numerical example.) (1) Find the maxima and minima of \\[ y = x^3 + x^2 - 10x + 8. \\]",
    "mode": "ex",
-   "set": "X"
+   "set": "X",
+   "n": 1
   },
   {
    "id": "b30",

@@ -18,7 +18,7 @@
   {
    "id": "b3",
    "kind": "p",
-   "html": "The answer to this question is quite simple: just differentiate them, one after the other, thus: \\[ \\dfrac{dy}{dx} = 2x + 4ax^3. (Ans.) \\]"
+   "html": "The answer to this question is quite simple: just differentiate them, one after the other, thus: \\[ \\dfrac{dy}{dx} = 2x + 4ax^3. \\text{(Ans.)} \\]"
   },
   {
    "id": "b4",

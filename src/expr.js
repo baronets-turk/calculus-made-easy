@@ -116,7 +116,10 @@ function parse(src) {
           return pw ? { op: '^', a: arg, b: pw } : arg;
         }
         if (!take(')')) throw new Error('A bracket is not closed');
-      } else arg = power();
+      } else {
+        arg = power();
+        while (peek() && (peek().t === 'num' || peek().t === 'var' || peek().t === 'const')) arg = { op: '*', a: arg, b: power(), implicit: true };
+      }
       const node = { fn: k.v, a: arg };
       return pw ? { op: '^', a: node, b: pw } : node;
     }
@@ -193,7 +196,9 @@ function check(input, expected, opt = {}) {
   try { a = parse(input); } catch (e) { return { ok: false, parseError: true, msg: e.message }; }
   const b = typeof expected === 'number' ? { num: expected } : parse(expected);
   const want = vars(b), got = vars(a);
-  for (const v of got) if (!want.has(v) && !(opt.vars || []).includes(v)) {
+  if (want.has('C')) opt = Object.assign({ constant: true }, opt);
+  const free = opt.constant ? ['C'] : [];
+  for (const v of got) if (!want.has(v) && !(opt.vars || []).includes(v) && !free.includes(v)) {
     const list = [...want];
     return { ok: false, msg: list.length ? `Your answer uses ${v}, but the answer only needs ${list.join(', ')}` : `Your answer uses ${v}, but the answer is a plain number`, tex: tex(a) };
   }
@@ -201,14 +206,15 @@ function check(input, expected, opt = {}) {
   const lo = opt.lo ?? 0.3, hi = opt.hi ?? 2.7;
   const tol = opt.tol ?? 1e-6;
   const r = rnd(opt.seed || 12345);
-  let good = 0;
+  let good = 0, shift = null;
   for (let k = 0; k < 40 && good < 10; k++) {
     const env = {};
-    names.forEach(v => { env[v] = (opt.range && opt.range[v]) ? opt.range[v][0] + r() * (opt.range[v][1] - opt.range[v][0]) : lo + r() * (hi - lo); });
+    names.forEach(v => { env[v] = free.includes(v) ? 0 : (opt.range && opt.range[v]) ? opt.range[v][0] + r() * (opt.range[v][1] - opt.range[v][0]) : lo + r() * (hi - lo); });
     let x, y;
     try { y = evaluate(b, env); } catch (e) { continue; }
     if (!Number.isFinite(y)) continue;
     try { x = evaluate(a, env); } catch (e) { return { ok: false, msg: 'I could not compute your expression', tex: tex(a) }; }
+    if (opt.constant && Number.isFinite(x)) { if (shift === null) shift = x - y; x -= shift; }
     const scale = opt.rel ? Math.abs(y) || 1e-12 : Math.max(1, Math.abs(y));
     if (!Number.isFinite(x) || Math.abs(x - y) > tol * scale) {
       const near = Number.isFinite(x) && Math.abs(x + y) <= tol * scale;

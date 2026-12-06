@@ -239,7 +239,7 @@
   {
    "id": "b43",
    "kind": "p",
-   "html": "Let $3\\tan^2\\theta=v$. \\begin{align*} y &amp;= (1+v)^{\\frac{1}{2}};\\quad \\frac{dy}{dv} = \\frac{1}{2\\sqrt{1+v}} \\end{align*} (see here); \\begin{align*} \\frac{dv}{d\\theta} &amp;= 6\\tan\\theta \\sec^2 \\theta \\\\ \\end{align*} for, if $\\tan \\theta = u$, \\begin{align*} v &amp;= 3u^2;\\quad \\frac{dv}{du} = 6u;\\quad \\frac{du}{d\\theta} = \\sec^2 \\theta; \\\\ hence \\frac{dv}{d\\theta} &amp;= 6 (\\tan \\theta \\sec^2 \\theta) \\\\ hence \\frac{dy}{d\\theta} &amp;= \\frac{6\\tan\\theta \\sec^2\\theta}{2\\sqrt{1 + 3\\tan^2\\theta}}. \\end{align*}"
+   "html": "Let $3\\tan^2\\theta=v$. \\begin{align*} y &amp;= (1+v)^{\\frac{1}{2}};\\quad \\frac{dy}{dv} = \\frac{1}{2\\sqrt{1+v}} \\end{align*} (see here); \\begin{align*} \\frac{dv}{d\\theta} &amp;= 6\\tan\\theta \\sec^2 \\theta \\\\ \\end{align*} for, if $\\tan \\theta = u$, \\begin{align*} v &amp;= 3u^2;\\quad \\frac{dv}{du} = 6u;\\quad \\frac{du}{d\\theta} = \\sec^2 \\theta; \\\\ \\text{hence } \\frac{dv}{d\\theta} &amp;= 6 (\\tan \\theta \\sec^2 \\theta) \\\\ \\text{hence } \\frac{dy}{d\\theta} &amp;= \\frac{6\\tan\\theta \\sec^2\\theta}{2\\sqrt{1 + 3\\tan^2\\theta}}. \\end{align*}"
   },
   {
    "id": "b44",

@@ -105,7 +105,7 @@
   {
    "id": "b21",
    "kind": "p",
-   "html": "Now, as it stands, the left side is not integrable. But it can be made so by the artifice–and this is where skill and practice suggest a plan–of multiplying all the terms by $\\epsilon^{\\frac{a}{b} t}$, giving us: \\[ \\frac{dy}{dt} \\epsilon^{\\frac{a}{b} t} + \\frac{a}{b} y \\epsilon^{\\frac{a}{b} t} = \\frac{g}{b} \\epsilon^{\\frac{a}{b} t} · \\sin 2 \\pi nt, \\] which is the same as \\[ \\frac{dy}{dt} \\epsilon^{\\frac{a}{b} t} + y \\frac{d(\\epsilon^{\\frac{a}{b} t})}{dt} = \\frac{g}{b} \\epsilon^{\\frac{a}{b} t} · \\sin 2 \\pi nt; \\] and this being a perfect differential may be integrated thus:–since, if $u = y\\epsilon^{\\frac{a}{b} t}$, $\\dfrac{du}{dt} = \\dfrac{dy}{dt} \\epsilon^{\\frac{a}{b} t} + y \\dfrac{d(\\epsilon^{\\frac{a}{b} t})}{dt}$, \\begin{align*} y \\epsilon^{\\frac{a}{b} t} &amp;= \\frac{g}{b} \\int \\epsilon^{\\frac{a}{b} t} · \\sin 2 \\pi nt · dt + C, \\\\ or y &amp;= \\frac{g}{b} \\epsilon^{-\\frac{a}{b} t} \\int \\epsilon^{ \\frac{a}{b} t} · \\sin 2\\pi nt · dt + C\\epsilon^{-\\frac{a}{b} t}. \\tag*{[A]} \\end{align*}"
+   "html": "Now, as it stands, the left side is not integrable. But it can be made so by the artifice–and this is where skill and practice suggest a plan–of multiplying all the terms by $\\epsilon^{\\frac{a}{b} t}$, giving us: \\[ \\frac{dy}{dt} \\epsilon^{\\frac{a}{b} t} + \\frac{a}{b} y \\epsilon^{\\frac{a}{b} t} = \\frac{g}{b} \\epsilon^{\\frac{a}{b} t} · \\sin 2 \\pi nt, \\] which is the same as \\[ \\frac{dy}{dt} \\epsilon^{\\frac{a}{b} t} + y \\frac{d(\\epsilon^{\\frac{a}{b} t})}{dt} = \\frac{g}{b} \\epsilon^{\\frac{a}{b} t} · \\sin 2 \\pi nt; \\] and this being a perfect differential may be integrated thus:–since, if $u = y\\epsilon^{\\frac{a}{b} t}$, $\\dfrac{du}{dt} = \\dfrac{dy}{dt} \\epsilon^{\\frac{a}{b} t} + y \\dfrac{d(\\epsilon^{\\frac{a}{b} t})}{dt}$, \\begin{align*} y \\epsilon^{\\frac{a}{b} t} &amp;= \\frac{g}{b} \\int \\epsilon^{\\frac{a}{b} t} · \\sin 2 \\pi nt · dt + C, \\\\ \\text{or } y &amp;= \\frac{g}{b} \\epsilon^{-\\frac{a}{b} t} \\int \\epsilon^{ \\frac{a}{b} t} · \\sin 2\\pi nt · dt + C\\epsilon^{-\\frac{a}{b} t}. \\tag*{[A]} \\end{align*}"
   },
   {
    "id": "b22",
@@ -120,7 +120,7 @@
   {
    "id": "b24",
    "kind": "p",
-   "html": "The last integral is still irreducible. To evade the difficulty, repeat the integration by parts of the left side, but treating it in the reverse way by writing: \\begin{align*} &amp;\\left\\{ \\begin{aligned} u &amp;= \\sin 2 \\pi n t ; \\\\ dv &amp;= \\epsilon^{\\frac{a}{b} t} · dt; \\end{aligned} \\right. \\\\[1ex] whence &amp;\\left\\{ \\begin{aligned} du &amp;= 2 \\pi n · \\cos 2 \\pi n t · dt; \\\\ v &amp;= \\frac{b}{a} \\epsilon ^{\\frac{a}{b} t} \\end{aligned} \\right. \\end{align*}"
+   "html": "The last integral is still irreducible. To evade the difficulty, repeat the integration by parts of the left side, but treating it in the reverse way by writing: \\begin{align*} &amp;\\left\\{ \\begin{aligned} u &amp;= \\sin 2 \\pi n t ; \\\\ dv &amp;= \\epsilon^{\\frac{a}{b} t} · dt; \\end{aligned} \\right. \\\\[1ex] \\text{whence } &amp;\\left\\{ \\begin{aligned} du &amp;= 2 \\pi n · \\cos 2 \\pi n t · dt; \\\\ v &amp;= \\frac{b}{a} \\epsilon ^{\\frac{a}{b} t} \\end{aligned} \\right. \\end{align*}"
   },
   {
    "id": "b25",

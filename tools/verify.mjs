@@ -33,7 +33,9 @@ for (const term of autoterms) if (!glossary[term[1]]) err('autoterm', `“${term
 for (const k in glossary) walkStrings(glossary[k], s => checkMath(`glossary ${k}`, s));
 for (const x of languages().filter(x => x !== 'en')) for (const k in glossary) { const g = glossary[k]; if (typeof g === 'string' || !(x in g) || !(g.term && g.term[x])) err(`glossary ${k}`, `no “${x}” definition or term name`); }
 
+const only = process.argv.slice(2);
 for (const l of lessons) {
+  if (only.length && !only.includes(l.chapter)) continue;
   const where = `${files[l.id]} (${l.id})`;
   if (ids.has(l.id)) err(where, 'duplicate id'); ids.add(l.id);
   walkStrings(l, (s, p) => {
