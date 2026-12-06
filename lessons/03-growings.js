@@ -14,8 +14,8 @@ Course.lesson({
       figs: ['f4'],
       title: { en: 'A triangle that keeps its shape', ru: 'Треугольник, который не меняет формы' },
       caption: {
-        en: 'Drag the blue point to move along the slope, and the orange corner to make $dx$ bigger or smaller. The little triangle with sides $dx$ and $dy$ always has the same shape as the big one, so $\\dfrac{dy}{dx} = \\dfrac{y}{x}$ wherever you are and whatever $dx$ you take. Change the angle to get another ratio.',
-        ru: 'Тяните синюю точку, чтобы двигаться вдоль склона, а оранжевый угол — чтобы сделать $dx$ больше или меньше. Маленький треугольник со сторонами $dx$ и $dy$ всегда той же формы, что и большой, поэтому $\\dfrac{dy}{dx} = \\dfrac{y}{x}$, где бы вы ни были и какое бы $dx$ ни взяли. Измените угол — получится другое отношение.',
+        en: 'Drag the blue point to move along the slope, and the red corner to make $dx$ bigger or smaller. The little triangle with sides $dx$ and $dy$ always has the same shape as the big one, so $\\dfrac{dy}{dx} = \\dfrac{y}{x}$ wherever you are and whatever $dx$ you take. Change the angle to get another ratio.',
+        ru: 'Тяните синюю точку, чтобы двигаться вдоль склона, а красный угол — чтобы сделать $dx$ больше или меньше. Маленький треугольник со сторонами $dx$ и $dy$ всегда той же формы, что и большой, поэтому $\\dfrac{dy}{dx} = \\dfrac{y}{x}$, где бы вы ни были и какое бы $dx$ ни взяли. Измените угол — получится другое отношение.',
       },
       setup(el, api) {
         let X = 0.7, ang = 30, dxr = 0.16;
@@ -77,22 +77,32 @@ Course.lesson({
           const wide = W > 600;
           const sceneW = wide ? W * 0.56 : W;
           const s = Math.min((sceneW - 70) / Lg, (H - 50) / Lg);
-          const wx = 40, gy = H - 26;
-          g.fillStyle = api.css('--line'); g.fillRect(wx - 12, 14, 12, gy - 14);
-          api.line(g, [wx - 12, gy], [sceneW - 10, gy], api.css('--mute'), 1.5);
+          const wx = 52, gy = H - 26, ink = api.css('--ink'), mute = api.css('--mute');
+          g.strokeStyle = api.alpha(mute, 0.55); g.lineWidth = 1; g.beginPath();
+          for (let yy = 22; yy < gy; yy += 9) { g.moveTo(wx, yy); g.lineTo(wx - 8, yy + 8); }
+          for (let xx = wx + 4; xx < sceneW - 10; xx += 9) { g.moveTo(xx, gy); g.lineTo(xx - 8, gy + 8); }
+          g.stroke();
+          api.line(g, [wx, 14], [wx, gy], ink, 1.2);
+          api.line(g, [wx, gy], [sceneW - 10, gy], ink, 1.2);
           const y = yOf(x), y2 = yOf(x + 1), dy = y - y2;
           const A = [wx + x * s, gy], B = [wx, gy - y * s];
           const A2 = [wx + (x + 1) * s, gy], B2 = [wx, gy - y2 * s];
-          const hovL = f.ptr.in && api.segDist([f.ptr.x, f.ptr.y], A, B) < 7 && !api.near(f.ptr, A[0], A[1], 14);
+          const hovL = f.ptr.in && api.segDist([f.ptr.x, f.ptr.y], A, B) < 9 && !api.near(f.ptr, A[0], A[1], 14);
           const ll = f.anim('l', hovL ? 1 : 0);
-          api.line(g, A2, B2, api.alpha(api.css('--mute'), 0.6), 3, [5, 4]);
-          api.line(g, A, B, api.css('--ink'), 4 + ll);
+          const len = Math.hypot(A[0] - B[0], A[1] - B[1]), ux = (B[0] - A[0]) / len, uy = (B[1] - A[1]) / len;
+          const th = Math.max(5, 4 * s), nx = -uy * th, ny = ux * th;
+          const at = (t, k) => [A[0] + (B[0] - A[0]) * t + nx * k, A[1] + (B[1] - A[1]) * t + ny * k];
+          const A1 = at(0, 1), B1 = at(1, 1);
+          g.beginPath(); g.moveTo(...A); g.lineTo(...A1); g.lineTo(...B1); g.lineTo(...B); g.closePath();
+          g.fillStyle = api.alpha(ink, 0.1 + 0.06 * ll); g.fill();
+          g.strokeStyle = ink; g.lineWidth = 1.4 + 0.4 * ll; g.lineJoin = 'round'; g.stroke();
+          for (let i = 1; i * 12 < Lg - 4; i++) api.circle(g, at(i * 12 / Lg, 0.5), Math.max(1.6, th * 0.26), ink, api.css('--bg'), 1.1);
           api.line(g, B2, B, api.css('--dy'), 3);
           api.line(g, A, A2, api.css('--dx'), 3);
-          api.label(g, 'A', A[0], gy + 14, api.css('--ink'));
-          api.label(g, 'B', wx + 12, B[1] - 6, api.css('--ink'));
+          api.label(g, 'A', A[0], gy + 14, ink);
+          api.label(g, 'B', wx - 18, B[1], ink);
           api.label(g, 'x', wx + x * s / 2, gy - 12, api.css('--x'));
-          api.label(g, 'y', wx + 14, gy - y * s / 2, api.css('--y'));
+          api.label(g, 'y', wx - 20, gy - y * s / 2, api.css('--y'));
           const hot = f.anim('k', f.nearHandle || f.dragging ? 1 : 0);
           api.knob(g, A, api.css('--dx'), hot);
           if (hovL) api.text(g, `181 ${IN}`, (A[0] + B[0]) / 2 + 12, (A[1] + B[1]) / 2 - 10, api.css('--ink'), 'left', 12.5, 600);
@@ -102,7 +112,7 @@ Course.lesson({
             P.curve(g, yOf, api.css('--y'), 2.2, 0, 181);
             api.circle(g, [P.X(x), P.Y(y)], 5, api.css('--card'), api.css('--y'), 2);
             const sl = -x / Math.max(y, 1e-6);
-            const tl = 28;
+            const k = (P.Y(0) - P.Y(1)) / (P.X(1) - P.X(0)), tl = 26 / Math.hypot(1, sl * k);
             api.line(g, [P.X(x - tl), P.Y(y - sl * tl)], [P.X(x + tl), P.Y(y + sl * tl)], api.css('--dy'), 1.8);
             if (P.inside(f.ptr) && !f.dragging) {
               const hx = Math.max(0, Math.min(180, P.iX(f.ptr.x)));
@@ -125,14 +135,13 @@ Course.lesson({
     },
     { type: 'orig', to: 'b13', skip: ['b9'] },
     {
-      type: 'check', id: 'ladder100',
+      type: 'build', id: 'ladder100',
       q: {
-        en: 'Same ladder, $181$ inches long, but now its foot is $100$ inches from the wall. Pull the foot out $1$ inch more. How many inches does the top come down? Give two decimals.',
-        ru: 'Та же лестница длиной $181$ дюйм, но теперь её низ стоит в $100$ дюймах от стены. Отодвиньте его ещё на $1$ дюйм. На сколько дюймов опустится верх? Дайте два знака после точки.',
+        en: 'Same ladder, $181$ inches long, but now its foot is $100$ inches from the wall. Pull the foot out $1$ inch more. How far does the top come down? Build the expression; the book does the arithmetic.',
+        ru: 'Та же лестница длиной $181$ дюйм, но теперь её низ стоит в $100$ дюймах от стены. Отодвиньте его ещё на $1$ дюйм. На сколько опустится верх? Соберите выражение — считать будет книга.',
       },
-      answer: Math.sqrt(181 * 181 - 100 * 100) - Math.sqrt(181 * 181 - 101 * 101),
-      check: { tol: 0.03, rel: true },
-      placeholder: { en: 'e.g. 0.25', ru: 'например 0.25' },
+      answer: 'sqrt(181^2-100^2) - sqrt(181^2-101^2)',
+      printAnswer: '$\\sqrt{181^2 - 100^2} - \\sqrt{181^2 - 101^2} \\approx 0.67$',
       hint: {
         en: 'The height is $\\sqrt{181^2 - x^2}$. Work it out for $x = 100$ and for $x = 101$, and subtract.',
         ru: 'Высота равна $\\sqrt{181^2 - x^2}$. Вычислите её при $x = 100$ и при $x = 101$ и вычтите.',

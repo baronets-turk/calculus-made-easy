@@ -11,44 +11,61 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'A small part of a small part', ru: 'Малая часть малой части' },
-      caption: { en: 'Each row zooms into the orange piece of the row above. The thin bar on the right of each row shows that piece at its true size compared with the whole.', ru: 'Каждая строка увеличивает оранжевый кусок строки выше. Тонкая полоска справа показывает этот кусок в настоящем размере по сравнению с целым.' },
+      caption: { en: 'Each row zooms into the red piece of the row above. The thin bar on the right of each row shows that piece at its true size compared with the whole.', ru: 'Каждая строка увеличивает красный кусок строки выше. Тонкая полоска справа показывает этот кусок в настоящем размере по сравнению с целым.' },
       setup(el, api) {
         const presets = {
           time: { f: 1 / 60, names: api.L({ en: ['an hour', 'a minute', 'a second', 'a sixtieth of a second'], ru: ['час', 'минута', 'секунда', 'шестидесятая доля секунды'] }) },
           pc: { f: 1 / 100, names: api.L({ en: ['the whole', '1 per cent', '1 per cent of 1 per cent', '1 per cent of that'], ru: ['целое', '1 процент', '1 процент от 1 процента', '1 процент от этого'] }) },
           k: { f: 1 / 1000, names: api.L({ en: ['£1000', '£1', 'a farthing, nearly', 'a thousandth of that'], ru: ['£1000', '£1', 'почти фартинг', 'тысячная доля от него'] }) },
         };
-        const orange = api.L({ en: 'orange', ru: 'оранжевое' });
+        const orange = api.L({ en: 'red', ru: 'красное' });
         const ofWhole = api.L({ en: 'of the whole', ru: 'от целого' });
         const orders = api.L({ en: ['first order', 'second order', 'third order'], ru: ['первый порядок', 'второй порядок', 'третий порядок'] });
         let p = presets.time;
         const f = api.fig(el, (g, W, H, f) => {
           const rows = 3, top = 18, gap = (H - top - 10) / rows;
-          const x0 = 18, wBar = Math.max(160, W - x0 - 190), bh = 22;
+          const dpr = Math.min(devicePixelRatio || 1, 2), odd = Math.round(dpr) % 2 ? 0.5 : 0;
+          const snap = v => (Math.round(v * dpr - odd) + odd) / dpr;
+          const x0 = snap(18), wBar = snap(18 + Math.max(160, W - 18 - 190)) - x0, bh = 26, pw = snap(x0 + Math.max(2, wBar * p.f)) - x0;
+          const tx0 = x0 + wBar + 22;
+          const lifts = [], ys = [];
           for (let r = 0; r < rows; r++) {
             const y = top + r * gap;
-            const tx0 = x0 + wBar + 22;
             const hov = api.inRect(f.ptr, x0, y + 16, wBar, bh + 4) || api.inRect(f.ptr, tx0, y + 16, W - tx0 - 14, bh + 4);
-            const lift = f.anim('r' + r, hov ? 1 : 0);
-            const yy = y - 2 * lift;
+            lifts[r] = f.anim('r' + r, hov ? 1 : 0);
+            ys[r] = snap(y + 18 - 2 * lifts[r]);
+          }
+          for (let r = 0; r < rows - 1; r++) {
+            const a = ys[r] + bh, b = ys[r + 1], h = b - a;
+            const xr = x0 + pw - 0.5, xe = x0 + wBar, xm = (xr + xe) / 2, ry = h / 2;
+            const side = () => { g.ellipse(xm, a, xm - xr, ry, 0, Math.PI, Math.PI / 2, true); g.ellipse(xm, b, xe - xm, ry, 0, -Math.PI / 2, 0); };
+            const funnel = () => { g.beginPath(); g.moveTo(x0, a); g.lineTo(xr, a); side(); g.lineTo(x0, b); g.closePath(); };
+            funnel(); g.fillStyle = api.alpha(api.css('--dx'), 0.07 + 0.05 * Math.max(lifts[r], lifts[r + 1])); g.fill();
+            g.strokeStyle = api.alpha(api.css('--dx'), 0.55); g.lineWidth = 1;
+            g.beginPath(); g.moveTo(x0, a); g.lineTo(x0, b);
+            g.moveTo(xr, a); side(); g.stroke();
+          }
+          for (let r = 0; r < rows; r++) {
+            const lift = lifts[r], yb = ys[r], yy = yb - 18, hov = lift > 0.5;
+            g.fillStyle = api.css('--bg'); g.fillRect(x0, yb, wBar, bh);
             g.fillStyle = api.alpha(api.css('--x'), 0.18 + 0.08 * lift);
-            g.fillRect(x0, yy + 18, wBar, bh);
-            const pw = Math.max(2, wBar * p.f);
+            g.fillRect(x0, yb, wBar, bh);
             g.fillStyle = api.alpha(api.css('--dx'), 0.75 + 0.25 * lift);
-            g.fillRect(x0, yy + 18, pw, bh);
-            g.strokeStyle = api.css('--ink'); g.lineWidth = 1; g.strokeRect(x0, yy + 18, wBar, bh);
-            api.text(g, `${p.names[r]}`, x0, yy + 8, api.css('--ink'), 'left', 13, 600);
-            api.text(g, `${orange}: ${p.names[r + 1]}`, x0 + wBar, yy + 8, api.css('--dx'), 'right', 12.5, 500);
+            g.fillRect(x0, yb, pw, bh);
+            g.strokeStyle = api.css('--ink'); g.lineWidth = 1; g.strokeRect(x0, yb, wBar, bh);
+            g.font = '600 13px -apple-system, "Segoe UI", system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+            g.fillStyle = api.css('--ink'); g.fillText(p.names[r], x0 + pw + 10, yb + bh / 2);
+            const nameEnd = x0 + pw + 10 + g.measureText(p.names[r]).width;
             if (r < rows - 1) {
-              g.strokeStyle = api.alpha(api.css('--dx'), 0.45); g.lineWidth = 1; g.setLineDash([3, 3]);
-              g.beginPath(); g.moveTo(x0, yy + 18 + bh); g.lineTo(x0, top + (r + 1) * gap + 18);
-              g.moveTo(x0 + pw, yy + 18 + bh); g.lineTo(x0 + wBar, top + (r + 1) * gap + 18); g.stroke(); g.setLineDash([]);
+              g.font = '500 12.5px -apple-system, "Segoe UI", system-ui, sans-serif'; g.textAlign = 'right';
+              const s = `${orange}: ${p.names[r + 1]}`;
+              if (x0 + wBar - 10 - g.measureText(s).width > nameEnd + 16) { g.fillStyle = api.css('--dx'); g.fillText(s, x0 + wBar - 10, yb + bh / 2); }
             }
             const order = r + 1, part = Math.pow(p.f, order);
-            const tx = x0 + wBar + 22, tw = W - tx - 14;
+            const tx = tx0, tw = W - tx - 14;
             g.fillStyle = api.alpha(api.css('--x'), 0.18); g.fillRect(tx, yy + 18, tw, bh);
             g.fillStyle = api.css('--dx'); g.fillRect(tx, yy + 18, Math.max(tw * part, 0), bh);
-            g.strokeStyle = api.css('--line'); g.strokeRect(tx, yy + 18, tw, bh);
+            g.strokeStyle = api.css('--line'); g.lineWidth = 1; g.strokeRect(tx, yy + 18, tw, bh);
             api.text(g, `1/${frac(Math.round(1 / part))} ${ofWhole}`, tx + tw / 2, yy + 18 + bh + 12, hov ? api.css('--ink') : api.css('--mute'), 'center', 12, hov ? 600 : 400);
             api.text(g, orders[r], tx, yy + 8, api.css('--mute'), 'left', 12, 400);
           }
@@ -76,7 +93,7 @@ Course.lesson({
             { k: 'sq', b: [ox, oy, x, x], dir: [-1, 1], col: '--x', a: 0.13, da: 0.12 },
             { k: 'top', b: [ox, oy - d, x, d], dir: [-1, -1], col: '--dx', a: 0.45, da: 0.4 },
             { k: 'right', b: [ox + x, oy, d, x], dir: [1, 1], col: '--dx', a: 0.45, da: 0.4 },
-            { k: 'corner', b: [ox + x, oy - d, d, d], dir: [1, -1], col: '--y', a: 0.7, da: 0.3 },
+            { k: 'corner', b: [ox + x, oy - d, d, d], dir: [1, -1], col: '--mute', a: 0.7, da: 0.3 },
           ];
           const inside = (p, b, pad) => p[0] >= b[0] - pad && p[0] <= b[0] + b[2] + pad && p[1] >= b[1] - pad && p[1] <= b[1] + b[3] + pad;
           const pick = (p, pad) => { for (const k of ['corner', 'top', 'right', 'sq']) if (inside(p, pieces.find(q => q.k === k).b, pad)) return k; return null; };

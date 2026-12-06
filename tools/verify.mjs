@@ -63,6 +63,13 @@ for (const l of lessons) {
       const r = typeof b.answer === 'number' ? { ok: Number.isFinite(b.answer) } : Expr.check(b.answer, b.answer);
       if (!r.ok) err(bw, `answer “${b.answer}” does not check against itself: ${r.msg}`);
     }
+    if (b.type === 'build') {
+      if (!b.id) err(bw, 'a build needs an id (progress is saved under it)');
+      const r = Expr.check(b.answer, b.answer, Object.assign({ tol: 1e-9, rel: true }, b.check || {}));
+      if (!r.ok) err(bw, `answer “${b.answer}” does not check against itself: ${r.msg}`);
+      const KEYS = ['sqrt', 'sq', 'pow', 'frac', 'left', 'right', 'back'];
+      for (const k of b.keys || []) if (!KEYS.includes(k) && k.length !== 1) err(bw, `unknown key “${k}” (use ${KEYS.join(', ')} or one character)`);
+    }
     if (b.type === 'quiz' && !(b.answer >= 0 && b.answer < b.options.length)) err(bw, 'quiz answer index out of range');
   });
   if (!l.chapter) continue;

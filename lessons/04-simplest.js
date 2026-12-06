@@ -12,7 +12,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'Thompson\'s numbers, with $dx$ as small as you like', ru: 'Числа Томпсона при сколь угодно малом $dx$' },
-      caption: { en: 'For $y = x^2$ the exact growth is $dy = 2x\\cdot dx + (dx)^2$. The orange digits are the $(dx)^2$ part that Thompson throws away. As $dx$ shrinks, it vanishes and $\\dfrac{dy}{dx}$ settles on $2x$.', ru: 'Для $y = x^2$ точное приращение равно $dy = 2x\\cdot dx + (dx)^2$. Оранжевые цифры — это часть $(dx)^2$, которую Томпсон отбрасывает. Чем меньше $dx$, тем быстрее она исчезает, и $\\dfrac{dy}{dx}$ останавливается на $2x$.' },
+      caption: { en: 'For $y = x^2$ the exact growth is $dy = 2x\\cdot dx + (dx)^2$. The red digits are the $(dx)^2$ part that Thompson throws away. As $dx$ shrinks, it vanishes and $\\dfrac{dy}{dx}$ settles on $2x$.', ru: 'Для $y = x^2$ точное приращение равно $dy = 2x\\cdot dx + (dx)^2$. Красные цифры — это часть $(dx)^2$, которую Томпсон отбрасывает. Чем меньше $dx$, тем быстрее она исчезает, и $\\dfrac{dy}{dx}$ останавливается на $2x$.' },
       setup(el, api) {
         let x = 100;
         const box = api.h('div', 'num-table');
@@ -38,7 +38,7 @@ Course.lesson({
       type: 'widget',
       colors: false,
       title: { en: 'The cube that grows by $dx$ each way', ru: 'Куб, растущий на $dx$ во все стороны' },
-      caption: { en: 'The cube $x^3$ grows by three slabs $x^2\\cdot dx$ (orange), three rods $x\\,(dx)^2$ (violet) and one tiny cube $(dx)^3$ (green). Pull the pieces apart, and point at one to see its size. Make $dx$ small and only the slabs are left worth counting.', ru: 'Куб $x^3$ прирастает тремя пластинами $x^2\\cdot dx$ (оранжевые), тремя брусками $x\\,(dx)^2$ (фиолетовые) и одним крошечным кубиком $(dx)^3$ (зелёный). Раздвиньте части и наведите на любую, чтобы увидеть её размер. Сделайте $dx$ маленьким — и считать стоит только пластины.' },
+      caption: { en: 'The cube $x^3$ grows by three slabs $x^2\\cdot dx$ (red), three rods $x\\,(dx)^2$ (grey) and one tiny cube $(dx)^3$ (black). Pull the pieces apart, and point at one to see its size. Make $dx$ small and only the slabs are left worth counting.', ru: 'Куб $x^3$ прирастает тремя пластинами $x^2\\cdot dx$ (красные), тремя брусками $x\\,(dx)^2$ (серые) и одним крошечным кубиком $(dx)^3$ (чёрный). Раздвиньте части и наведите на любую, чтобы увидеть её размер. Сделайте $dx$ маленьким — и считать стоит только пластины.' },
       setup(el, api) {
         let r = 0.25, apart = 0;
         let apartT = 0.6;
@@ -56,10 +56,10 @@ Course.lesson({
             { k: 'slab', b: [1, 0, 0, d, 1, 1], col: '--dx', a: 0.55, dir: [1, 0, 0] },
             { k: 'slab', b: [0, 1, 0, 1, d, 1], col: '--dx', a: 0.55, dir: [0, 1, 0] },
             { k: 'slab', b: [0, 0, 1, 1, 1, d], col: '--dx', a: 0.55, dir: [0, 0, 1] },
-            { k: 'rod', b: [1, 1, 0, d, d, 1], col: '--y', a: 0.7, dir: [1, 1, 0] },
-            { k: 'rod', b: [1, 0, 1, d, 1, d], col: '--y', a: 0.7, dir: [1, 0, 1] },
-            { k: 'rod', b: [0, 1, 1, 1, d, d], col: '--y', a: 0.7, dir: [0, 1, 1] },
-            { k: 'tiny', b: [1, 1, 1, d, d, d], col: '--dy', a: 0.85, dir: [1, 1, 1] },
+            { k: 'rod', b: [1, 1, 0, d, d, 1], col: '--mute', a: 0.6, dir: [1, 1, 0] },
+            { k: 'rod', b: [1, 0, 1, d, 1, d], col: '--mute', a: 0.6, dir: [1, 0, 1] },
+            { k: 'rod', b: [0, 1, 1, 1, d, d], col: '--mute', a: 0.6, dir: [0, 1, 1] },
+            { k: 'tiny', b: [1, 1, 1, d, d, d], col: '--ink', a: 0.85, dir: [1, 1, 1] },
           ];
           const faces = bx => {
             const [x0, y0, z0, w, l, h] = bx;
@@ -106,7 +106,15 @@ Course.lesson({
         const readout = api.readout(el);
         const c = api.controls(el);
         c.slider({ label: { en: '$dx$ compared with $x$', ru: '$dx$ по сравнению с $x$' }, min: 0.02, max: 0.4, step: 0.01, value: r, format: v => `${Math.round(v * 100)}%`, onInput: v => { r = v; f.redraw(); } });
-        c.seg({ options: [[0.6, { en: 'Pulled apart', ru: 'Раздвинуты' }], [0, { en: 'Together', ru: 'Вместе' }]], value: 0.6, onChange: v => { apartT = v; f.redraw(); } });
+        const sq = (x, y, s) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="0.8"/>`;
+        const ico = body => `<svg viewBox="0 0 18 18" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">${body}</svg>`;
+        api.toggle(f, {
+          options: [
+            [0.6, ico(sq(1.5, 1.5, 6) + sq(10.5, 1.5, 6) + sq(1.5, 10.5, 6) + sq(10.5, 10.5, 6)), { en: 'Pull apart', ru: 'Раздвинуть' }],
+            [0, ico(sq(2.5, 2.5, 13) + '<path d="M9 2.5v13M2.5 9h13" fill="none"/>'), { en: 'Put together', ru: 'Сдвинуть' }],
+          ],
+          value: 0.6, onChange: v => { apartT = v; f.redraw(); },
+        });
       },
     },
     {
@@ -139,7 +147,7 @@ Course.lesson({
             const w = toX(v) - lx;
             const hov = api.inRect(f.ptr, lx - 100, y + (rowH - bh) / 2 - 2, 100 + Math.max(w, 8), bh + 4);
             const lift = f.anim('k' + k, hov ? 1 : 0);
-            const col = k === 0 ? api.css('--x') : k === 1 ? api.css('--dx') : api.css('--y');
+            const col = k === 0 ? api.css('--x') : k === 1 ? api.css('--dx') : api.css('--mute');
             g.fillStyle = api.alpha(col, (k >= 2 ? 0.55 : 0.75) + 0.25 * lift);
             g.fillRect(lx, y + (rowH - bh) / 2 - 2 * lift, Math.max(0, w), bh);
             const label = (coef === 1 ? '' : coef) + (n - k > 0 ? 'x' + (n - k > 1 ? supNum(n - k) : '') : '') + (k > 0 ? (k === 1 ? '·dx' : `(dx)${supNum(k)}`) : '');
@@ -159,7 +167,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'The rule on a graph', ru: 'Правило на графике' },
-      caption: { en: 'The amber line joins the point at $x$ to the point at $x + dx$ on the curve $y = x^n$. Its slope is $\\dfrac{dy}{dx}$ for that $dx$. Shrink $dx$ and the amber line turns into the dashed tangent, whose slope is $nx^{n-1}$, also for negative and fractional $n$. Drag the blue point along the curve and the orange one to change $dx$, or point anywhere on the curve to see the slope there.', ru: 'Янтарная прямая соединяет на кривой $y = x^n$ точку при $x$ с точкой при $x + dx$. Её наклон и есть $\\dfrac{dy}{dx}$ для этого $dx$. Уменьшайте $dx$ — и янтарная прямая превращается в пунктирную касательную с наклоном $nx^{n-1}$, в том числе при отрицательных и дробных $n$. Тащите синюю точку вдоль кривой, а оранжевую — чтобы менять $dx$; или наведите на любое место кривой, чтобы увидеть наклон там.' },
+      caption: { en: 'The solid black line joins the point at $x$ to the point at $x + dx$ on the curve $y = x^n$. Its slope is $\\dfrac{dy}{dx}$ for that $dx$. Shrink $dx$ and the black line turns into the dashed tangent, whose slope is $nx^{n-1}$, also for negative and fractional $n$. Drag the blue point along the curve and the red one to change $dx$, or point anywhere on the curve to see the slope there.', ru: 'Сплошная чёрная прямая соединяет на кривой $y = x^n$ точку при $x$ с точкой при $x + dx$. Её наклон и есть $\\dfrac{dy}{dx}$ для этого $dx$. Уменьшайте $dx$ — и чёрная прямая превращается в пунктирную касательную с наклоном $nx^{n-1}$, в том числе при отрицательных и дробных $n$. Тащите синюю точку вдоль кривой, а красную — чтобы менять $dx$; или наведите на любое место кривой, чтобы увидеть наклон там.' },
       setup(el, api) {
         let n = 2, x0 = 1, dxs = 0.5;
         const pw = (x, p) => Math.pow(x, p);
@@ -167,11 +175,11 @@ Course.lesson({
           const P = api.plot(f, { x: [0, 2.6], y: [-0.4, 5], pad: { l: 40, r: 14, t: 14, b: 30 } });
           P.grid(g, { xl: 'x', yl: 'y' });
           P.clip(g);
-          P.curve(g, x => pw(x, n), api.css('--ink'), 2.5, 0.01, 2.6);
+          P.curve(g, x => pw(x, n), api.css('--accent'), 2.3, 0.01, 2.6);
           const y0 = pw(x0, n), x1 = x0 + dxs, y1 = pw(x1, n), sec = (y1 - y0) / dxs, tan = n * pw(x0, n - 1);
           const ext = 3;
           api.line(g, [P.X(x0 - ext), P.Y(y0 - ext * tan)], [P.X(x0 + ext), P.Y(y0 + ext * tan)], api.css('--mute'), 1.5, [6, 4]);
-          api.line(g, [P.X(x0 - ext), P.Y(y0 - ext * sec)], [P.X(x0 + ext), P.Y(y0 + ext * sec)], api.css('--area'), 2.2);
+          api.line(g, [P.X(x0 - ext), P.Y(y0 - ext * sec)], [P.X(x0 + ext), P.Y(y0 + ext * sec)], api.css('--ink'), 1.6);
           api.line(g, [P.X(x0), P.Y(y0)], [P.X(x1), P.Y(y0)], api.css('--dx'), 2.4);
           api.line(g, [P.X(x1), P.Y(y0)], [P.X(x1), P.Y(y1)], api.css('--dy'), 2.4);
           if (dxs > 0.12) {
@@ -194,7 +202,7 @@ Course.lesson({
           api.knob(g, K1, api.css('--dx'), hot1);
           api.knob(g, K0, api.css('--x'), hot0);
           f.P = P; f.K0 = K0; f.K1 = K1;
-          readout.innerHTML = `${api.tex('y = x^{' + n + '}')} ${api.L({ en: 'at', ru: 'при' })} ${api.tex('x = ' + x0.toFixed(2))}, ${api.tex('dx = ' + +dxs.toPrecision(2))}: &nbsp; ${api.L({ en: 'slope of the amber line', ru: 'наклон янтарной прямой' })} ${api.tex('\\dfrac{dy}{dx}')} = <b>${sec.toFixed(4)}</b> &nbsp;&nbsp; ${api.L({ en: 'rule', ru: 'правило' })} ${api.tex('nx^{n-1}')} = <b>${tan.toFixed(4)}</b>`;
+          readout.innerHTML = `${api.tex('y = x^{' + n + '}')} ${api.L({ en: 'at', ru: 'при' })} ${api.tex('x = ' + x0.toFixed(2))}, ${api.tex('dx = ' + +dxs.toPrecision(2))}: &nbsp; ${api.L({ en: 'slope of the black line', ru: 'наклон чёрной прямой' })} ${api.tex('\\dfrac{dy}{dx}')} = <b>${sec.toFixed(4)}</b> &nbsp;&nbsp; ${api.L({ en: 'rule', ru: 'правило' })} ${api.tex('nx^{n-1}')} = <b>${tan.toFixed(4)}</b>`;
         }, { height: 340 });
         const readout = api.readout(el);
         let sl;

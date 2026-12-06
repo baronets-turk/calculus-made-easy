@@ -38,7 +38,7 @@ Course.hero = (el, api) => {
     const P = api.plot({ W: plotW, H }, { x: [-0.3, 5.3], y: [-0.2, 4.8], pad: { l: 40, r: 16, t: 16, b: 30 } });
     P.grid(g, { xl: 'x', yl: 'y' });
     P.clip(g);
-    P.curve(g, fn, api.css('--ink'), 2.4);
+    P.curve(g, fn, api.css('--accent'), 2.2);
     g.restore();
     const hov = P.inside(f.ptr) && !f.dragging;
     const gx = hov ? Math.max(-0.2, Math.min(5.2, P.iX(f.ptr.x))) : px;
@@ -66,7 +66,7 @@ Course.hero = (el, api) => {
     const toL = (x, y) => [cx + (x - px) * sx, cy - (y - fn(px)) * sy];
     g.strokeStyle = api.css('--line'); g.lineWidth = 1;
     const span = rr / sx;
-    g.strokeStyle = api.css('--ink'); g.lineWidth = 2.6; g.beginPath();
+    g.strokeStyle = api.css('--accent'); g.lineWidth = 2.4; g.beginPath();
     for (let i = 0; i <= 60; i++) { const x = px - span + 2 * span * i / 60; const [a, b] = toL(x, fn(x)); if (i) g.lineTo(a, b); else g.moveTo(a, b); }
     g.stroke();
     const dx = span * 0.55;

@@ -23,11 +23,12 @@ const UI = {
     start: 'Start reading', cont: 'Continue', printBook: 'Book as PDF',
     checkYourself: 'Check yourself', correct: 'Correct.', notQuite: 'Not quite.', thinkAgain: 'Think again, then try another option.', solved: 'Solved.',
     check: 'Check', showAnswer: 'Show the answer', hideAnswer: 'Hide the answer', hint: 'Hint', answer: 'Answer', thompsonAnswer: "Thompson's answer",
-    typeHere: 'Type your answer, e.g. 3x^2', youTyped: 'You typed', right: 'Right!', exercises: 'Exercises', try: 'Try it',
+    right: 'Right!', exercises: 'Exercises', try: 'Try it',
+    keyNames: { sqrt: 'Square root', sq: 'Square', pow: 'Power', frac: 'Fraction', '(': 'Open bracket', ')': 'Close bracket', '+': 'Plus', '-': 'Minus', '*': 'Times', left: 'Move left', right: 'Move right', back: 'Delete', kbd: 'Phone keyboard (for letters)', '.': 'Decimal point' },
+    build: 'Build it', buildEmpty: 'Answer', clear: 'Clear', typeHelp: [['sqrt', '√'], ['^', 'power'], ['/', 'fraction']],
     reset: '↺ Reset', resetTitle: 'Put everything back as it was at the start', failed: 'This figure failed to start: ',
     example: 'Example', back: '← Back', next: 'Next →', figure: 'Figure', answers: 'Answers', blockFailed: 'Block failed: ',
     chComplete: 'Chapter complete.', bookComplete: 'You have finished the book!', onward: 'On to the next one.',
-    typingHelp: 'Write powers with ^, fractions with /, roots as sqrt(x) or x^(1/2). Multiplication signs can be left out: 2ax means 2·a·x.',
     epigraph: 'What one fool can do, another can.', epigraphSrc: '(Ancient Simian Proverb.)',
     fullTitle: 'Being a very-simplest introduction to those beautiful methods of reckoning which are generally called by the terrifying names of the Differential Calculus and the Integral Calculus.',
   },
@@ -40,11 +41,12 @@ const UI = {
     start: 'Начать читать', cont: 'Продолжить', printBook: 'Книга в PDF',
     checkYourself: 'Проверьте себя', correct: 'Верно.', notQuite: 'Не совсем.', thinkAgain: 'Подумайте ещё и выберите другой вариант.', solved: 'Решено.',
     check: 'Проверить', showAnswer: 'Показать ответ', hideAnswer: 'Скрыть ответ', hint: 'Подсказка', answer: 'Ответ', thompsonAnswer: 'Ответ Томпсона',
-    typeHere: 'Введите ответ, например 3x^2', youTyped: 'Вы ввели', right: 'Правильно!', exercises: 'Упражнения', try: 'Попробуйте',
+    right: 'Правильно!', exercises: 'Упражнения', try: 'Попробуйте',
+    keyNames: { sqrt: 'Квадратный корень', sq: 'Квадрат', pow: 'Степень', frac: 'Дробь', '(': 'Открыть скобку', ')': 'Закрыть скобку', '+': 'Плюс', '-': 'Минус', '*': 'Умножить', left: 'Влево', right: 'Вправо', back: 'Удалить', kbd: 'Клавиатура телефона (для букв)', '.': 'Десятичная точка' },
+    build: 'Соберите', buildEmpty: 'Ответ', clear: 'Очистить', typeHelp: [['sqrt', '√'], ['^', 'степень'], ['/', 'дробь']],
     reset: '↺ Сначала', resetTitle: 'Вернуть всё как было в начале', failed: 'Рисунок не запустился: ',
     example: 'Пример', back: '← Назад', next: 'Дальше →', figure: 'Рис.', answers: 'Ответы', blockFailed: 'Блок не отрисовался: ',
     chComplete: 'Глава пройдена.', bookComplete: 'Вы дочитали книгу!', onward: 'Дальше — следующая.',
-    typingHelp: 'Степень пишите через ^, дробь через /, корень как sqrt(x) или x^(1/2). Знак умножения можно опускать: 2ax значит 2·a·x.',
     epigraph: 'Что может сделать один дурак, может и другой.', epigraphSrc: '(Древняя обезьянья пословица.)',
     fullTitle: 'Самое простейшее введение в те прекрасные способы счёта, которые обычно называют устрашающими именами дифференциального и интегрального исчисления.',
   },
@@ -166,7 +168,7 @@ let page = null;
 function requiredKeys(l) {
   const keys = [];
   l.blocks.forEach((b, i) => {
-    if (b.type === 'quiz' || b.type === 'check') keys.push(`${l.id}:${b.id || i}`);
+    if (b.type === 'quiz' || b.type === 'check' || b.type === 'build') keys.push(`${l.id}:${b.id || i}`);
     if (b.type === 'exercises') Object.keys(b.items || {}).forEach(n => keys.push(`${l.id}:ex-${b.set}-${n}`));
   });
   return keys;
@@ -253,8 +255,12 @@ function renderOrig(b, ctx) {
     }
     el.dataset.b = x.id;
     if (x.kind === 'p' && i > start && all[i - 1].kind === 'h') el.classList.add('first');
-    d.append(el);
+    const ref = x.kind === 'fn' && !PRINT() && [...d.children].reverse().find(c => !c.matches('.o-fn,.mnote'));
+    if (ref) { d.insertBefore(el, ref); el.ref = ref; } else d.append(el);
   }
+  const kids = [...d.children];
+  kids.forEach((c, i) => { c.style.order = 2 * i; });
+  kids.forEach(c => { if (c.ref) c.style.order = 2 * kids.indexOf(c.ref) + 1; });
   return d;
 }
 function svgFigure(fg, fig) {
@@ -340,45 +346,87 @@ function renderQuiz(b, ctx, i) {
 }
 
 /* ---------------- answer input ---------------- */
+const EXPR_MSG_RU = [
+  [/^I can't read the number near “(.*)”$/, 'Не могу прочитать число около «$1»'],
+  [/^I don't know the symbol “(.*)”$/, 'Не знаю символа «$1»'],
+  [/^Type an expression first$/, 'Сначала введите выражение'],
+  [/^The expression ends too early$/, 'Выражение обрывается слишком рано'],
+  [/^A bracket is not closed$/, 'Скобка не закрыта'],
+  [/^(\w+) takes one value$/, '$1 принимает одно значение'],
+  [/^There is a closing bracket without an opening one$/, 'Есть закрывающая скобка без открывающей'],
+  [/^Something is missing before “(.*)”$/, 'Чего-то не хватает перед «$1»'],
+  [/^I could not read the end of the expression$/, 'Не могу прочитать конец выражения'],
+  [/^Your answer uses (\w+), but the answer only needs (.*)$/, 'В вашем ответе есть $1, а ответу нужно только $2'],
+  [/^Your answer uses (\w+), but the answer is a plain number$/, 'В вашем ответе есть $1, а ответ — просто число'],
+  [/^I could not compute your expression$/, 'Не получается вычислить ваше выражение'],
+  [/^Close: the sign is wrong$/, 'Почти: не тот знак'],
+  [/^Not equal to the answer$/, 'Не равно ответу'],
+  [/^I could not test this answer$/, 'Не получается проверить этот ответ'],
+];
+const exprMsg = m => { if (lang !== 'ru') return m; for (const [re, s] of EXPR_MSG_RU) if (re.test(m)) return m.replace(re, s); return m; };
+let activeAnswer = null;
+const BASE_KEYS = ['sqrt', 'sq', 'pow', 'frac', '(', ')', '+', '-', '*', 'left', 'right', 'back'];
+/** An answer field: the maths editor, its buttons (shown while it is the active field), the live value and the check. */
 function answerRow(opt) {
   const row = h('div', 'ans' + (store.done[opt.key] ? ' ok' : ''));
-  const line = h('div', 'ans-line');
-  const inp = h('input', 'ans-in');
-  inp.type = 'text'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('autocapitalize', 'off');
-  inp.placeholder = L(opt.placeholder) || t('typeHere');
-  inp.value = store.typed[opt.key] || '';
-  const go = h('button', 'btn', t('check'));
-  line.append(inp, go);
-  const prev = h('div', 'ans-prev');
-  const msg = h('div', 'ans-msg');
-  row.append(line, prev, msg);
-  const paintPrev = () => {
-    const v = inp.value.trim();
-    if (!v) { prev.innerHTML = ''; return; }
-    const tx = window.Expr.preview(v);
-    prev.innerHTML = tx ? `<span class="mute">${t('youTyped')}</span> ${tex(tx, false)}` : '';
-  };
+  const mkey = opt.key + '#me';
+  let saved = null;
+  try { saved = JSON.parse(store.typed[mkey] || 'null'); } catch (e) {}
+  const val = h('div', 'bd-val'), msg = h('div', 'ans-msg');
+  const paintVal = () => { const v = exprValue(ed.serialize()); val.innerHTML = v === null ? '' : `= <b>${String(+v.toPrecision(6)).replace('-', '−')}</b>`; };
+  const ed = mathEditor(() => { store.typed[mkey] = JSON.stringify(ed.data); save(); row.classList.remove('miss'); msg.innerHTML = ''; paintVal(); }, saved, L(opt.placeholder));
+  const activate = () => { if (activeAnswer && activeAnswer !== row) activeAnswer.classList.remove('active'); activeAnswer = row; row.classList.add('active'); };
+  ed.field.addEventListener('focusin', activate);
+  let pressing = false;
+  ed.field.addEventListener('focusout', () => setTimeout(() => { if (!pressing && !row.contains(document.activeElement)) row.classList.remove('active'); }, 150));
+  let letters = [];
+  try { if (typeof opt.answer === 'string') letters = [...window.Expr.vars(window.Expr.parse(opt.answer))].filter(v => v.length === 1).sort(); } catch (e) {}
+  const touch = matchMedia('(pointer: coarse)').matches;
+  const extra = [...letters, ...(opt.keys || []).filter(k => !BASE_KEYS.includes(k) && !letters.includes(k))];
+  const layout = touch
+    ? ['7', '8', '9', 'sqrt', 'left', '4', '5', '6', 'sq', 'right', '1', '2', '3', 'pow', 'back', '0', '.', '(', ')', 'frac', '+', '-', '*', ...extra, 'kbd']
+    : [...extra, ...BASE_KEYS];
+  if (touch) ed.keyboard('none');
+  const keys = h('div', 'me-keys' + (touch ? ' pad' : ''));
+  layout.forEach(k => {
+    const btn = h('button', 'me-key' + (['left', 'right', 'back', 'kbd'].includes(k) ? ' nav' : '') + (k === 'left' || k === 'right' || k === 'back' ? ' arrow' : '') + (k === 'left' ? ' first' : '') + (/^[a-z]$/i.test(k) ? ' letter' : ''), ME_KEYS[k] || (/^[a-z]$/i.test(k) ? `<i>${esc(k)}</i>` : esc(k)));
+    btn.type = 'button'; btn.dataset.k = k;
+    const name = (t('keyNames')[k]) || '';
+    if (name) { btn.title = name; btn.setAttribute('aria-label', name); }
+    btn.addEventListener('mousedown', e => e.preventDefault());
+    btn.addEventListener('pointerdown', () => { pressing = true; });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => btn.addEventListener(ev, () => { setTimeout(() => { pressing = false; }, 0); }));
+    btn.onclick = k === 'kbd' ? () => { const sys = ed.keyboardMode === 'none'; ed.keyboard(sys ? 'text' : 'none'); btn.classList.toggle('on', sys); } : () => { activate(); ed.key(k); };
+    if (/^[0-9.]$/.test(k)) btn.classList.add('digit');
+    keys.append(btn);
+  });
+  const go = h('button', 'btn pri', t('check'));
   const run = () => {
-    const v = inp.value.trim();
-    store.typed[opt.key] = v; save();
-    if (!v) return;
-    const r = window.Expr.check(v, opt.answer, opt.check || {});
+    const s = ed.serialize();
+    if (!s) return;
+    const r = window.Expr.check(s, opt.answer, opt.check || {});
     if (r.ok) {
-      row.classList.add('ok'); row.classList.remove('bad');
+      row.classList.add('ok'); row.classList.remove('miss');
       msg.innerHTML = `<b class="ok">${t('right')}</b> ${opt.explain ? rich(opt.explain) : ''}`;
       markDone(opt.key, opt.lesson);
       if (opt.onRight) opt.onRight();
     } else {
-      row.classList.remove('ok'); row.classList.add('bad');
+      row.classList.remove('ok', 'miss');
       void row.offsetWidth;
-      msg.innerHTML = `<b class="bad">${t('notQuite')}</b> ${esc(r.msg)}.`;
+      row.classList.add('miss');
+      msg.innerHTML = `<b class="bad">${t('notQuite')}</b> ${esc(exprMsg(r.msg))}.`;
     }
   };
-  inp.addEventListener('input', () => { paintPrev(); row.classList.remove('bad'); });
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
   go.onclick = run;
-  paintPrev();
-  if (store.done[opt.key]) msg.innerHTML = `<b class="ok">${t('right')}</b>`;
+  ed.field.addEventListener('submit', run);
+  const line = h('div', 'ans-line');
+  line.append(ed.field, go);
+  const under = h('div', 'bd-under');
+  under.append(val);
+  if (!touch) under.append(h('div', 'bd-help', t('typeHelp').map(([k, v]) => `<span><kbd>${esc(k)}</kbd> ${esc(v)}</span>`).join('')));
+  row.append(line, under, keys, msg);
+  paintVal();
+  if (store.done[opt.key]) msg.innerHTML = `<b class="ok">${t('right')}</b> ${opt.explain ? rich(opt.explain) : ''}`;
   return row;
 }
 function revealer(label, labelHide, html) {
@@ -403,10 +451,166 @@ function renderCheck(b, ctx, i) {
     d.querySelector('.co-k').textContent = label;
     return d;
   }
-  d.append(answerRow({ key, lesson: ctx.lesson, answer: b.answer, check: Object.assign(typeof b.answer === 'number' ? { tol: 0.005, rel: true } : { tol: 1e-6 }, b.check || {}), explain: b.explain, placeholder: b.placeholder }));
+  d.append(answerRow({ key, lesson: ctx.lesson, answer: b.answer, check: Object.assign(typeof b.answer === 'number' ? { tol: 0.005, rel: true } : { tol: 1e-6 }, b.check || {}), explain: b.explain, keys: b.keys, placeholder: b.placeholder }));
   if (b.hint) d.append(revealer(t('hint'), t('hint'), rich(b.hint)));
   if (b.answerText) d.append(revealer(t('showAnswer'), t('hideAnswer'), rich(b.answerText)));
   return d;
+}
+function exprValue(s) {
+  try { const n = window.Expr.parse(s); if (window.Expr.vars(n).size) return null; const v = window.Expr.evaluate(n, {}); return Number.isFinite(v) ? v : null; } catch (e) { return null; }
+}
+const ME_RAD = '<svg class="me-rad" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 12.5 L2.6 11.2 L5.4 19.2 L9.6 0.75 L10 0.75" /></svg>';
+/** A small structured maths field (rows of characters, roots, powers, fractions) edited by typing or by buttons; serialize() gives the typed-answer syntax. */
+function mathEditor(onChange, saved, placeholder) {
+  const root = Array.isArray(saved) ? saved : [];
+  let cur = { row: root, i: root.length }, opened = null, focused = false;
+  const field = h('div', 'me-field'), view = h('span', 'me-view'), ta = h('textarea', 'me-ta');
+  ta.rows = 1; ta.spellcheck = false; ta.setAttribute('autocapitalize', 'off'); ta.setAttribute('autocorrect', 'off'); ta.setAttribute('autocomplete', 'off');
+  field.append(view, ta);
+  const SENT = '​';
+  const rowsOf = n => n.t === 'frac' ? [n.a, n.b] : n.t === 'c' ? [] : [n.a];
+  const parentOf = (row, within = root) => {
+    for (let k = 0; k < within.length; k++) for (const r of rowsOf(within[k])) { if (r === row) return { node: within[k], prow: within, idx: k }; const f = parentOf(row, r); if (f) return f; }
+    return null;
+  };
+  const isEmpty = n => rowsOf(n).every(r => !r.length);
+  const ser = row => row.map(n => n.t === 'c' ? n.v : n.t === 'sqrt' ? `sqrt(${ser(n.a)})` : n.t === 'pow' ? `^(${ser(n.a)})` : `((${ser(n.a)})/(${ser(n.b)}))`).join('');
+  const OPS = { '+': '+', '-': '−', '*': '·', '/': '/', '=': '=' };
+  const charHTML = v => OPS[v] ? `<span class="me-op">${OPS[v]}</span>` : /[a-zA-Zα-ω]/.test(v) ? `<i>${esc(v)}</i>` : esc(v);
+  function rowEl(row, cls = '') {
+    const e = h('span', `me-row${cls}${row.length ? '' : ' empty'}${focused && row === cur.row ? ' here' : ''}`);
+    e._row = row;
+    const put = k => { if (focused && row === cur.row && cur.i === k) e.append(h('span', 'me-cur')); };
+    row.forEach((n, k) => {
+      put(k);
+      let c;
+      if (n.t === 'c') c = h('span', 'me-c', charHTML(n.v));
+      else if (n.t === 'sqrt') { c = h('span', 'me-sqrt', ME_RAD); c.append(rowEl(n.a, ' me-under')); }
+      else if (n.t === 'pow') { c = h('span', 'me-sup'); c.append(rowEl(n.a)); }
+      else { c = h('span', 'me-frac'); c.append(rowEl(n.a, ' me-num'), rowEl(n.b, ' me-den')); }
+      c._row = row; c._i = k;
+      e.append(c);
+    });
+    put(row.length);
+    return e;
+  }
+  const paint = () => { view.innerHTML = ''; view.append(!root.length && !focused ? h('span', 'me-ph', esc(placeholder || t('buildEmpty'))) : rowEl(root, ' me-root')); };
+  const insert = n => { cur.row.splice(cur.i, 0, n); cur.i++; };
+  const enter = (row, atEnd) => { cur = { row, i: atEnd ? row.length : 0 }; };
+  const node = (tp, a = []) => tp === 'frac' ? { t: tp, a, b: [] } : { t: tp, a };
+  function frac() {
+    const r = cur.row;
+    let s = cur.i, depth = 0;
+    while (s > 0) {
+      const n = r[s - 1];
+      if (n.t === 'c' && n.v === ')') depth++;
+      else if (n.t === 'c' && n.v === '(') { if (!depth) break; depth--; }
+      else if (!depth && n.t === 'c' && '+-*/='.includes(n.v)) break;
+      s--;
+    }
+    const n = node('frac', r.splice(s, cur.i - s));
+    cur.i = s; insert(n); enter(n.a.length ? n.b : n.a);
+  }
+  function typeChar(ch) {
+    if (ch === ' ' || ch === SENT) return;
+    if (ch === '(' && opened && cur.row === opened.a && !opened.a.length) { opened.grouped = true; opened = null; return; }
+    opened = null;
+    if ('+-*=−×·/÷'.includes(ch)) {
+      const p = parentOf(cur.row);
+      if (p && p.node.t === 'pow' && !p.node.grouped && cur.i === cur.row.length && cur.row.length) cur = { row: p.prow, i: p.idx + 1 };
+      else if (p && p.node.t === 'frac' && cur.row === p.node.b && '+-=−'.includes(ch) && cur.i === cur.row.length && cur.row.length && !cur.row.some(n => n.t === 'c' && '+-*/=()'.includes(n.v))) cur = { row: p.prow, i: p.idx + 1 };
+    }
+    if (ch === ')') {
+      const p = parentOf(cur.row), open = cur.row.filter(n => n.v === '(').length - cur.row.filter(n => n.v === ')').length;
+      if (p && cur.i === cur.row.length && open <= 0) {
+        cur = { row: p.prow, i: p.idx + 1 };
+        if (p.node.t === 'pow' && !p.node.grouped) typeChar(')');
+        return;
+      }
+    }
+    if (ch === '^') { const n = node('pow'); insert(n); enter(n.a); opened = n; return; }
+    if (ch === '/' || ch === '÷') { frac(); return; }
+    if (ch === '²' || ch === '³') { insert(node('pow', [{ t: 'c', v: ch === '²' ? '2' : '3' }])); return; }
+    if (ch === '√') { const n = node('sqrt'); insert(n); enter(n.a); opened = n; return; }
+    insert({ t: 'c', v: ch === '×' || ch === '·' ? '*' : ch === '−' ? '-' : ch });
+    const r = cur.row, k = cur.i;
+    if (k >= 4 && r.slice(k - 4, k).map(n => n.t === 'c' ? n.v : '#').join('').toLowerCase() === 'sqrt') {
+      r.splice(k - 4, 4); cur.i = k - 4;
+      const n = node('sqrt'); insert(n); enter(n.a); opened = n;
+    }
+  }
+  function left() {
+    if (cur.i > 0) { const n = cur.row[cur.i - 1]; if (n.t === 'c') cur.i--; else { const rs = rowsOf(n); enter(rs[rs.length - 1], true); } return; }
+    const p = parentOf(cur.row);
+    if (!p) return;
+    if (p.node.t === 'frac' && cur.row === p.node.b) enter(p.node.a, true); else cur = { row: p.prow, i: p.idx };
+  }
+  function right() {
+    if (cur.i < cur.row.length) { const n = cur.row[cur.i]; if (n.t === 'c') cur.i++; else enter(rowsOf(n)[0]); return; }
+    const p = parentOf(cur.row);
+    if (!p) return;
+    if (p.node.t === 'frac' && cur.row === p.node.a) enter(p.node.b); else cur = { row: p.prow, i: p.idx + 1 };
+  }
+  function vert(up) { const p = parentOf(cur.row); if (p && p.node.t === 'frac') enter(up ? p.node.a : p.node.b, true); }
+  function back() {
+    opened = null;
+    if (cur.i > 0) {
+      const n = cur.row[cur.i - 1];
+      if (n.t === 'c' || isEmpty(n)) { cur.row.splice(cur.i - 1, 1); cur.i--; } else { const rs = rowsOf(n); enter(rs[rs.length - 1], true); }
+      return;
+    }
+    const p = parentOf(cur.row);
+    if (!p) return;
+    if (p.node.t === 'frac' && cur.row === p.node.b && p.node.b.length) { enter(p.node.a, true); return; }
+    if (p.node.t === 'frac' && p.node.b.length) { cur = { row: p.prow, i: p.idx }; return; }
+    const items = p.node.a;
+    p.prow.splice(p.idx, 1, ...items);
+    cur = { row: p.prow, i: p.idx };
+  }
+  const changed = () => { paint(); onChange(); };
+  ta.value = SENT;
+  ta.addEventListener('keydown', e => {
+    const moves = { ArrowLeft: left, ArrowRight: right, ArrowUp: () => vert(true), ArrowDown: () => vert(false), Home: () => { cur = { row: root, i: 0 }; }, End: () => { cur = { row: root, i: root.length }; } };
+    if (e.key === 'Enter') { e.preventDefault(); field.dispatchEvent(new Event('submit')); }
+    else if (e.key === 'Backspace') { e.preventDefault(); back(); changed(); }
+    else if (moves[e.key]) { e.preventDefault(); opened = null; moves[e.key](); paint(); }
+  });
+  ta.addEventListener('input', () => {
+    const v = ta.value;
+    if (!v) back(); else for (const ch of v) typeChar(ch);
+    ta.value = SENT; ta.setSelectionRange(1, 1);
+    changed();
+  });
+  ta.addEventListener('focus', () => { focused = true; field.classList.add('focus'); paint(); });
+  ta.addEventListener('blur', () => { focused = false; field.classList.remove('focus'); paint(); });
+  field.addEventListener('mousedown', e => {
+    e.preventDefault();
+    const el = e.target.closest('.me-c,.me-sqrt,.me-sup,.me-frac,.me-row');
+    const r = el && el.getBoundingClientRect(), after = el && e.clientX > r.left + r.width / 2;
+    if (el && el._i !== undefined) cur = { row: el._row, i: el._i + (el.classList.contains('me-sqrt') && !after ? 0 : el.classList.contains('me-c') ? (after ? 1 : 0) : 1) };
+    else if (el && el._row) cur = { row: el._row, i: after ? el._row.length : 0 };
+    else cur = { row: root, i: root.length };
+    opened = null; ta.focus(); paint();
+  });
+  paint();
+  const actions = { sqrt: () => typeChar('√'), pow: () => typeChar('^'), sq: () => typeChar('²'), frac, left, right, back, clear: () => { root.length = 0; cur = { row: root, i: 0 }; } };
+  return {
+    field, data: root,
+    serialize: () => ser(root),
+    keyboard(mode) { ta.inputMode = mode; if (document.activeElement === ta) { ta.blur(); setTimeout(() => ta.focus(), 30); } },
+    get keyboardMode() { return ta.inputMode; },
+    key(a) { if (actions[a]) { if (a !== 'sqrt') opened = null; actions[a](); } else typeChar(a); changed(); ta.focus(); },
+  };
+}
+const ME_KEYS = {
+  sqrt: '<svg class="me-ico" viewBox="0 0 28 24"><path class="ln" d="M3 14 L6 12.5 L9.5 21 L14 3 L26 3"/><rect class="bx" rx="2" x="16" y="7" width="8" height="12"/></svg>',
+  sq: '<svg class="me-ico" viewBox="0 0 28 24"><rect class="bx" rx="2" x="5" y="8" width="10" height="13"/><text x="17.5" y="10" class="tx">2</text></svg>',
+  pow: '<svg class="me-ico" viewBox="0 0 28 24"><rect class="bx" rx="2" x="4" y="8" width="10" height="13"/><rect class="bx" rx="2" x="16.5" y="2.5" width="7" height="8.5"/></svg>',
+  frac: '<svg class="me-ico" viewBox="0 0 28 24"><rect class="bx" rx="2" x="9" y="1.5" width="10" height="8"/><path class="ln" d="M5 12 L23 12"/><rect class="bx" rx="2" x="9" y="14.5" width="10" height="8"/></svg>',
+  '+': '+', '-': '−', '*': '×', '(': '(', ')': ')', left: '←', right: '→', back: '⌫', kbd: '⌨',
+};
+function renderBuild(b, ctx, i) {
+  return renderCheck(Object.assign({ title: { en: UI.en.build, ru: UI.ru.build } }, b), ctx, i);
 }
 function renderExercises(b, ctx) {
   const tx = chapterText(ctx.lesson.chapter);
@@ -415,7 +619,6 @@ function renderExercises(b, ctx) {
   const head = tx.blocks.find(x => x.kind === 'h' && x.set === b.set && !x.answers);
   const d = h('section', 'b-ex');
   d.append(h('h2', 'b-h', rich(head ? head.html : t('exercises') + ' ' + b.set)));
-  if (!PRINT()) d.append(h('p', 'ex-help', t('typingHelp')));
   const firstItem = ex.findIndex(x => x.n);
   const lastItem = ex.length - 1 - [...ex].reverse().findIndex(x => x.n);
   ex.slice(0, firstItem).forEach(x => d.append(h('p', 'o-p ex-intro', rich(x.html))));
@@ -429,7 +632,7 @@ function renderExercises(b, ctx) {
     if (PRINT()) { if (a) ctx.answers.push({ label: `${t('exercises')} ${b.set} (${x.n})`, html: rich(a.html.replace(/^\(\d+\)\s*/, '')) }); }
     else {
       const box = h('div', 'ex-work');
-      if (item) box.append(answerRow({ key: `${ctx.lesson.id}:ex-${b.set}-${x.n}`, lesson: ctx.lesson, answer: item.answer, check: item.check, placeholder: item.placeholder }));
+      if (item) box.append(answerRow({ key: `${ctx.lesson.id}:ex-${b.set}-${x.n}`, lesson: ctx.lesson, answer: item.answer, check: item.check, keys: item.keys, placeholder: item.placeholder }));
       if (item && item.hint) box.append(revealer(t('hint'), t('hint'), rich(item.hint)));
       if (a) box.append(revealer(t('thompsonAnswer'), t('hideAnswer'), rich(a.html.replace(/^\(\d+\)\s*/, ''))));
       li.append(box);
@@ -548,6 +751,19 @@ function widgetAPI(el, own, paint = true) {
       },
     };
   };
+  api.toggle = (f, { options, value, onChange }) => {
+    const g = h('div', 'fig-tog');
+    const btns = options.map(([v, icon, title]) => {
+      const b = h('button', '', icon); b.type = 'button';
+      b.title = L(title); b.setAttribute('aria-label', L(title));
+      b.onclick = () => { set(v); if (onChange) onChange(v); };
+      g.append(b); return [v, b];
+    });
+    const set = v => btns.forEach(([x, b]) => { b.classList.toggle('on', x === v); b.setAttribute('aria-pressed', x === v); });
+    set(value);
+    f.box.append(g);
+    return { set };
+  };
   api.readout = parent => { const r = h('div', 'readout'); parent.append(r); return r; };
   api.line = (g, a, b, color, w = 2, dash) => { g.strokeStyle = color; g.lineWidth = w; g.setLineDash(dash || []); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.setLineDash([]); };
   api.arrow = (g, a, b, color, w = 2) => {
@@ -568,18 +784,18 @@ function widgetAPI(el, own, paint = true) {
   api.circle = (g, c, r, stroke, fill, w = 2) => { g.beginPath(); g.arc(c[0], c[1], r, 0, Math.PI * 2); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = w; g.stroke(); } };
   api.knob = (g, p, color, hot = 0) => {
     if (hot > 0.01) api.circle(g, p, 9 + 7 * hot, null, color.replace('rgb(', 'rgba(').replace(')', `, ${0.16 * hot})`));
-    api.circle(g, p, 7 + hot, css('--card'), color, 2.5);
+    api.circle(g, p, 5.5 + hot, css('--bg'), color, 2);
   };
   api.text = (g, s, x, y, color, align = 'left', size = 13, weight = 500) => {
     g.font = `${weight} ${size}px -apple-system, "Segoe UI", system-ui, sans-serif`;
     g.textAlign = align; g.textBaseline = 'middle';
-    g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = css('--panel'); g.strokeText(s, x, y);
+    g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = css('--bg'); g.strokeText(s, x, y);
     g.fillStyle = color; g.fillText(s, x, y);
   };
   api.label = (g, s, x, y, color, align = 'center', size = 15) => {
     g.font = `italic ${size}px "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif`;
     g.textAlign = align; g.textBaseline = 'middle';
-    g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = css('--panel'); g.strokeText(s, x, y);
+    g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = css('--bg'); g.strokeText(s, x, y);
     g.fillStyle = color; g.fillText(s, x, y);
   };
   api.alpha = (color, a) => color.startsWith('rgba') ? color.replace(/[\d.]+\)$/, a + ')') : color.replace('rgb(', 'rgba(').replace(')', `, ${a})`);
@@ -604,20 +820,21 @@ function widgetAPI(el, own, paint = true) {
       grid(g, go = {}) {
         const step = (a, b, n) => { const raw = (b - a) / n, m = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(k => k * m).find(k => k >= raw); };
         const sx = go.dx || step(x0, x1, 6), sy = go.dy || step(y0, y1, 5);
-        g.lineWidth = 1; g.strokeStyle = css('--line');
-        g.beginPath();
-        for (let x = Math.ceil(x0 / sx) * sx; x <= x1 + 1e-9; x += sx) { g.moveTo(P.X(x), pad.t); g.lineTo(P.X(x), pad.t + H); }
-        for (let y = Math.ceil(y0 / sy) * sy; y <= y1 + 1e-9; y += sy) { g.moveTo(pad.l, P.Y(y)); g.lineTo(pad.l + W, P.Y(y)); }
-        g.stroke();
-        g.strokeStyle = css('--mute'); g.lineWidth = 1.2; g.beginPath();
-        if (y0 <= 0 && y1 >= 0) { g.moveTo(pad.l, P.Y(0)); g.lineTo(pad.l + W, P.Y(0)); }
-        if (x0 <= 0 && x1 >= 0) { g.moveTo(P.X(0), pad.t); g.lineTo(P.X(0), pad.t + H); }
-        g.stroke();
+        const ink = css('--ink'), mute = css('--mute');
+        const ay = y0 <= 0 && y1 >= 0 ? P.Y(0) : pad.t + H, ax = x0 <= 0 && x1 >= 0 ? P.X(0) : pad.l;
+        const ex = pad.l + W + Math.min(12, pad.r - 2), ey = pad.t - Math.min(10, pad.t - 2);
+        api.arrow(g, [pad.l - 4, ay], [ex, ay], ink, 1);
+        api.arrow(g, [ax, pad.t + H + 4], [ax, ey], ink, 1);
         const fmt = v => Math.abs(v) < 1e-9 ? '0' : +v.toFixed(4) + '';
-        for (let x = Math.ceil(x0 / sx) * sx; x <= x1 + 1e-9; x += sx) api.text(g, fmt(x), P.X(x), pad.t + H + 14, css('--mute'), 'center', 11.5, 400);
-        for (let y = Math.ceil(y0 / sy) * sy; y <= y1 + 1e-9; y += sy) api.text(g, fmt(y), pad.l - 7, P.Y(y), css('--mute'), 'right', 11.5, 400);
-        if (go.xl) api.label(g, go.xl, pad.l + W - 4, pad.t + H - 12, css('--mute'), 'right', 14);
-        if (go.yl) api.label(g, go.yl, pad.l + 10, pad.t + 10, css('--mute'), 'left', 14);
+        g.strokeStyle = ink; g.lineWidth = 1; g.beginPath();
+        for (let x = Math.ceil(x0 / sx) * sx; x <= x1 + 1e-9; x += sx) { g.moveTo(P.X(x), ay); g.lineTo(P.X(x), ay + 4); }
+        for (let y = Math.ceil(y0 / sy) * sy; y <= y1 + 1e-9; y += sy) { g.moveTo(ax, P.Y(y)); g.lineTo(ax - 4, P.Y(y)); }
+        g.stroke();
+        for (let x = Math.ceil(x0 / sx) * sx; x <= x1 + 1e-9; x += sx) if (Math.abs(x) > 1e-9 || ax !== P.X(0)) api.text(g, fmt(x), P.X(x), ay + 14, mute, 'center', 11.5, 400);
+        for (let y = Math.ceil(y0 / sy) * sy; y <= y1 + 1e-9; y += sy) if (Math.abs(y) > 1e-9 || ay !== P.Y(0)) api.text(g, fmt(y), ax - 8, P.Y(y), mute, 'right', 11.5, 400);
+        if (ax === P.X(0) && ay === P.Y(0)) api.text(g, '0', ax - 8, ay + 12, mute, 'right', 11.5, 400);
+        if (go.xl) api.label(g, go.xl, ex - 2, ay - 12, ink, 'right', 15);
+        if (go.yl) api.label(g, go.yl, ax + 10, ey + 6, ink, 'left', 15);
       },
       curve(g, fn, color, w = 2.5, from = x0, to = x1) {
         g.strokeStyle = color; g.lineWidth = w; g.lineJoin = 'round'; g.beginPath();
@@ -655,16 +872,16 @@ function widgetAPI(el, own, paint = true) {
 function renderWidget(b) {
   const d = h('figure', 'b-widget');
   if (b.figs) d.dataset.fig = b.figs[0];
-  const head = h('div', 'w-head');
   const paint = b.colors !== false;
-  head.append(h('div', 'w-title', b.title ? rich(b.title, paint) : ''));
-  const bReset = h('button', 'w-reset', t('reset'));
-  bReset.type = 'button'; bReset.title = t('resetTitle');
-  head.append(bReset);
-  d.append(head);
   const el = h('div', 'w-body');
   d.append(el);
-  if (b.caption) d.append(h('figcaption', '', rich(b.caption, paint)));
+  const cap = h('figcaption', 'w-cap');
+  const lab = b.figs ? `<span class="w-lab">${t('figure')} ${b.figs.map(x => x.slice(1)).join(', ')}</span>` : '';
+  cap.append(h('div', 'w-text', `${lab}${b.title ? `<span class="w-title">${rich(b.title, paint)}${b.caption && !/[.?!:]$/.test(L(b.title).trim()) ? '.' : ''}</span>` : ''}${b.caption ? ` ${rich(b.caption, paint)}` : ''}`));
+  const bReset = h('button', 'w-reset', t('reset'));
+  bReset.type = 'button'; bReset.title = t('resetTitle');
+  cap.append(bReset);
+  d.append(cap);
   let mine = [];
   const stopMine = () => { mine.forEach(fn => { try { fn(); } catch (e) {} }); mine = []; };
   onDispose(stopMine);
@@ -832,6 +1049,7 @@ function renderBlocks(l, s, ctx) {
         case 'steps': el = renderSteps(b); break;
         case 'quiz': el = PRINT() ? null : renderQuiz(b, ctx, i); break;
         case 'check': el = renderCheck(b, ctx, i); break;
+        case 'build': el = renderBuild(b, ctx, i); break;
         case 'exercises': el = renderExercises(b, ctx); break;
         case 'widget': el = (PRINT() && b.print === false) ? null : renderWidget(b); break;
         default: el = h('div', 'cl bad', 'Unknown block type: ' + esc(b.type));
@@ -848,8 +1066,7 @@ function showLesson(id) {
   if (store.last !== l.id) { store.last = l.id; save(); }
   mainEl.innerHTML = '';
   const s = h('article', 'lesson');
-  s.append(h('div', 'l-kicker', l.label ? `${t('chapter')} ${l.label}` : esc(L(l.part))));
-  s.append(h('h1', '', esc(L(l.title))));
+  s.append(h('header', 'l-head', `${l.label ? `<div class="l-num"><span>${t('chapter')}</span>${l.label}</div>` : `<div class="l-kicker">${esc(L(l.part))}</div>`}<h1>${esc(L(l.title))}</h1>`));
   const ctx = { lesson: l, cursor: 0, seenTerms: new Set(), answers: [] };
   renderBlocks(l, s, ctx);
   const nav = h('div', 'l-nav');

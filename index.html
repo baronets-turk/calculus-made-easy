@@ -11,14 +11,15 @@
 
 </style>
 <style>
-/* VOICE Thompson's 1914 book, read on a desk lamp evening: his text as printed paper, our additions as instruments laid beside it
-   COLOUR paper / ink; x blue, the little bit dx orange, y violet, dy green; ok green, bad red
-   TYPE serif for Thompson, system sans for everything we added, KaTeX for formulas (all inlined, offline)
+/* VOICE a modern calculus textbook: white page, black text, figures drawn on the page, a wide margin for notes
+   COLOUR one blue for structure (headings, figure labels, curves, the quantities x and y in figures), one magenta for what to look at (dx, dy, examples); x and y in formulas stay black
+   TYPE serif for reading, small bold sans for labels, KaTeX for formulas (all inlined, offline)
    MOTION gentle: hovered parts ease ~240 ms, a few pixels, nothing moves by itself */
 :root{color-scheme:light dark;
---bg:light-dark(#fbfaf6,#0f1013);--ink:light-dark(#1a1916,#ebe8e1);--mute:light-dark(#66635c,#9c9a93);--line:light-dark(#e4e1d8,#27282d);
---panel:light-dark(#f3f1ea,#17181c);--card:light-dark(#ffffff,#141519);--paper:light-dark(#fffdf8,#121316);
---x:light-dark(#2350f0,#7d97ff);--dx:light-dark(#e2531c,#ff7a45);--y:light-dark(#7a3fd1,#b994ff);--dy:light-dark(#0b8a6a,#3fd0a6);--area:light-dark(#c98a12,#f2b84b);
+--bg:light-dark(#ffffff,#111214);--ink:light-dark(#1b1b1d,#e9e8e4);--mute:light-dark(#6b6b70,#9b9a96);--line:light-dark(#e2e2e4,#2a2b30);
+--panel:light-dark(#f4f5f6,#191a1e);--card:light-dark(#ffffff,#16171a);--paper:light-dark(#ffffff,#131417);
+--accent:light-dark(#0f7cc0,#5bb4ec);--hot:light-dark(#d01c5c,#ff6f9e);
+--x:var(--accent);--dx:var(--hot);--y:var(--accent);--dy:var(--hot);--area:var(--accent);
 --ok:light-dark(#0e8a4a,#3fd089);--bad:light-dark(#c62f2f,#ff6b6b);
 --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,system-ui,sans-serif;
 --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
@@ -28,7 +29,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
-a{color:var(--x)}
+a{color:var(--accent)}
 h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.15;margin:0}
 .mute{color:var(--mute)}
 .katex{font-size:1.06em}
@@ -84,10 +85,10 @@ h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.15;margin:0}
 .epi p{margin:0;font-size:clamp(20px,2.2vw,26px);line-height:1.3;font-style:italic}
 .epi cite{display:block;margin-top:8px;color:var(--mute);font-size:15px;font-style:normal;font-variant:small-caps;letter-spacing:.04em}
 .hero-stage{max-width:1180px;margin:0 auto}
-.hero-stage .fig{background:var(--card);border:1px solid var(--line)}
+.hero-stage .fig{background:var(--card)}
 .hero-cap{color:var(--mute);font-size:14.5px;margin:10px 2px 0}
 .nw{white-space:nowrap}
-.c-x{color:var(--x)}.c-dx{color:var(--dx)}.c-y{color:var(--y)}.c-dy{color:var(--dy)}
+.c-x,.c-y{color:inherit}.c-dx{color:var(--dx)}.c-dy{color:var(--dy)}
 .home-sec{max-width:1180px;margin:0 auto;padding:clamp(28px,4vw,48px) max(4vw,16px) 0}
 .home-sec h2{font:600 clamp(26px,3vw,34px) var(--serif);margin-bottom:16px}
 .map-part{margin-bottom:22px}
@@ -105,9 +106,12 @@ h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.15;margin:0}
 /* chapter */
 .lesson{max-width:1080px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px) 80px}
 .l-kicker{font:italic 17px var(--serif);color:var(--mute);margin-bottom:6px}
-.lesson h1{font:600 clamp(32px,4.6vw,50px)/1.08 var(--serif);letter-spacing:-.02em;max-width:22ch;margin-bottom:22px}
-.co-k{font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--mute);margin-bottom:4px}
-.b-h{font:600 clamp(23px,2.8vw,29px) var(--serif);margin:44px 0 12px;scroll-margin-top:70px;max-width:760px}
+.l-head{margin-bottom:34px}
+.l-num{font:300 clamp(64px,8vw,96px)/.9 var(--serif);color:color-mix(in srgb,var(--ink) 38%,var(--bg));font-variant-numeric:lining-nums;margin-bottom:8px}
+.l-num span{display:block;font:700 11.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.lesson h1{font:400 clamp(32px,4.4vw,46px)/1.1 var(--serif);letter-spacing:-.015em;color:var(--accent);max-width:22ch;margin:0}
+.co-k{font:700 12px/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--hot);margin-bottom:8px}
+.b-h{font:600 clamp(20px,2.2vw,23px)/1.25 var(--sans);letter-spacing:-.01em;margin:48px 0 16px;padding-bottom:7px;border-bottom:1px solid var(--line);scroll-margin-top:70px}
 .prose{max-width:68ch}
 .prose p{margin:0 0 12px}
 .prose ul,.prose ol{margin:0 0 12px;padding-left:22px}
@@ -117,19 +121,19 @@ h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.15;margin:0}
 /* Thompson's text */
 .o-text{font:18.5px/1.68 var(--serif);max-width:66ch;position:relative;hanging-punctuation:first}
 .o-text::after{content:"";display:table;clear:both}
-.o-text .katex{font-family:var(--serif);font-size:1em}
-.o-text .katex .mathnormal{font-family:var(--serif);font-style:italic}
-.o-text .katex-display{margin:.9em 0 1.05em;padding:.6em .8em;background:color-mix(in srgb,var(--ink) 3.5%,transparent);border-radius:8px}
+.lesson .katex,.print .katex{font-family:var(--serif);font-size:1em}
+.lesson .katex .mathnormal,.print .katex .mathnormal{font-family:var(--serif);font-style:italic}
+.o-text .katex-display{margin:.95em 0 1.1em}
 .d-text{display:block;margin:.2em 0}
-.o-key{margin:1.4em 0 1.5em;padding:.75em 1.1em .85em;background:color-mix(in srgb,var(--area) 8%,var(--card));border:1px solid color-mix(in srgb,var(--area) 38%,transparent);border-left:3px solid var(--area);border-radius:4px 10px 10px 4px}
-.o-key .katex-display{background:none;padding:0;margin:.35em 0 .1em;font-size:1.18em}
-.o-key-l{display:block;font:600 11.5px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:color-mix(in srgb,var(--area) 72%,var(--ink))}
+.o-key{margin:1.5em 0 1.6em;padding:.8em 1.2em .9em;border:1px solid var(--accent)}
+.o-key .katex-display{margin:.35em 0 .1em;font-size:1.15em}
+.o-key-l{display:block;font:700 11.5px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
 .o-key-t{margin:.45em 0 0}
 .o-p{margin:0 0 .75em}
 .o-num{position:relative}
-.o-n{font:600 1em/1 var(--serif);font-variant-numeric:lining-nums;color:var(--dx);margin-right:.4em}
-@media(min-width:900px){.o-n{position:absolute;right:100%;top:.36em;margin-right:1em;font-size:1.15em}.o-n::after{content:"";position:absolute;right:-.45em;top:.02em;width:1px;height:.95em;background:color-mix(in srgb,var(--dx) 40%,transparent)}}
-.o-h{font:600 21px var(--serif);margin:1.6em 0 .5em;letter-spacing:-.01em}
+.o-n{font:700 .8em/1 var(--sans);font-variant-numeric:lining-nums;color:var(--hot);margin-right:.5em}
+@media(min-width:900px){.o-n{position:absolute;right:100%;top:.5em;margin-right:1.1em;font-size:.95em}}
+.o-h{font:600 18px/1.3 var(--sans);color:var(--accent);margin:1.8em 0 .55em;letter-spacing:-.005em}
 .o-fn{font-size:15px;line-height:1.55;color:var(--mute);border-top:1px solid var(--line);padding-top:6px;margin:.4em 0 1em;max-width:58ch}
 .o-verse{font:italic 17.5px/1.6 var(--serif);white-space:pre;margin:.6em 0 1em 2em;overflow-x:auto}
 .o-table{margin:.6em 0 1em;overflow-x:auto}
@@ -146,20 +150,19 @@ h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.15;margin:0}
 .o-missing{padding:30px;border:1px dashed var(--line);color:var(--mute);font:13px var(--mono)}
 .flash{animation:flash 1.4s ease-out}
 @keyframes flash{0%{box-shadow:0 0 0 4px color-mix(in srgb,var(--dx) 60%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
-.figref{font:inherit;color:var(--x);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
-.term{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:help;border-bottom:1.5px dotted color-mix(in srgb,var(--y) 70%,transparent);text-decoration:none;transition:color .2s}
-.term:hover{color:var(--y)}
+.figref{font:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.term{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:help;border-bottom:1.5px dotted color-mix(in srgb,var(--accent) 60%,transparent);text-decoration:none;transition:color .2s}
+.term:hover{color:var(--accent)}
 .pop{position:absolute;z-index:60;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:14.5px/1.55 var(--sans);box-shadow:0 12px 40px rgba(0,0,0,.18);animation:popin .18s ease-out}
 @keyframes popin{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
-.pop b{display:block;margin-bottom:4px;color:var(--y)}
+.pop b{display:block;margin-bottom:4px;color:var(--accent)}
 .pop a{display:block;margin-top:8px;font-size:13px}
 
 /* margin note: something that changed since 1914 */
-.mnote{font:14px/1.5 var(--sans);color:var(--mute);border-left:2px solid var(--area);padding:2px 0 2px 12px;margin:.3em 0 .9em}
+.mnote{font:13.5px/1.5 var(--sans);color:var(--mute);border-left:2px solid var(--accent);padding:2px 0 2px 12px;margin:.3em 0 .9em}
 .mnote p{margin:0 0 6px}
-@media(min-width:1520px){.mnote{float:right;clear:right;width:230px;margin:.35em -262px 1em 32px}}
 
-.b-callout{margin:18px 0;border-radius:12px;padding:14px 18px;max-width:780px;border:1px solid var(--line);background:var(--card)}
+.b-callout{margin:18px 0;padding:14px 18px;border:1px solid var(--accent)}
 .b-callout .co-t{font-weight:600;margin-bottom:4px}
 .b-callout .prose{max-width:none}
 .b-callout .prose p:last-child{margin-bottom:0}
@@ -168,10 +171,10 @@ h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.15;margin:0}
 .b-table th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px 14px 8px 0}
 .b-table td{border-bottom:1px solid var(--line);padding:8px 14px 8px 0;vertical-align:top}
 .cap{color:var(--mute);font-size:14px;padding-top:8px}
-.b-recap{margin:30px 0 10px;border-radius:12px;padding:16px 20px;background:color-mix(in srgb,var(--x) 6%,var(--card));border:1px solid color-mix(in srgb,var(--x) 26%,var(--line));max-width:780px}
+.b-recap{margin:30px 0 10px;padding:16px 20px;border:1px solid var(--accent)}
 .b-recap ul{margin:4px 0 0;padding-left:20px}
-.b-recap .co-k{color:var(--x)}
-.b-steps{margin:20px 0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;max-width:820px}
+.b-recap .co-k{color:var(--accent)}
+.b-steps{margin:20px 0;border:1px solid var(--line);overflow:hidden}
 .st-title{font-weight:600;padding:14px 18px 0}
 .st-nav{display:flex;gap:6px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line)}
 .st-pill{font:500 13.5px var(--sans);color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 6px;cursor:pointer;display:flex;gap:7px;align-items:center}
@@ -183,8 +186,8 @@ h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.15;margin:0}
 .st-foot{display:flex;justify-content:space-between;padding:0 18px 14px}
 
 /* questions */
-.b-quiz,.b-check{margin:22px 0;border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--card);max-width:780px}
-.b-quiz.solved{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--card))}
+.b-quiz,.b-check{margin:30px 0;border-top:1px solid var(--line);padding:14px 0 4px}
+.b-quiz.solved{border-top-color:var(--ok)}
 .b-quiz.solved>.co-k{color:var(--ok)}
 .b-quiz.solved>.co-k::before{content:"✓ "}
 .b-quiz .q,.b-check .q{font-weight:500;margin-bottom:10px}
@@ -203,57 +206,120 @@ h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.15;margin:0}
 .ok{color:var(--ok)}
 .bad{color:var(--bad)}
 .ans{margin-top:6px}
-.ans-line{display:flex;gap:8px;max-width:520px}
-.ans-in{flex:1;font:16px var(--mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 11px;min-height:38px;transition:border-color .2s,box-shadow .2s}
-.ans-in:focus{outline:none;border-color:var(--x);box-shadow:0 0 0 3px color-mix(in srgb,var(--x) 16%,transparent)}
-.ans.ok .ans-in{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 6%,var(--bg))}
-.ans.bad .ans-in{border-color:var(--bad);animation:nudge .3s ease-out}
+.ans-line{display:flex;gap:8px;align-items:stretch}
+.ans-line .me-field{flex:1;min-width:0}
+.ans-line>.btn{align-self:center;height:50px;padding:0 18px;border-radius:6px}
+.ans-line .me-field{min-height:50px;padding:6px 14px;font-size:21px}
+.ans .me-keys{display:none}
+.ans.active .me-keys{display:flex}
+.ans.active .me-keys.pad{display:grid}
+.ans.ok .me-field{border-color:var(--ok);color:var(--ink)}
+.ans.ok .me-keys,.ans.ok .bd-under{color:var(--ink)}
+.ans.miss .me-field{border-color:var(--bad);animation:nudge .3s ease-out}
+.ans .bd-under:has(.bd-val:empty):not(:has(.bd-help)){display:none}
 @keyframes nudge{0%,100%{transform:none}35%{transform:translateX(-3px)}70%{transform:translateX(2px)}}
-.ans-prev{min-height:0;font-size:15px;margin-top:6px}
-.ans-prev:empty{display:none}
 .ans-msg{font-size:15px;margin-top:4px}
 .ans-msg:empty{display:none}
 .reveal{margin-top:8px;font-size:15px}
 .reveal-body{margin-top:6px;padding:8px 12px;background:var(--panel);border-radius:8px;max-width:520px}
 .reveal-body p:last-child{margin-bottom:0}
+.me-field{position:relative;display:flex;align-items:center;min-height:66px;padding:12px 16px;border:1px solid var(--line);border-radius:6px;font:23px/1.3 var(--serif);cursor:text;overflow-x:auto;transition:border-color .2s,box-shadow .2s}
+.me-field.focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+.me-ta{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;resize:none;font-size:16px}
+.me-view{display:inline-flex;align-items:center;min-height:1.3em}
+.me-ph{font:15px/1 var(--sans);color:var(--mute)}
+.me-row{display:inline-block;white-space:nowrap;vertical-align:baseline}
+.me-row.empty{position:relative;min-width:.7em;height:1em;vertical-align:-.14em}
+.me-row.empty::before{content:"";position:absolute;inset:.1em .06em;border-radius:3px;background:color-mix(in srgb,var(--mute) 20%,transparent)}
+.me-row.empty.here::before{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.me-row.empty>.me-cur{position:absolute;left:50%;top:.14em;height:.72em;margin:0}
+.me-root.empty{min-width:2px}
+.me-root.empty::before{display:none}
+.me-c{display:inline-block}
+.me-op{padding:0 .2em}
+.me-sqrt{display:inline-flex;align-items:stretch;vertical-align:bottom;margin:0 .05em}
+.me-rad{width:.62em;height:auto;flex:none;overflow:visible}
+.me-rad path{fill:none;stroke:currentColor;stroke-width:1.5px;stroke-linejoin:miter;vector-effect:non-scaling-stroke}
+.me-under{border-top:1.5px solid currentColor;padding:.1em .12em .02em .08em}
+.me-under.empty{border-top-style:solid}
+.me-sup{display:inline-block;font-size:.66em;vertical-align:.72em;margin-left:.03em}
+.me-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;font-size:.88em}
+.me-num{border-bottom:1.5px solid currentColor;padding:0 .2em .06em;text-align:center}
+.me-den{padding:.06em .2em 0;text-align:center}
+.me-frac .me-row{min-width:.9em}
+.me-cur{display:inline-block;width:0;height:1.05em;border-left:1.5px solid var(--accent);margin:0 -.75px;vertical-align:-.18em;animation:blink 1.06s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.me-keys{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.me-key{display:inline-flex;align-items:center;justify-content:center;min-width:46px;min-height:44px;padding:4px 10px;font:20px/1 var(--serif);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;cursor:pointer;transition:border-color .2s,transform .2s}
+.me-key:hover{border-color:var(--accent);transform:translateY(-1px)}
+.me-key.nav{font:600 18px var(--sans);color:var(--ink)}
+.me-key.arrow{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 7%,var(--bg))}
+.me-key.arrow:hover{background:color-mix(in srgb,var(--accent) 14%,var(--bg))}
+.me-key.arrow.first{margin-left:10px}
+.me-keys.pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:420px}
+.me-keys.pad .me-key{min-width:0;min-height:48px}
+.me-keys.pad .me-key.arrow.first{margin-left:0}
+.me-keys.pad .me-key.digit{font:500 21px var(--sans);background:color-mix(in srgb,var(--ink) 4%,var(--bg))}
+.me-key[data-k=kbd]{font-size:26px}
+.me-key.on{color:var(--bg);background:var(--accent);border-color:var(--accent)}
+.me-key{min-width:40px;padding:4px 4px}
+.me-keys{gap:5px}
+.me-key.arrow.first{margin-left:6px}
+.me-ico{display:block;width:30px;height:27px;overflow:visible}
+.me-ico .ln{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.me-ico .bx{fill:color-mix(in srgb,var(--mute) 26%,transparent);stroke:none}
+.me-ico .tx{font:italic 12px var(--serif);fill:currentColor}
+.bd-val{min-height:1.6em;margin:6px 0 0;font:15px var(--sans);color:var(--mute);font-variant-numeric:tabular-nums}
+.bd-val b{color:var(--ink)}
+.bd-under{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:6px}
+.bd-under .bd-val{margin:0}
+.bd-help{display:flex;gap:14px;font:12.5px var(--sans);color:var(--mute);opacity:0;transition:opacity .2s}
+.ans:has(.me-field.focus) .bd-help{opacity:1}
+.bd-help kbd{font:12px var(--mono);color:var(--ink);padding:0 4px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
 .b-ex{margin-top:20px}
-.ex-help{font-size:14px;color:var(--mute);max-width:68ch;margin:0 0 14px}
 .ex-intro,.ex-outro{font:18px/1.6 var(--serif)}
-.ex-list{list-style:none;padding:0;margin:0;display:grid;gap:10px;max-width:780px}
-.ex-item{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:4px 10px;align-items:baseline;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);transition:border-color .3s}
-.ex-item:has(.ans.ok){border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
-.ex-n{font:italic 17px var(--serif);color:var(--mute)}
+.ex-list{list-style:none;padding:0;margin:0;display:grid;gap:0}
+.ex-item{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:4px 10px;align-items:baseline;border-bottom:1px solid var(--line);padding:14px 0;transition:border-color .3s}
+.ex-item:has(.ans.ok){border-bottom-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.ex-n{font:700 14px var(--sans);color:var(--accent)}
 .ex-q{font:18.5px var(--serif);margin:0}
 .ex-work{grid-column:2}
 
 /* figures you can move */
-.b-widget{margin:26px 0;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px;overflow:hidden;max-width:900px}
-.w-head{display:flex;align-items:flex-start;gap:10px;margin:2px 4px 10px}
-.w-title{font-weight:600;flex:1}
-.w-reset{flex:none;font:inherit;font-size:13px;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:999px;padding:2px 11px;cursor:pointer;transition:color .2s,border-color .2s}
-.w-reset:hover{color:var(--ink);border-color:var(--mute)}
-.b-widget>figcaption{color:var(--mute);font-size:14.5px;margin:10px 4px 0;line-height:1.5;max-width:72ch}
-.fig{position:relative;border-radius:10px;background:var(--panel);overflow:hidden}
+.b-widget{margin:36px 0 40px}
+.w-cap{display:flex;align-items:baseline;gap:20px;margin:14px 0 0;font:15.5px/1.55 var(--serif);color:var(--ink)}
+.w-text{flex:1;max-width:68ch}
+.w-lab{font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-right:.7em}
+.w-title{font-weight:600}
+.w-reset{flex:none;font:13px var(--sans);color:var(--mute);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;transition:color .2s}
+.w-reset:hover{color:var(--ink)}
+.fig{position:relative;overflow:hidden}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .fig,.ctl label,.ctl button,input[type=range]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
-.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end;margin-top:12px;font-size:14px;color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:flex-end;margin-top:12px;font-size:13.5px;color:var(--mute)}
 .ctl-s{display:flex;flex-direction:column;min-width:170px;flex:1 1 170px;max-width:320px}
 .ctl-top{display:flex;justify-content:space-between;gap:10px}
 .ctl-top b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-.ctl input[type=range]{width:100%;accent-color:var(--dx);margin:6px 0 2px}
-.ctl-c{display:flex;align-items:center;gap:8px;min-height:36px}
-.ctl-c input{accent-color:var(--dx);width:17px;height:17px}
+.ctl input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 2px}
+.ctl-c{display:flex;align-items:center;gap:8px;min-height:32px}
+.ctl-c input{accent-color:var(--accent);width:16px;height:16px}
 .ctl-seg{display:flex;flex-direction:column;gap:4px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--bg)}
-.seg button{font:inherit;font-size:14px;padding:6px 12px;border:0;background:transparent;color:var(--mute);cursor:pointer;transition:background .2s,color .2s}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--bg)}
+.seg button{font:inherit;font-size:13.5px;padding:5px 11px;border:0;background:transparent;color:var(--mute);cursor:pointer;transition:background .2s,color .2s}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button:hover{color:var(--ink)}
-.seg button.on{background:var(--ink);color:var(--bg)}
-.readout{margin-top:12px;font-size:15px;line-height:1.7;background:var(--panel);border-radius:9px;padding:10px 14px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.seg button.on{background:var(--accent);color:#fff}
+.fig-tog{position:absolute;top:6px;right:6px;display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--bg);z-index:1}
+.fig-tog button{display:flex;align-items:center;justify-content:center;width:34px;height:30px;padding:0;border:0;background:transparent;color:var(--mute);cursor:pointer;transition:background .2s,color .2s}
+.fig-tog button+button{border-left:1px solid var(--line)}
+.fig-tog button:hover{color:var(--ink)}
+.fig-tog button.on{background:var(--accent);color:#fff}
+.fig-tog svg{width:18px;height:18px;display:block}
+.readout{margin-top:12px;font-size:14.5px;line-height:1.7;padding:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .readout .katex{font-size:1em}
 .cl.bad{color:var(--bad);font-family:var(--mono);font-size:13px}
-.num-table{overflow-x:auto;background:var(--panel);border-radius:10px;padding:10px 14px}
+.num-table{overflow-x:auto;padding:4px 0}
 .num-table table{border-collapse:collapse;width:100%;font-size:15px}
 .num-table th{text-align:right;font-weight:400;padding:4px 10px;border-bottom:1px solid var(--line)}
 .num-table td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);transition:background .2s}
@@ -275,6 +341,18 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .lesson{--col:680px;--wide:900px}
 .lesson.lesson>*{margin-left:auto;margin-right:auto;max-width:var(--col)}
 .lesson.lesson>.b-widget{max-width:var(--wide)}
+@media(max-width:1319px){body:not(.print) .o-text{display:flex;flex-direction:column}}
+@media(min-width:1320px){
+  .lesson{--m:210px;--gap:40px;--col:650px;max-width:calc(900px + 2 * max(4vw,16px))}
+  .lesson.lesson>*{margin-left:calc(var(--m) + var(--gap));margin-right:0}
+  .lesson.lesson>.b-widget,.lesson.lesson>.b-h,.lesson.lesson>.l-nav{margin-left:0;max-width:none}
+  .lesson.lesson>.l-head{margin-left:0;max-width:none;display:grid;grid-template-columns:var(--m) minmax(0,1fr);gap:var(--gap);align-items:end}
+  .l-head .l-num{text-align:right;margin:0}
+  .l-head .l-kicker,.l-head h1{grid-column:2}
+  .lesson.lesson>.b-widget .w-cap,.lesson.lesson>.b-widget .w-body>:not(.fig){margin-left:calc(var(--m) + var(--gap))}
+  .o-fn{float:left;clear:left;width:var(--m);margin:.45em 0 1em calc(-1 * (var(--m) + var(--gap)));border:0;padding:0;font-size:13.5px;line-height:1.5;text-align:right}
+  .mnote{float:left;clear:left;width:var(--m);margin:.35em 0 1em calc(-1 * (var(--m) + var(--gap)));border:0;padding:0;font-size:13px;text-align:right}
+}
 .toast{position:fixed;right:20px;bottom:20px;z-index:80;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;transform:translateY(20px);opacity:0;transition:.3s;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .toast.in{transform:none;opacity:1}
 .toast.big{background:var(--ok);color:#fff;font-size:17px}
@@ -285,7 +363,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 @page:left{margin-left:.7in;margin-right:.85in;@top-left{font:italic 9pt "Iowan Old Style",Palatino,Georgia,serif;color:#666}}
 @page:right{@top-right{font:italic 9pt "Iowan Old Style",Palatino,Georgia,serif;color:#666}}
 @page front{@bottom-center{content:none}}
-body.print{background:#fff;color:#111;font:10.5pt/1.5 var(--serif);--bg:#fff;--ink:#111;--mute:#555;--line:#d6d3cb;--panel:#fff;--card:#fff;--paper:#fff;--x:#2350f0;--dx:#d4501c;--y:#7a3fd1;--dy:#0b8a6a;--area:#b47a0e;--ok:#111;--bad:#111}
+body.print{background:#fff;color:#111;font:10.5pt/1.5 var(--serif);--bg:#fff;--ink:#111;--mute:#555;--line:#d6d3cb;--panel:#fff;--card:#fff;--paper:#fff;--accent:#0f7cc0;--hot:#c8195a;--x:#0f7cc0;--dx:#c8195a;--y:#0f7cc0;--dy:#c8195a;--area:#0f7cc0;--ok:#111;--bad:#111}
 .print .book{max-width:4.45in;margin:0 auto}
 .print .pg-title{page:front;height:7.3in;display:flex;flex-direction:column;justify-content:space-between;text-align:center;break-after:page}
 .print .pg-title h1{font:600 32pt/1.05 var(--serif);letter-spacing:-.01em;margin-top:.6in}
@@ -303,43 +381,40 @@ body.print{background:#fff;color:#111;font:10.5pt/1.5 var(--serif);--bg:#fff;--i
 .print .pg-toc .tp{flex:1;text-align:right;font-variant-numeric:oldstyle-nums;display:flex;gap:4pt}
 .print .pg-toc .tp::before{content:"";flex:1;border-bottom:.6pt dotted #999;transform:translateY(-3pt)}
 .print .pchap{break-before:page}
-.print .pc-num{font:italic 11pt var(--serif);color:#666;text-align:center;margin-top:.55in}
-.print .pc-title{font:600 19pt/1.15 var(--serif);text-align:center;margin:6pt 0 26pt;letter-spacing:-.01em}
+.print .pc-num{font:300 24pt/1 var(--serif);color:#9a9a9a;margin-top:.45in}
+.print .pc-title{font:400 20pt/1.15 var(--serif);color:#0f7cc0;margin:6pt 0 24pt;letter-spacing:-.01em;padding-bottom:8pt;border-bottom:.6pt solid #ccc}
 .print .o-text{font:10.5pt/1.5 var(--serif);max-width:none;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 .print .o-p{margin:0;text-indent:1.3em;orphans:2;widows:2}
 .print .o-h+.o-p,.print .o-p.first,.print .o-text>.o-p:first-child,.print .mnote+.o-p{text-indent:0}
-.print .o-h{font:600 11.5pt var(--serif);text-align:center;margin:14pt 0 6pt;break-after:avoid}
-.print .o-n{position:static;font-size:.95em;margin-right:.35em;color:#b4441a}
+.print .o-h{font:600 10.5pt var(--sans);color:#0f7cc0;margin:14pt 0 5pt;break-after:avoid}
+.print .o-n{position:static;font-size:.85em;margin-right:.45em;color:#c8195a}
 .print .o-n::after{display:none}
 .print .o-num{text-indent:0}
 .print .d-text{text-indent:0;margin:2pt 0}
-.print .o-text .katex-display{margin:5pt 0 6pt;padding:3pt 6pt;background:#f4f2ec;border-radius:3pt;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}
-.print .o-key{margin:9pt 0;padding:5pt 9pt 6pt;background:#fbf4e4;border:.6pt solid #e2c48a;border-left:2pt solid #c98a12;border-radius:2pt 5pt 5pt 2pt;text-indent:0;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.print .o-key .katex-display{background:none;padding:0;margin:2pt 0 0}
-.print .o-key-l{font-size:7pt;color:#8a5d0a}
+.print .o-text .katex-display{margin:6pt 0 7pt;break-inside:avoid}
+.print .o-key{margin:9pt 0;padding:5pt 9pt 6pt;border:.7pt solid #0f7cc0;text-indent:0;break-inside:avoid}
+.print .o-key .katex-display{margin:2pt 0 0}
+.print .o-key-l{font-size:7pt;color:#0f7cc0}
 .print .o-fn{font-size:8.5pt;text-indent:0;color:#444;max-width:none}
 .print .o-verse{font-size:10pt}
 .print .katex{font-size:1em}
 .print .katex-display{margin:6pt 0;overflow:visible}
 .print .term{border:0;color:inherit}
 .print .figref{color:inherit;text-decoration:none}
-.print .mnote{float:none;width:auto;margin:6pt 0;font:8.5pt/1.45 var(--sans);color:#444;border-left:1.5pt solid #b47a0e;padding-left:8pt;break-inside:avoid}
-.print .b-widget{border:0;padding:0;margin:12pt 0;break-inside:avoid;max-width:none;background:none}
-.print .w-head{margin:0 0 4pt;order:2}
-.print .w-title{font:italic 9pt var(--serif);color:#444;text-align:center}
-.print .w-reset,.print .ctl,.print .readout,.print .w-body>.btn{display:none}
-.print .b-widget>figcaption{font:8.5pt/1.45 var(--serif);color:#444;text-align:center;margin:3pt 0 0;max-width:none}
-.print .fig{background:none;border-radius:0}
+.print .mnote{float:none;width:auto;margin:6pt 0;font:8.5pt/1.45 var(--sans);color:#444;border-left:1.5pt solid #0f7cc0;padding-left:8pt;text-align:left;break-inside:avoid}
+.print .b-widget{margin:12pt 0;break-inside:avoid;max-width:none}
+.print .w-reset,.print .ctl,.print .readout,.print .fig-tog,.print .w-body>.btn{display:none}
+.print .w-cap{display:block;font:8.5pt/1.45 var(--serif);color:#222;margin:4pt 0 0;max-width:none}
+.print .w-lab{font-size:7pt}
 .print .fig-img{position:absolute;inset:0;width:100%;height:100%}
-.print .b-h{font:600 12.5pt var(--serif);text-align:center;margin:18pt 0 8pt;break-after:avoid}
-.print .ex-help{display:none}
+.print .b-h{font:600 11.5pt var(--sans);margin:18pt 0 8pt;padding-bottom:3pt;border-bottom:.5pt solid #ccc;break-after:avoid}
 .print .ex-list{display:block;max-width:none}
 .print .ex-item{display:flex;gap:6pt;border:0;padding:0;margin:0 0 4pt;background:none;break-inside:avoid}
 .print .ex-n{font-size:10pt;min-width:2em}
 .print .ex-q,.print .ex-intro,.print .ex-outro{font-size:10.5pt;text-indent:0}
 .print .b-check{border:0;border-top:.5pt solid #bbb;border-radius:0;padding:6pt 0 0;margin:12pt 0;background:none;max-width:none;break-inside:avoid;font-size:9.5pt}
-.print .b-check .co-k{font:600 8pt var(--sans);letter-spacing:.06em;text-transform:uppercase;color:#555}
-.print .b-recap,.print .b-callout,.print .b-steps{border:.5pt solid #bbb;background:none;max-width:none;font-size:9.5pt;break-inside:avoid}
+.print .b-check .co-k{font:700 7.5pt var(--sans);letter-spacing:.07em;text-transform:uppercase;color:#c8195a}
+.print .b-recap,.print .b-callout,.print .b-steps{border:.6pt solid #0f7cc0;max-width:none;font-size:9.5pt;break-inside:avoid}
 .print .pg-answers h3{font:600 11pt var(--serif);margin:12pt 0 4pt}
 .print .pa-list{list-style:none;padding:0;margin:0;font-size:9.5pt}
 .print .pa-list li{margin:0 0 3pt;break-inside:avoid}
@@ -612,11 +687,12 @@ const UI = {
     start: 'Start reading', cont: 'Continue', printBook: 'Book as PDF',
     checkYourself: 'Check yourself', correct: 'Correct.', notQuite: 'Not quite.', thinkAgain: 'Think again, then try another option.', solved: 'Solved.',
     check: 'Check', showAnswer: 'Show the answer', hideAnswer: 'Hide the answer', hint: 'Hint', answer: 'Answer', thompsonAnswer: "Thompson's answer",
-    typeHere: 'Type your answer, e.g. 3x^2', youTyped: 'You typed', right: 'Right!', exercises: 'Exercises', try: 'Try it',
+    right: 'Right!', exercises: 'Exercises', try: 'Try it',
+    keyNames: { sqrt: 'Square root', sq: 'Square', pow: 'Power', frac: 'Fraction', '(': 'Open bracket', ')': 'Close bracket', '+': 'Plus', '-': 'Minus', '*': 'Times', left: 'Move left', right: 'Move right', back: 'Delete', kbd: 'Phone keyboard (for letters)', '.': 'Decimal point' },
+    build: 'Build it', buildEmpty: 'Answer', clear: 'Clear', typeHelp: [['sqrt', '√'], ['^', 'power'], ['/', 'fraction']],
     reset: '↺ Reset', resetTitle: 'Put everything back as it was at the start', failed: 'This figure failed to start: ',
     example: 'Example', back: '← Back', next: 'Next →', figure: 'Figure', answers: 'Answers', blockFailed: 'Block failed: ',
     chComplete: 'Chapter complete.', bookComplete: 'You have finished the book!', onward: 'On to the next one.',
-    typingHelp: 'Write powers with ^, fractions with /, roots as sqrt(x) or x^(1/2). Multiplication signs can be left out: 2ax means 2·a·x.',
     epigraph: 'What one fool can do, another can.', epigraphSrc: '(Ancient Simian Proverb.)',
     fullTitle: 'Being a very-simplest introduction to those beautiful methods of reckoning which are generally called by the terrifying names of the Differential Calculus and the Integral Calculus.',
   },
@@ -629,11 +705,12 @@ const UI = {
     start: 'Начать читать', cont: 'Продолжить', printBook: 'Книга в PDF',
     checkYourself: 'Проверьте себя', correct: 'Верно.', notQuite: 'Не совсем.', thinkAgain: 'Подумайте ещё и выберите другой вариант.', solved: 'Решено.',
     check: 'Проверить', showAnswer: 'Показать ответ', hideAnswer: 'Скрыть ответ', hint: 'Подсказка', answer: 'Ответ', thompsonAnswer: 'Ответ Томпсона',
-    typeHere: 'Введите ответ, например 3x^2', youTyped: 'Вы ввели', right: 'Правильно!', exercises: 'Упражнения', try: 'Попробуйте',
+    right: 'Правильно!', exercises: 'Упражнения', try: 'Попробуйте',
+    keyNames: { sqrt: 'Квадратный корень', sq: 'Квадрат', pow: 'Степень', frac: 'Дробь', '(': 'Открыть скобку', ')': 'Закрыть скобку', '+': 'Плюс', '-': 'Минус', '*': 'Умножить', left: 'Влево', right: 'Вправо', back: 'Удалить', kbd: 'Клавиатура телефона (для букв)', '.': 'Десятичная точка' },
+    build: 'Соберите', buildEmpty: 'Ответ', clear: 'Очистить', typeHelp: [['sqrt', '√'], ['^', 'степень'], ['/', 'дробь']],
     reset: '↺ Сначала', resetTitle: 'Вернуть всё как было в начале', failed: 'Рисунок не запустился: ',
     example: 'Пример', back: '← Назад', next: 'Дальше →', figure: 'Рис.', answers: 'Ответы', blockFailed: 'Блок не отрисовался: ',
     chComplete: 'Глава пройдена.', bookComplete: 'Вы дочитали книгу!', onward: 'Дальше — следующая.',
-    typingHelp: 'Степень пишите через ^, дробь через /, корень как sqrt(x) или x^(1/2). Знак умножения можно опускать: 2ax значит 2·a·x.',
     epigraph: 'Что может сделать один дурак, может и другой.', epigraphSrc: '(Древняя обезьянья пословица.)',
     fullTitle: 'Самое простейшее введение в те прекрасные способы счёта, которые обычно называют устрашающими именами дифференциального и интегрального исчисления.',
   },
@@ -755,7 +832,7 @@ let page = null;
 function requiredKeys(l) {
   const keys = [];
   l.blocks.forEach((b, i) => {
-    if (b.type === 'quiz' || b.type === 'check') keys.push(`${l.id}:${b.id || i}`);
+    if (b.type === 'quiz' || b.type === 'check' || b.type === 'build') keys.push(`${l.id}:${b.id || i}`);
     if (b.type === 'exercises') Object.keys(b.items || {}).forEach(n => keys.push(`${l.id}:ex-${b.set}-${n}`));
   });
   return keys;
@@ -842,8 +919,12 @@ function renderOrig(b, ctx) {
     }
     el.dataset.b = x.id;
     if (x.kind === 'p' && i > start && all[i - 1].kind === 'h') el.classList.add('first');
-    d.append(el);
+    const ref = x.kind === 'fn' && !PRINT() && [...d.children].reverse().find(c => !c.matches('.o-fn,.mnote'));
+    if (ref) { d.insertBefore(el, ref); el.ref = ref; } else d.append(el);
   }
+  const kids = [...d.children];
+  kids.forEach((c, i) => { c.style.order = 2 * i; });
+  kids.forEach(c => { if (c.ref) c.style.order = 2 * kids.indexOf(c.ref) + 1; });
   return d;
 }
 function svgFigure(fg, fig) {
@@ -929,45 +1010,87 @@ function renderQuiz(b, ctx, i) {
 }
 
 /* ---------------- answer input ---------------- */
+const EXPR_MSG_RU = [
+  [/^I can't read the number near “(.*)”$/, 'Не могу прочитать число около «$1»'],
+  [/^I don't know the symbol “(.*)”$/, 'Не знаю символа «$1»'],
+  [/^Type an expression first$/, 'Сначала введите выражение'],
+  [/^The expression ends too early$/, 'Выражение обрывается слишком рано'],
+  [/^A bracket is not closed$/, 'Скобка не закрыта'],
+  [/^(\w+) takes one value$/, '$1 принимает одно значение'],
+  [/^There is a closing bracket without an opening one$/, 'Есть закрывающая скобка без открывающей'],
+  [/^Something is missing before “(.*)”$/, 'Чего-то не хватает перед «$1»'],
+  [/^I could not read the end of the expression$/, 'Не могу прочитать конец выражения'],
+  [/^Your answer uses (\w+), but the answer only needs (.*)$/, 'В вашем ответе есть $1, а ответу нужно только $2'],
+  [/^Your answer uses (\w+), but the answer is a plain number$/, 'В вашем ответе есть $1, а ответ — просто число'],
+  [/^I could not compute your expression$/, 'Не получается вычислить ваше выражение'],
+  [/^Close: the sign is wrong$/, 'Почти: не тот знак'],
+  [/^Not equal to the answer$/, 'Не равно ответу'],
+  [/^I could not test this answer$/, 'Не получается проверить этот ответ'],
+];
+const exprMsg = m => { if (lang !== 'ru') return m; for (const [re, s] of EXPR_MSG_RU) if (re.test(m)) return m.replace(re, s); return m; };
+let activeAnswer = null;
+const BASE_KEYS = ['sqrt', 'sq', 'pow', 'frac', '(', ')', '+', '-', '*', 'left', 'right', 'back'];
+/** An answer field: the maths editor, its buttons (shown while it is the active field), the live value and the check. */
 function answerRow(opt) {
   const row = h('div', 'ans' + (store.done[opt.key] ? ' ok' : ''));
-  const line = h('div', 'ans-line');
-  const inp = h('input', 'ans-in');
-  inp.type = 'text'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('autocapitalize', 'off');
-  inp.placeholder = L(opt.placeholder) || t('typeHere');
-  inp.value = store.typed[opt.key] || '';
-  const go = h('button', 'btn', t('check'));
-  line.append(inp, go);
-  const prev = h('div', 'ans-prev');
-  const msg = h('div', 'ans-msg');
-  row.append(line, prev, msg);
-  const paintPrev = () => {
-    const v = inp.value.trim();
-    if (!v) { prev.innerHTML = ''; return; }
-    const tx = window.Expr.preview(v);
-    prev.innerHTML = tx ? `<span class="mute">${t('youTyped')}</span> ${tex(tx, false)}` : '';
-  };
+  const mkey = opt.key + '#me';
+  let saved = null;
+  try { saved = JSON.parse(store.typed[mkey] || 'null'); } catch (e) {}
+  const val = h('div', 'bd-val'), msg = h('div', 'ans-msg');
+  const paintVal = () => { const v = exprValue(ed.serialize()); val.innerHTML = v === null ? '' : `= <b>${String(+v.toPrecision(6)).replace('-', '−')}</b>`; };
+  const ed = mathEditor(() => { store.typed[mkey] = JSON.stringify(ed.data); save(); row.classList.remove('miss'); msg.innerHTML = ''; paintVal(); }, saved, L(opt.placeholder));
+  const activate = () => { if (activeAnswer && activeAnswer !== row) activeAnswer.classList.remove('active'); activeAnswer = row; row.classList.add('active'); };
+  ed.field.addEventListener('focusin', activate);
+  let pressing = false;
+  ed.field.addEventListener('focusout', () => setTimeout(() => { if (!pressing && !row.contains(document.activeElement)) row.classList.remove('active'); }, 150));
+  let letters = [];
+  try { if (typeof opt.answer === 'string') letters = [...window.Expr.vars(window.Expr.parse(opt.answer))].filter(v => v.length === 1).sort(); } catch (e) {}
+  const touch = matchMedia('(pointer: coarse)').matches;
+  const extra = [...letters, ...(opt.keys || []).filter(k => !BASE_KEYS.includes(k) && !letters.includes(k))];
+  const layout = touch
+    ? ['7', '8', '9', 'sqrt', 'left', '4', '5', '6', 'sq', 'right', '1', '2', '3', 'pow', 'back', '0', '.', '(', ')', 'frac', '+', '-', '*', ...extra, 'kbd']
+    : [...extra, ...BASE_KEYS];
+  if (touch) ed.keyboard('none');
+  const keys = h('div', 'me-keys' + (touch ? ' pad' : ''));
+  layout.forEach(k => {
+    const btn = h('button', 'me-key' + (['left', 'right', 'back', 'kbd'].includes(k) ? ' nav' : '') + (k === 'left' || k === 'right' || k === 'back' ? ' arrow' : '') + (k === 'left' ? ' first' : '') + (/^[a-z]$/i.test(k) ? ' letter' : ''), ME_KEYS[k] || (/^[a-z]$/i.test(k) ? `<i>${esc(k)}</i>` : esc(k)));
+    btn.type = 'button'; btn.dataset.k = k;
+    const name = (t('keyNames')[k]) || '';
+    if (name) { btn.title = name; btn.setAttribute('aria-label', name); }
+    btn.addEventListener('mousedown', e => e.preventDefault());
+    btn.addEventListener('pointerdown', () => { pressing = true; });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => btn.addEventListener(ev, () => { setTimeout(() => { pressing = false; }, 0); }));
+    btn.onclick = k === 'kbd' ? () => { const sys = ed.keyboardMode === 'none'; ed.keyboard(sys ? 'text' : 'none'); btn.classList.toggle('on', sys); } : () => { activate(); ed.key(k); };
+    if (/^[0-9.]$/.test(k)) btn.classList.add('digit');
+    keys.append(btn);
+  });
+  const go = h('button', 'btn pri', t('check'));
   const run = () => {
-    const v = inp.value.trim();
-    store.typed[opt.key] = v; save();
-    if (!v) return;
-    const r = window.Expr.check(v, opt.answer, opt.check || {});
+    const s = ed.serialize();
+    if (!s) return;
+    const r = window.Expr.check(s, opt.answer, opt.check || {});
     if (r.ok) {
-      row.classList.add('ok'); row.classList.remove('bad');
+      row.classList.add('ok'); row.classList.remove('miss');
       msg.innerHTML = `<b class="ok">${t('right')}</b> ${opt.explain ? rich(opt.explain) : ''}`;
       markDone(opt.key, opt.lesson);
       if (opt.onRight) opt.onRight();
     } else {
-      row.classList.remove('ok'); row.classList.add('bad');
+      row.classList.remove('ok', 'miss');
       void row.offsetWidth;
-      msg.innerHTML = `<b class="bad">${t('notQuite')}</b> ${esc(r.msg)}.`;
+      row.classList.add('miss');
+      msg.innerHTML = `<b class="bad">${t('notQuite')}</b> ${esc(exprMsg(r.msg))}.`;
     }
   };
-  inp.addEventListener('input', () => { paintPrev(); row.classList.remove('bad'); });
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
   go.onclick = run;
-  paintPrev();
-  if (store.done[opt.key]) msg.innerHTML = `<b class="ok">${t('right')}</b>`;
+  ed.field.addEventListener('submit', run);
+  const line = h('div', 'ans-line');
+  line.append(ed.field, go);
+  const under = h('div', 'bd-under');
+  under.append(val);
+  if (!touch) under.append(h('div', 'bd-help', t('typeHelp').map(([k, v]) => `<span><kbd>${esc(k)}</kbd> ${esc(v)}</span>`).join('')));
+  row.append(line, under, keys, msg);
+  paintVal();
+  if (store.done[opt.key]) msg.innerHTML = `<b class="ok">${t('right')}</b> ${opt.explain ? rich(opt.explain) : ''}`;
   return row;
 }
 function revealer(label, labelHide, html) {
@@ -992,10 +1115,166 @@ function renderCheck(b, ctx, i) {
     d.querySelector('.co-k').textContent = label;
     return d;
   }
-  d.append(answerRow({ key, lesson: ctx.lesson, answer: b.answer, check: Object.assign(typeof b.answer === 'number' ? { tol: 0.005, rel: true } : { tol: 1e-6 }, b.check || {}), explain: b.explain, placeholder: b.placeholder }));
+  d.append(answerRow({ key, lesson: ctx.lesson, answer: b.answer, check: Object.assign(typeof b.answer === 'number' ? { tol: 0.005, rel: true } : { tol: 1e-6 }, b.check || {}), explain: b.explain, keys: b.keys, placeholder: b.placeholder }));
   if (b.hint) d.append(revealer(t('hint'), t('hint'), rich(b.hint)));
   if (b.answerText) d.append(revealer(t('showAnswer'), t('hideAnswer'), rich(b.answerText)));
   return d;
+}
+function exprValue(s) {
+  try { const n = window.Expr.parse(s); if (window.Expr.vars(n).size) return null; const v = window.Expr.evaluate(n, {}); return Number.isFinite(v) ? v : null; } catch (e) { return null; }
+}
+const ME_RAD = '<svg class="me-rad" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 12.5 L2.6 11.2 L5.4 19.2 L9.6 0.75 L10 0.75" /></svg>';
+/** A small structured maths field (rows of characters, roots, powers, fractions) edited by typing or by buttons; serialize() gives the typed-answer syntax. */
+function mathEditor(onChange, saved, placeholder) {
+  const root = Array.isArray(saved) ? saved : [];
+  let cur = { row: root, i: root.length }, opened = null, focused = false;
+  const field = h('div', 'me-field'), view = h('span', 'me-view'), ta = h('textarea', 'me-ta');
+  ta.rows = 1; ta.spellcheck = false; ta.setAttribute('autocapitalize', 'off'); ta.setAttribute('autocorrect', 'off'); ta.setAttribute('autocomplete', 'off');
+  field.append(view, ta);
+  const SENT = '​';
+  const rowsOf = n => n.t === 'frac' ? [n.a, n.b] : n.t === 'c' ? [] : [n.a];
+  const parentOf = (row, within = root) => {
+    for (let k = 0; k < within.length; k++) for (const r of rowsOf(within[k])) { if (r === row) return { node: within[k], prow: within, idx: k }; const f = parentOf(row, r); if (f) return f; }
+    return null;
+  };
+  const isEmpty = n => rowsOf(n).every(r => !r.length);
+  const ser = row => row.map(n => n.t === 'c' ? n.v : n.t === 'sqrt' ? `sqrt(${ser(n.a)})` : n.t === 'pow' ? `^(${ser(n.a)})` : `((${ser(n.a)})/(${ser(n.b)}))`).join('');
+  const OPS = { '+': '+', '-': '−', '*': '·', '/': '/', '=': '=' };
+  const charHTML = v => OPS[v] ? `<span class="me-op">${OPS[v]}</span>` : /[a-zA-Zα-ω]/.test(v) ? `<i>${esc(v)}</i>` : esc(v);
+  function rowEl(row, cls = '') {
+    const e = h('span', `me-row${cls}${row.length ? '' : ' empty'}${focused && row === cur.row ? ' here' : ''}`);
+    e._row = row;
+    const put = k => { if (focused && row === cur.row && cur.i === k) e.append(h('span', 'me-cur')); };
+    row.forEach((n, k) => {
+      put(k);
+      let c;
+      if (n.t === 'c') c = h('span', 'me-c', charHTML(n.v));
+      else if (n.t === 'sqrt') { c = h('span', 'me-sqrt', ME_RAD); c.append(rowEl(n.a, ' me-under')); }
+      else if (n.t === 'pow') { c = h('span', 'me-sup'); c.append(rowEl(n.a)); }
+      else { c = h('span', 'me-frac'); c.append(rowEl(n.a, ' me-num'), rowEl(n.b, ' me-den')); }
+      c._row = row; c._i = k;
+      e.append(c);
+    });
+    put(row.length);
+    return e;
+  }
+  const paint = () => { view.innerHTML = ''; view.append(!root.length && !focused ? h('span', 'me-ph', esc(placeholder || t('buildEmpty'))) : rowEl(root, ' me-root')); };
+  const insert = n => { cur.row.splice(cur.i, 0, n); cur.i++; };
+  const enter = (row, atEnd) => { cur = { row, i: atEnd ? row.length : 0 }; };
+  const node = (tp, a = []) => tp === 'frac' ? { t: tp, a, b: [] } : { t: tp, a };
+  function frac() {
+    const r = cur.row;
+    let s = cur.i, depth = 0;
+    while (s > 0) {
+      const n = r[s - 1];
+      if (n.t === 'c' && n.v === ')') depth++;
+      else if (n.t === 'c' && n.v === '(') { if (!depth) break; depth--; }
+      else if (!depth && n.t === 'c' && '+-*/='.includes(n.v)) break;
+      s--;
+    }
+    const n = node('frac', r.splice(s, cur.i - s));
+    cur.i = s; insert(n); enter(n.a.length ? n.b : n.a);
+  }
+  function typeChar(ch) {
+    if (ch === ' ' || ch === SENT) return;
+    if (ch === '(' && opened && cur.row === opened.a && !opened.a.length) { opened.grouped = true; opened = null; return; }
+    opened = null;
+    if ('+-*=−×·/÷'.includes(ch)) {
+      const p = parentOf(cur.row);
+      if (p && p.node.t === 'pow' && !p.node.grouped && cur.i === cur.row.length && cur.row.length) cur = { row: p.prow, i: p.idx + 1 };
+      else if (p && p.node.t === 'frac' && cur.row === p.node.b && '+-=−'.includes(ch) && cur.i === cur.row.length && cur.row.length && !cur.row.some(n => n.t === 'c' && '+-*/=()'.includes(n.v))) cur = { row: p.prow, i: p.idx + 1 };
+    }
+    if (ch === ')') {
+      const p = parentOf(cur.row), open = cur.row.filter(n => n.v === '(').length - cur.row.filter(n => n.v === ')').length;
+      if (p && cur.i === cur.row.length && open <= 0) {
+        cur = { row: p.prow, i: p.idx + 1 };
+        if (p.node.t === 'pow' && !p.node.grouped) typeChar(')');
+        return;
+      }
+    }
+    if (ch === '^') { const n = node('pow'); insert(n); enter(n.a); opened = n; return; }
+    if (ch === '/' || ch === '÷') { frac(); return; }
+    if (ch === '²' || ch === '³') { insert(node('pow', [{ t: 'c', v: ch === '²' ? '2' : '3' }])); return; }
+    if (ch === '√') { const n = node('sqrt'); insert(n); enter(n.a); opened = n; return; }
+    insert({ t: 'c', v: ch === '×' || ch === '·' ? '*' : ch === '−' ? '-' : ch });
+    const r = cur.row, k = cur.i;
+    if (k >= 4 && r.slice(k - 4, k).map(n => n.t === 'c' ? n.v : '#').join('').toLowerCase() === 'sqrt') {
+      r.splice(k - 4, 4); cur.i = k - 4;
+      const n = node('sqrt'); insert(n); enter(n.a); opened = n;
+    }
+  }
+  function left() {
+    if (cur.i > 0) { const n = cur.row[cur.i - 1]; if (n.t === 'c') cur.i--; else { const rs = rowsOf(n); enter(rs[rs.length - 1], true); } return; }
+    const p = parentOf(cur.row);
+    if (!p) return;
+    if (p.node.t === 'frac' && cur.row === p.node.b) enter(p.node.a, true); else cur = { row: p.prow, i: p.idx };
+  }
+  function right() {
+    if (cur.i < cur.row.length) { const n = cur.row[cur.i]; if (n.t === 'c') cur.i++; else enter(rowsOf(n)[0]); return; }
+    const p = parentOf(cur.row);
+    if (!p) return;
+    if (p.node.t === 'frac' && cur.row === p.node.a) enter(p.node.b); else cur = { row: p.prow, i: p.idx + 1 };
+  }
+  function vert(up) { const p = parentOf(cur.row); if (p && p.node.t === 'frac') enter(up ? p.node.a : p.node.b, true); }
+  function back() {
+    opened = null;
+    if (cur.i > 0) {
+      const n = cur.row[cur.i - 1];
+      if (n.t === 'c' || isEmpty(n)) { cur.row.splice(cur.i - 1, 1); cur.i--; } else { const rs = rowsOf(n); enter(rs[rs.length - 1], true); }
+      return;
+    }
+    const p = parentOf(cur.row);
+    if (!p) return;
+    if (p.node.t === 'frac' && cur.row === p.node.b && p.node.b.length) { enter(p.node.a, true); return; }
+    if (p.node.t === 'frac' && p.node.b.length) { cur = { row: p.prow, i: p.idx }; return; }
+    const items = p.node.a;
+    p.prow.splice(p.idx, 1, ...items);
+    cur = { row: p.prow, i: p.idx };
+  }
+  const changed = () => { paint(); onChange(); };
+  ta.value = SENT;
+  ta.addEventListener('keydown', e => {
+    const moves = { ArrowLeft: left, ArrowRight: right, ArrowUp: () => vert(true), ArrowDown: () => vert(false), Home: () => { cur = { row: root, i: 0 }; }, End: () => { cur = { row: root, i: root.length }; } };
+    if (e.key === 'Enter') { e.preventDefault(); field.dispatchEvent(new Event('submit')); }
+    else if (e.key === 'Backspace') { e.preventDefault(); back(); changed(); }
+    else if (moves[e.key]) { e.preventDefault(); opened = null; moves[e.key](); paint(); }
+  });
+  ta.addEventListener('input', () => {
+    const v = ta.value;
+    if (!v) back(); else for (const ch of v) typeChar(ch);
+    ta.value = SENT; ta.setSelectionRange(1, 1);
+    changed();
+  });
+  ta.addEventListener('focus', () => { focused = true; field.classList.add('focus'); paint(); });
+  ta.addEventListener('blur', () => { focused = false; field.classList.remove('focus'); paint(); });
+  field.addEventListener('mousedown', e => {
+    e.preventDefault();
+    const el = e.target.closest('.me-c,.me-sqrt,.me-sup,.me-frac,.me-row');
+    const r = el && el.getBoundingClientRect(), after = el && e.clientX > r.left + r.width / 2;
+    if (el && el._i !== undefined) cur = { row: el._row, i: el._i + (el.classList.contains('me-sqrt') && !after ? 0 : el.classList.contains('me-c') ? (after ? 1 : 0) : 1) };
+    else if (el && el._row) cur = { row: el._row, i: after ? el._row.length : 0 };
+    else cur = { row: root, i: root.length };
+    opened = null; ta.focus(); paint();
+  });
+  paint();
+  const actions = { sqrt: () => typeChar('√'), pow: () => typeChar('^'), sq: () => typeChar('²'), frac, left, right, back, clear: () => { root.length = 0; cur = { row: root, i: 0 }; } };
+  return {
+    field, data: root,
+    serialize: () => ser(root),
+    keyboard(mode) { ta.inputMode = mode; if (document.activeElement === ta) { ta.blur(); setTimeout(() => ta.focus(), 30); } },
+    get keyboardMode() { return ta.inputMode; },
+    key(a) { if (actions[a]) { if (a !== 'sqrt') opened = null; actions[a](); } else typeChar(a); changed(); ta.focus(); },
+  };
+}
+const ME_KEYS = {
+  sqrt: '<svg class="me-ico" viewBox="0 0 28 24"><path class="ln" d="M3 14 L6 12.5 L9.5 21 L14 3 L26 3"/><rect class="bx" rx="2" x="16" y="7" width="8" height="12"/></svg>',
+  sq: '<svg class="me-ico" viewBox="0 0 28 24"><rect class="bx" rx="2" x="5" y="8" width="10" height="13"/><text x="17.5" y="10" class="tx">2</text></svg>',
+  pow: '<svg class="me-ico" viewBox="0 0 28 24"><rect class="bx" rx="2" x="4" y="8" width="10" height="13"/><rect class="bx" rx="2" x="16.5" y="2.5" width="7" height="8.5"/></svg>',
+  frac: '<svg class="me-ico" viewBox="0 0 28 24"><rect class="bx" rx="2" x="9" y="1.5" width="10" height="8"/><path class="ln" d="M5 12 L23 12"/><rect class="bx" rx="2" x="9" y="14.5" width="10" height="8"/></svg>',
+  '+': '+', '-': '−', '*': '×', '(': '(', ')': ')', left: '←', right: '→', back: '⌫', kbd: '⌨',
+};
+function renderBuild(b, ctx, i) {
+  return renderCheck(Object.assign({ title: { en: UI.en.build, ru: UI.ru.build } }, b), ctx, i);
 }
 function renderExercises(b, ctx) {
   const tx = chapterText(ctx.lesson.chapter);
@@ -1004,7 +1283,6 @@ function renderExercises(b, ctx) {
   const head = tx.blocks.find(x => x.kind === 'h' && x.set === b.set && !x.answers);
   const d = h('section', 'b-ex');
   d.append(h('h2', 'b-h', rich(head ? head.html : t('exercises') + ' ' + b.set)));
-  if (!PRINT()) d.append(h('p', 'ex-help', t('typingHelp')));
   const firstItem = ex.findIndex(x => x.n);
   const lastItem = ex.length - 1 - [...ex].reverse().findIndex(x => x.n);
   ex.slice(0, firstItem).forEach(x => d.append(h('p', 'o-p ex-intro', rich(x.html))));
@@ -1018,7 +1296,7 @@ function renderExercises(b, ctx) {
     if (PRINT()) { if (a) ctx.answers.push({ label: `${t('exercises')} ${b.set} (${x.n})`, html: rich(a.html.replace(/^\(\d+\)\s*/, '')) }); }
     else {
       const box = h('div', 'ex-work');
-      if (item) box.append(answerRow({ key: `${ctx.lesson.id}:ex-${b.set}-${x.n}`, lesson: ctx.lesson, answer: item.answer, check: item.check, placeholder: item.placeholder }));
+      if (item) box.append(answerRow({ key: `${ctx.lesson.id}:ex-${b.set}-${x.n}`, lesson: ctx.lesson, answer: item.answer, check: item.check, keys: item.keys, placeholder: item.placeholder }));
       if (item && item.hint) box.append(revealer(t('hint'), t('hint'), rich(item.hint)));
       if (a) box.append(revealer(t('thompsonAnswer'), t('hideAnswer'), rich(a.html.replace(/^\(\d+\)\s*/, ''))));
       li.append(box);
@@ -1137,6 +1415,19 @@ function widgetAPI(el, own, paint = true) {
       },
     };
   };
+  api.toggle = (f, { options, value, onChange }) => {
+    const g = h('div', 'fig-tog');
+    const btns = options.map(([v, icon, title]) => {
+      const b = h('button', '', icon); b.type = 'button';
+      b.title = L(title); b.setAttribute('aria-label', L(title));
+      b.onclick = () => { set(v); if (onChange) onChange(v); };
+      g.append(b); return [v, b];
+    });
+    const set = v => btns.forEach(([x, b]) => { b.classList.toggle('on', x === v); b.setAttribute('aria-pressed', x === v); });
+    set(value);
+    f.box.append(g);
+    return { set };
+  };
   api.readout = parent => { const r = h('div', 'readout'); parent.append(r); return r; };
   api.line = (g, a, b, color, w = 2, dash) => { g.strokeStyle = color; g.lineWidth = w; g.setLineDash(dash || []); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.setLineDash([]); };
   api.arrow = (g, a, b, color, w = 2) => {
@@ -1157,18 +1448,18 @@ function widgetAPI(el, own, paint = true) {
   api.circle = (g, c, r, stroke, fill, w = 2) => { g.beginPath(); g.arc(c[0], c[1], r, 0, Math.PI * 2); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = w; g.stroke(); } };
   api.knob = (g, p, color, hot = 0) => {
     if (hot > 0.01) api.circle(g, p, 9 + 7 * hot, null, color.replace('rgb(', 'rgba(').replace(')', `, ${0.16 * hot})`));
-    api.circle(g, p, 7 + hot, css('--card'), color, 2.5);
+    api.circle(g, p, 5.5 + hot, css('--bg'), color, 2);
   };
   api.text = (g, s, x, y, color, align = 'left', size = 13, weight = 500) => {
     g.font = `${weight} ${size}px -apple-system, "Segoe UI", system-ui, sans-serif`;
     g.textAlign = align; g.textBaseline = 'middle';
-    g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = css('--panel'); g.strokeText(s, x, y);
+    g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = css('--bg'); g.strokeText(s, x, y);
     g.fillStyle = color; g.fillText(s, x, y);
   };
   api.label = (g, s, x, y, color, align = 'center', size = 15) => {
     g.font = `italic ${size}px "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif`;
     g.textAlign = align; g.textBaseline = 'middle';
-    g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = css('--panel'); g.strokeText(s, x, y);
+    g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = css('--bg'); g.strokeText(s, x, y);
     g.fillStyle = color; g.fillText(s, x, y);
   };
   api.alpha = (color, a) => color.startsWith('rgba') ? color.replace(/[\d.]+\)$/, a + ')') : color.replace('rgb(', 'rgba(').replace(')', `, ${a})`);
@@ -1193,20 +1484,21 @@ function widgetAPI(el, own, paint = true) {
       grid(g, go = {}) {
         const step = (a, b, n) => { const raw = (b - a) / n, m = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(k => k * m).find(k => k >= raw); };
         const sx = go.dx || step(x0, x1, 6), sy = go.dy || step(y0, y1, 5);
-        g.lineWidth = 1; g.strokeStyle = css('--line');
-        g.beginPath();
-        for (let x = Math.ceil(x0 / sx) * sx; x <= x1 + 1e-9; x += sx) { g.moveTo(P.X(x), pad.t); g.lineTo(P.X(x), pad.t + H); }
-        for (let y = Math.ceil(y0 / sy) * sy; y <= y1 + 1e-9; y += sy) { g.moveTo(pad.l, P.Y(y)); g.lineTo(pad.l + W, P.Y(y)); }
-        g.stroke();
-        g.strokeStyle = css('--mute'); g.lineWidth = 1.2; g.beginPath();
-        if (y0 <= 0 && y1 >= 0) { g.moveTo(pad.l, P.Y(0)); g.lineTo(pad.l + W, P.Y(0)); }
-        if (x0 <= 0 && x1 >= 0) { g.moveTo(P.X(0), pad.t); g.lineTo(P.X(0), pad.t + H); }
-        g.stroke();
+        const ink = css('--ink'), mute = css('--mute');
+        const ay = y0 <= 0 && y1 >= 0 ? P.Y(0) : pad.t + H, ax = x0 <= 0 && x1 >= 0 ? P.X(0) : pad.l;
+        const ex = pad.l + W + Math.min(12, pad.r - 2), ey = pad.t - Math.min(10, pad.t - 2);
+        api.arrow(g, [pad.l - 4, ay], [ex, ay], ink, 1);
+        api.arrow(g, [ax, pad.t + H + 4], [ax, ey], ink, 1);
         const fmt = v => Math.abs(v) < 1e-9 ? '0' : +v.toFixed(4) + '';
-        for (let x = Math.ceil(x0 / sx) * sx; x <= x1 + 1e-9; x += sx) api.text(g, fmt(x), P.X(x), pad.t + H + 14, css('--mute'), 'center', 11.5, 400);
-        for (let y = Math.ceil(y0 / sy) * sy; y <= y1 + 1e-9; y += sy) api.text(g, fmt(y), pad.l - 7, P.Y(y), css('--mute'), 'right', 11.5, 400);
-        if (go.xl) api.label(g, go.xl, pad.l + W - 4, pad.t + H - 12, css('--mute'), 'right', 14);
-        if (go.yl) api.label(g, go.yl, pad.l + 10, pad.t + 10, css('--mute'), 'left', 14);
+        g.strokeStyle = ink; g.lineWidth = 1; g.beginPath();
+        for (let x = Math.ceil(x0 / sx) * sx; x <= x1 + 1e-9; x += sx) { g.moveTo(P.X(x), ay); g.lineTo(P.X(x), ay + 4); }
+        for (let y = Math.ceil(y0 / sy) * sy; y <= y1 + 1e-9; y += sy) { g.moveTo(ax, P.Y(y)); g.lineTo(ax - 4, P.Y(y)); }
+        g.stroke();
+        for (let x = Math.ceil(x0 / sx) * sx; x <= x1 + 1e-9; x += sx) if (Math.abs(x) > 1e-9 || ax !== P.X(0)) api.text(g, fmt(x), P.X(x), ay + 14, mute, 'center', 11.5, 400);
+        for (let y = Math.ceil(y0 / sy) * sy; y <= y1 + 1e-9; y += sy) if (Math.abs(y) > 1e-9 || ay !== P.Y(0)) api.text(g, fmt(y), ax - 8, P.Y(y), mute, 'right', 11.5, 400);
+        if (ax === P.X(0) && ay === P.Y(0)) api.text(g, '0', ax - 8, ay + 12, mute, 'right', 11.5, 400);
+        if (go.xl) api.label(g, go.xl, ex - 2, ay - 12, ink, 'right', 15);
+        if (go.yl) api.label(g, go.yl, ax + 10, ey + 6, ink, 'left', 15);
       },
       curve(g, fn, color, w = 2.5, from = x0, to = x1) {
         g.strokeStyle = color; g.lineWidth = w; g.lineJoin = 'round'; g.beginPath();
@@ -1244,16 +1536,16 @@ function widgetAPI(el, own, paint = true) {
 function renderWidget(b) {
   const d = h('figure', 'b-widget');
   if (b.figs) d.dataset.fig = b.figs[0];
-  const head = h('div', 'w-head');
   const paint = b.colors !== false;
-  head.append(h('div', 'w-title', b.title ? rich(b.title, paint) : ''));
-  const bReset = h('button', 'w-reset', t('reset'));
-  bReset.type = 'button'; bReset.title = t('resetTitle');
-  head.append(bReset);
-  d.append(head);
   const el = h('div', 'w-body');
   d.append(el);
-  if (b.caption) d.append(h('figcaption', '', rich(b.caption, paint)));
+  const cap = h('figcaption', 'w-cap');
+  const lab = b.figs ? `<span class="w-lab">${t('figure')} ${b.figs.map(x => x.slice(1)).join(', ')}</span>` : '';
+  cap.append(h('div', 'w-text', `${lab}${b.title ? `<span class="w-title">${rich(b.title, paint)}${b.caption && !/[.?!:]$/.test(L(b.title).trim()) ? '.' : ''}</span>` : ''}${b.caption ? ` ${rich(b.caption, paint)}` : ''}`));
+  const bReset = h('button', 'w-reset', t('reset'));
+  bReset.type = 'button'; bReset.title = t('resetTitle');
+  cap.append(bReset);
+  d.append(cap);
   let mine = [];
   const stopMine = () => { mine.forEach(fn => { try { fn(); } catch (e) {} }); mine = []; };
   onDispose(stopMine);
@@ -1421,6 +1713,7 @@ function renderBlocks(l, s, ctx) {
         case 'steps': el = renderSteps(b); break;
         case 'quiz': el = PRINT() ? null : renderQuiz(b, ctx, i); break;
         case 'check': el = renderCheck(b, ctx, i); break;
+        case 'build': el = renderBuild(b, ctx, i); break;
         case 'exercises': el = renderExercises(b, ctx); break;
         case 'widget': el = (PRINT() && b.print === false) ? null : renderWidget(b); break;
         default: el = h('div', 'cl bad', 'Unknown block type: ' + esc(b.type));
@@ -1437,8 +1730,7 @@ function showLesson(id) {
   if (store.last !== l.id) { store.last = l.id; save(); }
   mainEl.innerHTML = '';
   const s = h('article', 'lesson');
-  s.append(h('div', 'l-kicker', l.label ? `${t('chapter')} ${l.label}` : esc(L(l.part))));
-  s.append(h('h1', '', esc(L(l.title))));
+  s.append(h('header', 'l-head', `${l.label ? `<div class="l-num"><span>${t('chapter')}</span>${l.label}</div>` : `<div class="l-kicker">${esc(L(l.part))}</div>`}<h1>${esc(L(l.title))}</h1>`));
   const ctx = { lesson: l, cursor: 0, seenTerms: new Set(), answers: [] };
   renderBlocks(l, s, ctx);
   const nav = h('div', 'l-nav');
@@ -1599,7 +1891,7 @@ Course.hero = (el, api) => {
     const P = api.plot({ W: plotW, H }, { x: [-0.3, 5.3], y: [-0.2, 4.8], pad: { l: 40, r: 16, t: 16, b: 30 } });
     P.grid(g, { xl: 'x', yl: 'y' });
     P.clip(g);
-    P.curve(g, fn, api.css('--ink'), 2.4);
+    P.curve(g, fn, api.css('--accent'), 2.2);
     g.restore();
     const hov = P.inside(f.ptr) && !f.dragging;
     const gx = hov ? Math.max(-0.2, Math.min(5.2, P.iX(f.ptr.x))) : px;
@@ -1627,7 +1919,7 @@ Course.hero = (el, api) => {
     const toL = (x, y) => [cx + (x - px) * sx, cy - (y - fn(px)) * sy];
     g.strokeStyle = api.css('--line'); g.lineWidth = 1;
     const span = rr / sx;
-    g.strokeStyle = api.css('--ink'); g.lineWidth = 2.6; g.beginPath();
+    g.strokeStyle = api.css('--accent'); g.lineWidth = 2.4; g.beginPath();
     for (let i = 0; i <= 60; i++) { const x = px - span + 2 * span * i / 60; const [a, b] = toL(x, fn(x)); if (i) g.lineTo(a, b); else g.moveTo(a, b); }
     g.stroke();
     const dx = span * 0.55;
@@ -1746,44 +2038,61 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'A small part of a small part', ru: 'Малая часть малой части' },
-      caption: { en: 'Each row zooms into the orange piece of the row above. The thin bar on the right of each row shows that piece at its true size compared with the whole.', ru: 'Каждая строка увеличивает оранжевый кусок строки выше. Тонкая полоска справа показывает этот кусок в настоящем размере по сравнению с целым.' },
+      caption: { en: 'Each row zooms into the red piece of the row above. The thin bar on the right of each row shows that piece at its true size compared with the whole.', ru: 'Каждая строка увеличивает красный кусок строки выше. Тонкая полоска справа показывает этот кусок в настоящем размере по сравнению с целым.' },
       setup(el, api) {
         const presets = {
           time: { f: 1 / 60, names: api.L({ en: ['an hour', 'a minute', 'a second', 'a sixtieth of a second'], ru: ['час', 'минута', 'секунда', 'шестидесятая доля секунды'] }) },
           pc: { f: 1 / 100, names: api.L({ en: ['the whole', '1 per cent', '1 per cent of 1 per cent', '1 per cent of that'], ru: ['целое', '1 процент', '1 процент от 1 процента', '1 процент от этого'] }) },
           k: { f: 1 / 1000, names: api.L({ en: ['£1000', '£1', 'a farthing, nearly', 'a thousandth of that'], ru: ['£1000', '£1', 'почти фартинг', 'тысячная доля от него'] }) },
         };
-        const orange = api.L({ en: 'orange', ru: 'оранжевое' });
+        const orange = api.L({ en: 'red', ru: 'красное' });
         const ofWhole = api.L({ en: 'of the whole', ru: 'от целого' });
         const orders = api.L({ en: ['first order', 'second order', 'third order'], ru: ['первый порядок', 'второй порядок', 'третий порядок'] });
         let p = presets.time;
         const f = api.fig(el, (g, W, H, f) => {
           const rows = 3, top = 18, gap = (H - top - 10) / rows;
-          const x0 = 18, wBar = Math.max(160, W - x0 - 190), bh = 22;
+          const dpr = Math.min(devicePixelRatio || 1, 2), odd = Math.round(dpr) % 2 ? 0.5 : 0;
+          const snap = v => (Math.round(v * dpr - odd) + odd) / dpr;
+          const x0 = snap(18), wBar = snap(18 + Math.max(160, W - 18 - 190)) - x0, bh = 26, pw = snap(x0 + Math.max(2, wBar * p.f)) - x0;
+          const tx0 = x0 + wBar + 22;
+          const lifts = [], ys = [];
           for (let r = 0; r < rows; r++) {
             const y = top + r * gap;
-            const tx0 = x0 + wBar + 22;
             const hov = api.inRect(f.ptr, x0, y + 16, wBar, bh + 4) || api.inRect(f.ptr, tx0, y + 16, W - tx0 - 14, bh + 4);
-            const lift = f.anim('r' + r, hov ? 1 : 0);
-            const yy = y - 2 * lift;
+            lifts[r] = f.anim('r' + r, hov ? 1 : 0);
+            ys[r] = snap(y + 18 - 2 * lifts[r]);
+          }
+          for (let r = 0; r < rows - 1; r++) {
+            const a = ys[r] + bh, b = ys[r + 1], h = b - a;
+            const xr = x0 + pw - 0.5, xe = x0 + wBar, xm = (xr + xe) / 2, ry = h / 2;
+            const side = () => { g.ellipse(xm, a, xm - xr, ry, 0, Math.PI, Math.PI / 2, true); g.ellipse(xm, b, xe - xm, ry, 0, -Math.PI / 2, 0); };
+            const funnel = () => { g.beginPath(); g.moveTo(x0, a); g.lineTo(xr, a); side(); g.lineTo(x0, b); g.closePath(); };
+            funnel(); g.fillStyle = api.alpha(api.css('--dx'), 0.07 + 0.05 * Math.max(lifts[r], lifts[r + 1])); g.fill();
+            g.strokeStyle = api.alpha(api.css('--dx'), 0.55); g.lineWidth = 1;
+            g.beginPath(); g.moveTo(x0, a); g.lineTo(x0, b);
+            g.moveTo(xr, a); side(); g.stroke();
+          }
+          for (let r = 0; r < rows; r++) {
+            const lift = lifts[r], yb = ys[r], yy = yb - 18, hov = lift > 0.5;
+            g.fillStyle = api.css('--bg'); g.fillRect(x0, yb, wBar, bh);
             g.fillStyle = api.alpha(api.css('--x'), 0.18 + 0.08 * lift);
-            g.fillRect(x0, yy + 18, wBar, bh);
-            const pw = Math.max(2, wBar * p.f);
+            g.fillRect(x0, yb, wBar, bh);
             g.fillStyle = api.alpha(api.css('--dx'), 0.75 + 0.25 * lift);
-            g.fillRect(x0, yy + 18, pw, bh);
-            g.strokeStyle = api.css('--ink'); g.lineWidth = 1; g.strokeRect(x0, yy + 18, wBar, bh);
-            api.text(g, `${p.names[r]}`, x0, yy + 8, api.css('--ink'), 'left', 13, 600);
-            api.text(g, `${orange}: ${p.names[r + 1]}`, x0 + wBar, yy + 8, api.css('--dx'), 'right', 12.5, 500);
+            g.fillRect(x0, yb, pw, bh);
+            g.strokeStyle = api.css('--ink'); g.lineWidth = 1; g.strokeRect(x0, yb, wBar, bh);
+            g.font = '600 13px -apple-system, "Segoe UI", system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+            g.fillStyle = api.css('--ink'); g.fillText(p.names[r], x0 + pw + 10, yb + bh / 2);
+            const nameEnd = x0 + pw + 10 + g.measureText(p.names[r]).width;
             if (r < rows - 1) {
-              g.strokeStyle = api.alpha(api.css('--dx'), 0.45); g.lineWidth = 1; g.setLineDash([3, 3]);
-              g.beginPath(); g.moveTo(x0, yy + 18 + bh); g.lineTo(x0, top + (r + 1) * gap + 18);
-              g.moveTo(x0 + pw, yy + 18 + bh); g.lineTo(x0 + wBar, top + (r + 1) * gap + 18); g.stroke(); g.setLineDash([]);
+              g.font = '500 12.5px -apple-system, "Segoe UI", system-ui, sans-serif'; g.textAlign = 'right';
+              const s = `${orange}: ${p.names[r + 1]}`;
+              if (x0 + wBar - 10 - g.measureText(s).width > nameEnd + 16) { g.fillStyle = api.css('--dx'); g.fillText(s, x0 + wBar - 10, yb + bh / 2); }
             }
             const order = r + 1, part = Math.pow(p.f, order);
-            const tx = x0 + wBar + 22, tw = W - tx - 14;
+            const tx = tx0, tw = W - tx - 14;
             g.fillStyle = api.alpha(api.css('--x'), 0.18); g.fillRect(tx, yy + 18, tw, bh);
             g.fillStyle = api.css('--dx'); g.fillRect(tx, yy + 18, Math.max(tw * part, 0), bh);
-            g.strokeStyle = api.css('--line'); g.strokeRect(tx, yy + 18, tw, bh);
+            g.strokeStyle = api.css('--line'); g.lineWidth = 1; g.strokeRect(tx, yy + 18, tw, bh);
             api.text(g, `1/${frac(Math.round(1 / part))} ${ofWhole}`, tx + tw / 2, yy + 18 + bh + 12, hov ? api.css('--ink') : api.css('--mute'), 'center', 12, hov ? 600 : 400);
             api.text(g, orders[r], tx, yy + 8, api.css('--mute'), 'left', 12, 400);
           }
@@ -1811,7 +2120,7 @@ Course.lesson({
             { k: 'sq', b: [ox, oy, x, x], dir: [-1, 1], col: '--x', a: 0.13, da: 0.12 },
             { k: 'top', b: [ox, oy - d, x, d], dir: [-1, -1], col: '--dx', a: 0.45, da: 0.4 },
             { k: 'right', b: [ox + x, oy, d, x], dir: [1, 1], col: '--dx', a: 0.45, da: 0.4 },
-            { k: 'corner', b: [ox + x, oy - d, d, d], dir: [1, -1], col: '--y', a: 0.7, da: 0.3 },
+            { k: 'corner', b: [ox + x, oy - d, d, d], dir: [1, -1], col: '--mute', a: 0.7, da: 0.3 },
           ];
           const inside = (p, b, pad) => p[0] >= b[0] - pad && p[0] <= b[0] + b[2] + pad && p[1] >= b[1] - pad && p[1] <= b[1] + b[3] + pad;
           const pick = (p, pad) => { for (const k of ['corner', 'top', 'right', 'sq']) if (inside(p, pieces.find(q => q.k === k).b, pad)) return k; return null; };
@@ -1920,8 +2229,8 @@ Course.lesson({
       figs: ['f4'],
       title: { en: 'A triangle that keeps its shape', ru: 'Треугольник, который не меняет формы' },
       caption: {
-        en: 'Drag the blue point to move along the slope, and the orange corner to make $dx$ bigger or smaller. The little triangle with sides $dx$ and $dy$ always has the same shape as the big one, so $\\dfrac{dy}{dx} = \\dfrac{y}{x}$ wherever you are and whatever $dx$ you take. Change the angle to get another ratio.',
-        ru: 'Тяните синюю точку, чтобы двигаться вдоль склона, а оранжевый угол — чтобы сделать $dx$ больше или меньше. Маленький треугольник со сторонами $dx$ и $dy$ всегда той же формы, что и большой, поэтому $\\dfrac{dy}{dx} = \\dfrac{y}{x}$, где бы вы ни были и какое бы $dx$ ни взяли. Измените угол — получится другое отношение.',
+        en: 'Drag the blue point to move along the slope, and the red corner to make $dx$ bigger or smaller. The little triangle with sides $dx$ and $dy$ always has the same shape as the big one, so $\\dfrac{dy}{dx} = \\dfrac{y}{x}$ wherever you are and whatever $dx$ you take. Change the angle to get another ratio.',
+        ru: 'Тяните синюю точку, чтобы двигаться вдоль склона, а красный угол — чтобы сделать $dx$ больше или меньше. Маленький треугольник со сторонами $dx$ и $dy$ всегда той же формы, что и большой, поэтому $\\dfrac{dy}{dx} = \\dfrac{y}{x}$, где бы вы ни были и какое бы $dx$ ни взяли. Измените угол — получится другое отношение.',
       },
       setup(el, api) {
         let X = 0.7, ang = 30, dxr = 0.16;
@@ -1983,22 +2292,32 @@ Course.lesson({
           const wide = W > 600;
           const sceneW = wide ? W * 0.56 : W;
           const s = Math.min((sceneW - 70) / Lg, (H - 50) / Lg);
-          const wx = 40, gy = H - 26;
-          g.fillStyle = api.css('--line'); g.fillRect(wx - 12, 14, 12, gy - 14);
-          api.line(g, [wx - 12, gy], [sceneW - 10, gy], api.css('--mute'), 1.5);
+          const wx = 52, gy = H - 26, ink = api.css('--ink'), mute = api.css('--mute');
+          g.strokeStyle = api.alpha(mute, 0.55); g.lineWidth = 1; g.beginPath();
+          for (let yy = 22; yy < gy; yy += 9) { g.moveTo(wx, yy); g.lineTo(wx - 8, yy + 8); }
+          for (let xx = wx + 4; xx < sceneW - 10; xx += 9) { g.moveTo(xx, gy); g.lineTo(xx - 8, gy + 8); }
+          g.stroke();
+          api.line(g, [wx, 14], [wx, gy], ink, 1.2);
+          api.line(g, [wx, gy], [sceneW - 10, gy], ink, 1.2);
           const y = yOf(x), y2 = yOf(x + 1), dy = y - y2;
           const A = [wx + x * s, gy], B = [wx, gy - y * s];
           const A2 = [wx + (x + 1) * s, gy], B2 = [wx, gy - y2 * s];
-          const hovL = f.ptr.in && api.segDist([f.ptr.x, f.ptr.y], A, B) < 7 && !api.near(f.ptr, A[0], A[1], 14);
+          const hovL = f.ptr.in && api.segDist([f.ptr.x, f.ptr.y], A, B) < 9 && !api.near(f.ptr, A[0], A[1], 14);
           const ll = f.anim('l', hovL ? 1 : 0);
-          api.line(g, A2, B2, api.alpha(api.css('--mute'), 0.6), 3, [5, 4]);
-          api.line(g, A, B, api.css('--ink'), 4 + ll);
+          const len = Math.hypot(A[0] - B[0], A[1] - B[1]), ux = (B[0] - A[0]) / len, uy = (B[1] - A[1]) / len;
+          const th = Math.max(5, 4 * s), nx = -uy * th, ny = ux * th;
+          const at = (t, k) => [A[0] + (B[0] - A[0]) * t + nx * k, A[1] + (B[1] - A[1]) * t + ny * k];
+          const A1 = at(0, 1), B1 = at(1, 1);
+          g.beginPath(); g.moveTo(...A); g.lineTo(...A1); g.lineTo(...B1); g.lineTo(...B); g.closePath();
+          g.fillStyle = api.alpha(ink, 0.1 + 0.06 * ll); g.fill();
+          g.strokeStyle = ink; g.lineWidth = 1.4 + 0.4 * ll; g.lineJoin = 'round'; g.stroke();
+          for (let i = 1; i * 12 < Lg - 4; i++) api.circle(g, at(i * 12 / Lg, 0.5), Math.max(1.6, th * 0.26), ink, api.css('--bg'), 1.1);
           api.line(g, B2, B, api.css('--dy'), 3);
           api.line(g, A, A2, api.css('--dx'), 3);
-          api.label(g, 'A', A[0], gy + 14, api.css('--ink'));
-          api.label(g, 'B', wx + 12, B[1] - 6, api.css('--ink'));
+          api.label(g, 'A', A[0], gy + 14, ink);
+          api.label(g, 'B', wx - 18, B[1], ink);
           api.label(g, 'x', wx + x * s / 2, gy - 12, api.css('--x'));
-          api.label(g, 'y', wx + 14, gy - y * s / 2, api.css('--y'));
+          api.label(g, 'y', wx - 20, gy - y * s / 2, api.css('--y'));
           const hot = f.anim('k', f.nearHandle || f.dragging ? 1 : 0);
           api.knob(g, A, api.css('--dx'), hot);
           if (hovL) api.text(g, `181 ${IN}`, (A[0] + B[0]) / 2 + 12, (A[1] + B[1]) / 2 - 10, api.css('--ink'), 'left', 12.5, 600);
@@ -2008,7 +2327,7 @@ Course.lesson({
             P.curve(g, yOf, api.css('--y'), 2.2, 0, 181);
             api.circle(g, [P.X(x), P.Y(y)], 5, api.css('--card'), api.css('--y'), 2);
             const sl = -x / Math.max(y, 1e-6);
-            const tl = 28;
+            const k = (P.Y(0) - P.Y(1)) / (P.X(1) - P.X(0)), tl = 26 / Math.hypot(1, sl * k);
             api.line(g, [P.X(x - tl), P.Y(y - sl * tl)], [P.X(x + tl), P.Y(y + sl * tl)], api.css('--dy'), 1.8);
             if (P.inside(f.ptr) && !f.dragging) {
               const hx = Math.max(0, Math.min(180, P.iX(f.ptr.x)));
@@ -2031,14 +2350,13 @@ Course.lesson({
     },
     { type: 'orig', to: 'b13', skip: ['b9'] },
     {
-      type: 'check', id: 'ladder100',
+      type: 'build', id: 'ladder100',
       q: {
-        en: 'Same ladder, $181$ inches long, but now its foot is $100$ inches from the wall. Pull the foot out $1$ inch more. How many inches does the top come down? Give two decimals.',
-        ru: 'Та же лестница длиной $181$ дюйм, но теперь её низ стоит в $100$ дюймах от стены. Отодвиньте его ещё на $1$ дюйм. На сколько дюймов опустится верх? Дайте два знака после точки.',
+        en: 'Same ladder, $181$ inches long, but now its foot is $100$ inches from the wall. Pull the foot out $1$ inch more. How far does the top come down? Build the expression; the book does the arithmetic.',
+        ru: 'Та же лестница длиной $181$ дюйм, но теперь её низ стоит в $100$ дюймах от стены. Отодвиньте его ещё на $1$ дюйм. На сколько опустится верх? Соберите выражение — считать будет книга.',
       },
-      answer: Math.sqrt(181 * 181 - 100 * 100) - Math.sqrt(181 * 181 - 101 * 101),
-      check: { tol: 0.03, rel: true },
-      placeholder: { en: 'e.g. 0.25', ru: 'например 0.25' },
+      answer: 'sqrt(181^2-100^2) - sqrt(181^2-101^2)',
+      printAnswer: '$\\sqrt{181^2 - 100^2} - \\sqrt{181^2 - 101^2} \\approx 0.67$',
       hint: {
         en: 'The height is $\\sqrt{181^2 - x^2}$. Work it out for $x = 100$ and for $x = 101$, and subtract.',
         ru: 'Высота равна $\\sqrt{181^2 - x^2}$. Вычислите её при $x = 100$ и при $x = 101$ и вычтите.',
@@ -2105,7 +2423,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'Thompson\'s numbers, with $dx$ as small as you like', ru: 'Числа Томпсона при сколь угодно малом $dx$' },
-      caption: { en: 'For $y = x^2$ the exact growth is $dy = 2x\\cdot dx + (dx)^2$. The orange digits are the $(dx)^2$ part that Thompson throws away. As $dx$ shrinks, it vanishes and $\\dfrac{dy}{dx}$ settles on $2x$.', ru: 'Для $y = x^2$ точное приращение равно $dy = 2x\\cdot dx + (dx)^2$. Оранжевые цифры — это часть $(dx)^2$, которую Томпсон отбрасывает. Чем меньше $dx$, тем быстрее она исчезает, и $\\dfrac{dy}{dx}$ останавливается на $2x$.' },
+      caption: { en: 'For $y = x^2$ the exact growth is $dy = 2x\\cdot dx + (dx)^2$. The red digits are the $(dx)^2$ part that Thompson throws away. As $dx$ shrinks, it vanishes and $\\dfrac{dy}{dx}$ settles on $2x$.', ru: 'Для $y = x^2$ точное приращение равно $dy = 2x\\cdot dx + (dx)^2$. Красные цифры — это часть $(dx)^2$, которую Томпсон отбрасывает. Чем меньше $dx$, тем быстрее она исчезает, и $\\dfrac{dy}{dx}$ останавливается на $2x$.' },
       setup(el, api) {
         let x = 100;
         const box = api.h('div', 'num-table');
@@ -2131,7 +2449,7 @@ Course.lesson({
       type: 'widget',
       colors: false,
       title: { en: 'The cube that grows by $dx$ each way', ru: 'Куб, растущий на $dx$ во все стороны' },
-      caption: { en: 'The cube $x^3$ grows by three slabs $x^2\\cdot dx$ (orange), three rods $x\\,(dx)^2$ (violet) and one tiny cube $(dx)^3$ (green). Pull the pieces apart, and point at one to see its size. Make $dx$ small and only the slabs are left worth counting.', ru: 'Куб $x^3$ прирастает тремя пластинами $x^2\\cdot dx$ (оранжевые), тремя брусками $x\\,(dx)^2$ (фиолетовые) и одним крошечным кубиком $(dx)^3$ (зелёный). Раздвиньте части и наведите на любую, чтобы увидеть её размер. Сделайте $dx$ маленьким — и считать стоит только пластины.' },
+      caption: { en: 'The cube $x^3$ grows by three slabs $x^2\\cdot dx$ (red), three rods $x\\,(dx)^2$ (grey) and one tiny cube $(dx)^3$ (black). Pull the pieces apart, and point at one to see its size. Make $dx$ small and only the slabs are left worth counting.', ru: 'Куб $x^3$ прирастает тремя пластинами $x^2\\cdot dx$ (красные), тремя брусками $x\\,(dx)^2$ (серые) и одним крошечным кубиком $(dx)^3$ (чёрный). Раздвиньте части и наведите на любую, чтобы увидеть её размер. Сделайте $dx$ маленьким — и считать стоит только пластины.' },
       setup(el, api) {
         let r = 0.25, apart = 0;
         let apartT = 0.6;
@@ -2149,10 +2467,10 @@ Course.lesson({
             { k: 'slab', b: [1, 0, 0, d, 1, 1], col: '--dx', a: 0.55, dir: [1, 0, 0] },
             { k: 'slab', b: [0, 1, 0, 1, d, 1], col: '--dx', a: 0.55, dir: [0, 1, 0] },
             { k: 'slab', b: [0, 0, 1, 1, 1, d], col: '--dx', a: 0.55, dir: [0, 0, 1] },
-            { k: 'rod', b: [1, 1, 0, d, d, 1], col: '--y', a: 0.7, dir: [1, 1, 0] },
-            { k: 'rod', b: [1, 0, 1, d, 1, d], col: '--y', a: 0.7, dir: [1, 0, 1] },
-            { k: 'rod', b: [0, 1, 1, 1, d, d], col: '--y', a: 0.7, dir: [0, 1, 1] },
-            { k: 'tiny', b: [1, 1, 1, d, d, d], col: '--dy', a: 0.85, dir: [1, 1, 1] },
+            { k: 'rod', b: [1, 1, 0, d, d, 1], col: '--mute', a: 0.6, dir: [1, 1, 0] },
+            { k: 'rod', b: [1, 0, 1, d, 1, d], col: '--mute', a: 0.6, dir: [1, 0, 1] },
+            { k: 'rod', b: [0, 1, 1, 1, d, d], col: '--mute', a: 0.6, dir: [0, 1, 1] },
+            { k: 'tiny', b: [1, 1, 1, d, d, d], col: '--ink', a: 0.85, dir: [1, 1, 1] },
           ];
           const faces = bx => {
             const [x0, y0, z0, w, l, h] = bx;
@@ -2199,7 +2517,15 @@ Course.lesson({
         const readout = api.readout(el);
         const c = api.controls(el);
         c.slider({ label: { en: '$dx$ compared with $x$', ru: '$dx$ по сравнению с $x$' }, min: 0.02, max: 0.4, step: 0.01, value: r, format: v => `${Math.round(v * 100)}%`, onInput: v => { r = v; f.redraw(); } });
-        c.seg({ options: [[0.6, { en: 'Pulled apart', ru: 'Раздвинуты' }], [0, { en: 'Together', ru: 'Вместе' }]], value: 0.6, onChange: v => { apartT = v; f.redraw(); } });
+        const sq = (x, y, s) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="0.8"/>`;
+        const ico = body => `<svg viewBox="0 0 18 18" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">${body}</svg>`;
+        api.toggle(f, {
+          options: [
+            [0.6, ico(sq(1.5, 1.5, 6) + sq(10.5, 1.5, 6) + sq(1.5, 10.5, 6) + sq(10.5, 10.5, 6)), { en: 'Pull apart', ru: 'Раздвинуть' }],
+            [0, ico(sq(2.5, 2.5, 13) + '<path d="M9 2.5v13M2.5 9h13" fill="none"/>'), { en: 'Put together', ru: 'Сдвинуть' }],
+          ],
+          value: 0.6, onChange: v => { apartT = v; f.redraw(); },
+        });
       },
     },
     {
@@ -2232,7 +2558,7 @@ Course.lesson({
             const w = toX(v) - lx;
             const hov = api.inRect(f.ptr, lx - 100, y + (rowH - bh) / 2 - 2, 100 + Math.max(w, 8), bh + 4);
             const lift = f.anim('k' + k, hov ? 1 : 0);
-            const col = k === 0 ? api.css('--x') : k === 1 ? api.css('--dx') : api.css('--y');
+            const col = k === 0 ? api.css('--x') : k === 1 ? api.css('--dx') : api.css('--mute');
             g.fillStyle = api.alpha(col, (k >= 2 ? 0.55 : 0.75) + 0.25 * lift);
             g.fillRect(lx, y + (rowH - bh) / 2 - 2 * lift, Math.max(0, w), bh);
             const label = (coef === 1 ? '' : coef) + (n - k > 0 ? 'x' + (n - k > 1 ? supNum(n - k) : '') : '') + (k > 0 ? (k === 1 ? '·dx' : `(dx)${supNum(k)}`) : '');
@@ -2252,7 +2578,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'The rule on a graph', ru: 'Правило на графике' },
-      caption: { en: 'The amber line joins the point at $x$ to the point at $x + dx$ on the curve $y = x^n$. Its slope is $\\dfrac{dy}{dx}$ for that $dx$. Shrink $dx$ and the amber line turns into the dashed tangent, whose slope is $nx^{n-1}$, also for negative and fractional $n$. Drag the blue point along the curve and the orange one to change $dx$, or point anywhere on the curve to see the slope there.', ru: 'Янтарная прямая соединяет на кривой $y = x^n$ точку при $x$ с точкой при $x + dx$. Её наклон и есть $\\dfrac{dy}{dx}$ для этого $dx$. Уменьшайте $dx$ — и янтарная прямая превращается в пунктирную касательную с наклоном $nx^{n-1}$, в том числе при отрицательных и дробных $n$. Тащите синюю точку вдоль кривой, а оранжевую — чтобы менять $dx$; или наведите на любое место кривой, чтобы увидеть наклон там.' },
+      caption: { en: 'The solid black line joins the point at $x$ to the point at $x + dx$ on the curve $y = x^n$. Its slope is $\\dfrac{dy}{dx}$ for that $dx$. Shrink $dx$ and the black line turns into the dashed tangent, whose slope is $nx^{n-1}$, also for negative and fractional $n$. Drag the blue point along the curve and the red one to change $dx$, or point anywhere on the curve to see the slope there.', ru: 'Сплошная чёрная прямая соединяет на кривой $y = x^n$ точку при $x$ с точкой при $x + dx$. Её наклон и есть $\\dfrac{dy}{dx}$ для этого $dx$. Уменьшайте $dx$ — и чёрная прямая превращается в пунктирную касательную с наклоном $nx^{n-1}$, в том числе при отрицательных и дробных $n$. Тащите синюю точку вдоль кривой, а красную — чтобы менять $dx$; или наведите на любое место кривой, чтобы увидеть наклон там.' },
       setup(el, api) {
         let n = 2, x0 = 1, dxs = 0.5;
         const pw = (x, p) => Math.pow(x, p);
@@ -2260,11 +2586,11 @@ Course.lesson({
           const P = api.plot(f, { x: [0, 2.6], y: [-0.4, 5], pad: { l: 40, r: 14, t: 14, b: 30 } });
           P.grid(g, { xl: 'x', yl: 'y' });
           P.clip(g);
-          P.curve(g, x => pw(x, n), api.css('--ink'), 2.5, 0.01, 2.6);
+          P.curve(g, x => pw(x, n), api.css('--accent'), 2.3, 0.01, 2.6);
           const y0 = pw(x0, n), x1 = x0 + dxs, y1 = pw(x1, n), sec = (y1 - y0) / dxs, tan = n * pw(x0, n - 1);
           const ext = 3;
           api.line(g, [P.X(x0 - ext), P.Y(y0 - ext * tan)], [P.X(x0 + ext), P.Y(y0 + ext * tan)], api.css('--mute'), 1.5, [6, 4]);
-          api.line(g, [P.X(x0 - ext), P.Y(y0 - ext * sec)], [P.X(x0 + ext), P.Y(y0 + ext * sec)], api.css('--area'), 2.2);
+          api.line(g, [P.X(x0 - ext), P.Y(y0 - ext * sec)], [P.X(x0 + ext), P.Y(y0 + ext * sec)], api.css('--ink'), 1.6);
           api.line(g, [P.X(x0), P.Y(y0)], [P.X(x1), P.Y(y0)], api.css('--dx'), 2.4);
           api.line(g, [P.X(x1), P.Y(y0)], [P.X(x1), P.Y(y1)], api.css('--dy'), 2.4);
           if (dxs > 0.12) {
@@ -2287,7 +2613,7 @@ Course.lesson({
           api.knob(g, K1, api.css('--dx'), hot1);
           api.knob(g, K0, api.css('--x'), hot0);
           f.P = P; f.K0 = K0; f.K1 = K1;
-          readout.innerHTML = `${api.tex('y = x^{' + n + '}')} ${api.L({ en: 'at', ru: 'при' })} ${api.tex('x = ' + x0.toFixed(2))}, ${api.tex('dx = ' + +dxs.toPrecision(2))}: &nbsp; ${api.L({ en: 'slope of the amber line', ru: 'наклон янтарной прямой' })} ${api.tex('\\dfrac{dy}{dx}')} = <b>${sec.toFixed(4)}</b> &nbsp;&nbsp; ${api.L({ en: 'rule', ru: 'правило' })} ${api.tex('nx^{n-1}')} = <b>${tan.toFixed(4)}</b>`;
+          readout.innerHTML = `${api.tex('y = x^{' + n + '}')} ${api.L({ en: 'at', ru: 'при' })} ${api.tex('x = ' + x0.toFixed(2))}, ${api.tex('dx = ' + +dxs.toPrecision(2))}: &nbsp; ${api.L({ en: 'slope of the black line', ru: 'наклон чёрной прямой' })} ${api.tex('\\dfrac{dy}{dx}')} = <b>${sec.toFixed(4)}</b> &nbsp;&nbsp; ${api.L({ en: 'rule', ru: 'правило' })} ${api.tex('nx^{n-1}')} = <b>${tan.toFixed(4)}</b>`;
         }, { height: 340 });
         const readout = api.readout(el);
         let sl;
