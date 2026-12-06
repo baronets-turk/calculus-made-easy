@@ -39,22 +39,26 @@ function startPages(file) {
     if (i < 0) throw new Error(`could not find the start of ${l.id} in the PDF`);
     found[l.id] = i + 1; from = i + 1;
   }
-  const a = pages.findIndex((p, k) => k >= from && p.startsWith(WORDS.answers));
+  const a = pages.findIndex((p, k) => k >= from && p.replace(/^\d+ /, '').startsWith(WORDS.answers));
   if (a >= 0) found.answers = a + 1;
   return found;
 }
 
 let pad = new Set(), found = {};
 const draft = join(tmp, 'draft.pdf');
-for (let pass = 0; pass < 5; pass++) {
-  await render(draft, `pad=${[...pad].join(',')}`);
+const pageList = () => Object.entries(found).map(([id, n]) => `${id}:${n}`).join(',');
+for (let pass = 0; pass < 4; pass++) {
+  await render(draft, `pad=${[...pad].join(',')}&pages=${pageList()}`);
   found = startPages(draft);
-  const even = Object.entries(found).filter(([, n]) => n % 2 === 0).map(([id]) => id);
-  if (!even.length) break;
-  const first = Object.keys(found).find(id => even.includes(id));
-  pad.add(first);
+  const even = Object.values(found).some(n => n % 2 === 0);
+  if (!even && pass > 0) break;
+  let shift = 0;
+  for (const [id, n] of Object.entries(found)) {
+    if ((n + shift) % 2 === 0) { pad.add(id); shift++; }
+    found[id] = n + shift;
+  }
 }
-const pageParam = Object.entries(found).map(([id, n]) => `${id}:${n}`).join(',');
+const pageParam = pageList();
 await render(out, `pad=${[...pad].join(',')}&pages=${pageParam}`);
 await browser.close();
 rmSync(tmp, { recursive: true, force: true });

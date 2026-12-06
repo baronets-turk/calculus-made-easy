@@ -91,10 +91,10 @@ Course.lesson({
             g.strokeRect(x, y - 2 * lift, w, h);
           });
           const ink = api.css('--ink'), hot = api.css('--hot');
-          api.label(g, 'u', ox + U * s / 2, oy + 14, ink);
-          api.label(g, 'v', ox - 12, oy - V * s / 2, ink);
-          if (dU * s > 16) api.label(g, 'du', ox + (U + dU / 2) * s, oy + 14, hot, 'center', 14);
-          if (dV * s > 14) api.label(g, 'dv', ox - 14, oy - (V + dV / 2) * s, hot, 'center', 14);
+          api.span(g, [ox, oy], [ox + U * s, oy], ink, 'u', 6);
+          api.span(g, [ox, oy], [ox, oy - V * s], ink, 'v', 6, -1);
+          if (dU * s > 2) api.span(g, [ox + U * s, oy], [ox + (U + dU) * s, oy], hot, dU * s > 16 ? 'du' : null, 6);
+          if (dV * s > 2) api.span(g, [ox, oy - V * s], [ox, oy - (V + dV) * s], hot, dV * s > 14 ? 'dv' : null, 6, -1);
           const KB = [ox + U * s, oy - V * s], KR = [ox + (U + dU) * s, oy - (V + dV) * s];
           const hb = f.anim('kb', f.active === 'b' || (!f.dragging && api.near(f.ptr, KB[0], KB[1], 18)) ? 1 : 0);
           const hr = f.anim('kr', f.active === 'r' || (!f.dragging && api.near(f.ptr, KR[0], KR[1], 18)) ? 1 : 0);

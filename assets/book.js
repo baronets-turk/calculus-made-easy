@@ -495,7 +495,7 @@ function renderOrig(b, ctx) {
     }
     el.dataset.b = x.id;
     if (x.kind === 'p' && i > start && all[i - 1].kind === 'h') el.classList.add('first');
-    const ref = x.kind === 'fn' && !PRINT() && [...d.children].reverse().find(c => !c.matches('.o-fn,.mnote'));
+    const ref = x.kind === 'fn' && [...d.children].reverse().find(c => !c.matches('.o-fn,.mnote'));
     if (ref) { d.insertBefore(el, ref); el.ref = ref; } else d.append(el);
   }
   const kids = [...d.children];
@@ -1027,8 +1027,19 @@ function widgetAPI(el, own, paint = true) {
     [a, b].forEach(p => api.line(g, [p[0] - nx * 5, p[1] - ny * 5], [p[0] + nx * 5, p[1] + ny * 5], color, 1.2));
     if (label) api.label(g, label, (a[0] + b[0]) / 2 + nx * 14, (a[1] + b[1]) / 2 + ny * 14, color, 'center');
   };
+  api.span = (g, a, b, color, label, off = 10, side = 1) => {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / len * side, ny = (b[0] - a[0]) / len * side;
+    const p = [a[0] + nx * off, a[1] + ny * off], q = [b[0] + nx * off, b[1] + ny * off], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    const ext = api.alpha(color, 0.5);
+    if (off > 4) [[a, p], [b, q]].forEach(([s, e]) => api.line(g, [s[0] + nx * 3, s[1] + ny * 3], [e[0] + nx * 3, e[1] + ny * 3], ext, 0.8));
+    if (len > 22) { api.arrow(g, m, p, color, 1); api.arrow(g, m, q, color, 1); }
+    else { api.line(g, p, q, color, 1); [p, q].forEach(e => api.line(g, [e[0] - nx * 4, e[1] - ny * 4], [e[0] + nx * 4, e[1] + ny * 4], color, 1)); }
+    if (label) api.label(g, label, m[0] + nx * 11, m[1] + ny * 11, color, 'center');
+    return { m, n: [nx, ny] };
+  };
   api.circle = (g, c, r, stroke, fill, w = 2) => { g.beginPath(); g.arc(c[0], c[1], r, 0, Math.PI * 2); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = w; g.stroke(); } };
   api.knob = (g, p, color, hot = 0) => {
+    if (api.print) { api.circle(g, p, 2.6, null, color); return; }
     if (hot > 0.01) api.circle(g, p, 9 + 7 * hot, null, color.replace('rgb(', 'rgba(').replace(')', `, ${0.16 * hot})`));
     api.circle(g, p, 5.5 + hot, css('--bg'), color, 2);
   };
@@ -1349,7 +1360,7 @@ function showPrint() {
   const pageCss = [];
   book.innerHTML = `<section class="pg-title"><div class="tt-top"><h1>${t('book')}</h1><p class="tt-sub">${t('fullTitle')}</p></div><div class="tt-mid"><p class="tt-epi">${t('epigraph')}</p><p class="tt-epis">${t('epigraphSrc')}</p></div><div class="tt-bot">${t('author')}</div></section><section class="pg-blank"></section>`;
   const toc = h('section', 'pg-toc');
-  const tocRow = (id, n, title) => `<li><span class="tn">${n}</span><span class="tt">${title}</span><span class="tp">${pages[id] || ''}</span></li>`;
+  const tocRow = (id, n, title) => `<li><a href="#p-${id}"><span class="tn">${n}</span><span class="tt">${title}</span><span class="tp">${pages[id] || ''}</span></a></li>`;
   toc.innerHTML = `<h2>${t('contents')}</h2><ol>${lessons.map(l => tocRow(l.id, l.label || '', esc(L(l.title)))).join('')}${tocRow('answers', '', t('answers'))}</ol>`;
   book.append(toc);
   const blank = id => { if (pad.has(id)) book.append(h('section', 'pg-blank')); };
@@ -1361,7 +1372,7 @@ function showPrint() {
     s.dataset.mark = l.id;
     s.style.page = 'c-' + l.id;
     const run = esc(L(l.title)).replace(/"/g, '\\"');
-    pageCss.push(`@page c-${l.id}:left{@top-left{content:"${t('book')}"}}@page c-${l.id}:right{@top-right{content:"${run}"}}@page c-${l.id}:first{@top-left{content:none}@top-right{content:none}}`);
+    pageCss.push(`@page c-${l.id}:left{@top-left{content:counter(page) "\\2003\\2003 ${t('book')}"}}@page c-${l.id}:right{@top-right{content:"${run}\\2003\\2003" counter(page)}}`);
     s.append(h('div', 'pc-num', l.label ? `${t('chapter')} ${l.label}` : ''));
     s.append(h('h1', 'pc-title', esc(L(l.title))));
     const ctx = { lesson: l, cursor: 0, seenTerms: new Set(), answers: [] };
@@ -1801,10 +1812,10 @@ Course.lesson({
           drawPieces(1, 1.3);
           const off = (k, i) => pieces.find(q => q.k === k).dir[i] * S * lift[k];
           api.label(g, 'x²', ox + x / 2 + off('sq', 0), oy + x / 2 + off('sq', 1), api.css('--x'), 'center', 22);
-          api.label(g, 'x', ox + x / 2, oy + x + 16, api.css('--mute'));
-          api.label(g, 'x', ox - 14, oy + x / 2, api.css('--mute'));
+          api.span(g, [ox, oy + x], [ox + x, oy + x], api.css('--mute'), 'x', 8);
+          api.span(g, [ox, oy + x], [ox, oy], api.css('--mute'), 'x', 8, -1);
           if (d > 10) { api.label(g, 'x·dx', ox + x / 2 + off('top', 0), oy - d / 2 + off('top', 1), api.css('--ink'), 'center', 14); }
-          api.label(g, 'dx', ox + x + d / 2, oy + x + 16, api.css('--dx'), 'center', 14);
+          api.span(g, [ox + x, oy + x], [ox + x + d, oy + x], api.css('--dx'), 'dx', 8);
           const area = { sq: ['x^2', 1], top: ['x \\cdot dx', r], right: ['x \\cdot dx', r], corner: ['(dx)^2', r * r] };
           const info = which ? area[which] : null;
           if (lens) {
@@ -1940,8 +1951,8 @@ Course.lesson({
         const f = api.fig(el, (g, W, H, f) => {
           const wide = W > 600;
           const sceneW = wide ? W * 0.56 : W;
-          const s = Math.min((sceneW - 70) / Lg, (H - 50) / Lg);
-          const wx = 52, gy = H - 26, ink = api.css('--ink'), mute = api.css('--mute');
+          const wx = 96, gy = H - 58, ink = api.css('--ink'), mute = api.css('--mute');
+          const s = Math.min((sceneW - wx - 24) / Lg, (gy - 24) / Lg);
           g.strokeStyle = api.alpha(mute, 0.55); g.lineWidth = 1; g.beginPath();
           for (let yy = 22; yy < gy; yy += 9) { g.moveTo(wx, yy); g.lineTo(wx - 8, yy + 8); }
           for (let xx = wx + 4; xx < sceneW - 10; xx += 9) { g.moveTo(xx, gy); g.lineTo(xx - 8, gy + 8); }
@@ -1965,11 +1976,14 @@ Course.lesson({
           api.line(g, A, A2, api.css('--dx'), 3);
           api.label(g, 'A', A[0], gy + 14, ink);
           api.label(g, 'B', wx - 18, B[1], ink);
-          api.label(g, 'x', wx + x * s / 2, gy - 12, api.css('--x'));
-          api.label(g, 'y', wx - 20, gy - y * s / 2, api.css('--y'));
+          const mx = api.span(g, [wx, gy], A, api.css('--x'), null, 32).m;
+          api.text(g, `x = ${x.toFixed(0)} ${IN}`, Math.max(mx[0], wx + 44), mx[1] + 13, api.css('--x'), 'center', 12);
+          const my = api.span(g, [wx, gy], B, api.css('--y'), null, 30, -1).m;
+          api.text(g, `y = ${y.toFixed(1)}`, my[0] - 6, my[1], api.css('--y'), 'right', 12);
+          const ml = api.span(g, A1, B1, ink, null, 18).m;
+          api.text(g, `181 ${IN}`, ml[0] + 6, ml[1], ink, 'left', 12, hovL ? 600 : 500);
           const hot = f.anim('k', f.nearHandle || f.dragging ? 1 : 0);
           api.knob(g, A, api.css('--dx'), hot);
-          if (hovL) api.text(g, `181 ${IN}`, (A[0] + B[0]) / 2 + 12, (A[1] + B[1]) / 2 - 10, api.css('--ink'), 'left', 12.5, 600);
           if (wide) {
             const P = api.plot({ W: W, H }, { x: [0, 181], y: [0, 190], pad: { l: sceneW + 40, r: 16, t: 20, b: 34 } });
             P.grid(g, { dx: 60, dy: 60, xl: 'x', yl: 'y' });
@@ -1990,7 +2004,7 @@ Course.lesson({
             en: `${api.tex('x')} = ${x.toFixed(0)} in, &nbsp; ${api.tex('y')} = ${y.toFixed(2)} in. &nbsp; Pull the foot out ${api.tex('dx = 1')} in: the top comes down ${api.tex('dy')} = <b>${dy.toFixed(2)}</b> in, &nbsp; ${api.tex('\\dfrac{dy}{dx}')} = ${ratio}`,
             ru: `${api.tex('x')} = ${x.toFixed(0)} дюйм., &nbsp; ${api.tex('y')} = ${y.toFixed(2)} дюйм. &nbsp; Отодвиньте низ на ${api.tex('dx = 1')} дюйм: верх опустится на ${api.tex('dy')} = <b>${dy.toFixed(2)}</b> дюйм., &nbsp; ${api.tex('\\dfrac{dy}{dx}')} = ${ratio}`,
           });
-        }, { height: 320 });
+        }, { height: 340 });
         const readout = api.readout(el);
         api.drag(f, () => f.A ? [{ x: f.A[0], y: f.A[1], set: px => { x = Math.round(Math.max(0, Math.min(179, (px - f.wx) / f.s))); } }] : []);
         const c = api.controls(el);
@@ -2151,6 +2165,11 @@ Course.lesson({
               g.strokeStyle = api.alpha(api.css('--ink'), 0.55); g.lineWidth = 1; g.stroke();
             });
           });
+          const ink = api.css('--ink'), red = api.css('--dx'), o = 1 + gap, e = o + d, big = d * S > 14;
+          api.span(g, P(0, e, 0), P(0, e, 1), ink, 'x', 12, -1);
+          api.span(g, P(0, e, o), P(0, e, e), red, big ? 'dx' : null, 12, -1);
+          api.span(g, P(e, 0, 0), P(e, 1, 0), ink, 'x', 12, -1);
+          api.span(g, P(e, o, 0), P(e, e, 0), red, big ? 'dx' : null, 12, -1);
           const info = { cube: ['x^3', 1, 1], slab: ['x^2\\cdot dx', r, 3], rod: ['x\\,(dx)^2', r * r, 3], tiny: ['(dx)^3', r * r * r, 1] };
           const v = n => n < 0.001 ? n.toExponential(2) : +n.toFixed(5);
           const many = hovKind && info[hovKind][2] > 1;
@@ -2617,10 +2636,10 @@ Course.lesson({
             g.strokeRect(x, y - 2 * lift, w, h);
           });
           const ink = api.css('--ink'), hot = api.css('--hot');
-          api.label(g, 'u', ox + U * s / 2, oy + 14, ink);
-          api.label(g, 'v', ox - 12, oy - V * s / 2, ink);
-          if (dU * s > 16) api.label(g, 'du', ox + (U + dU / 2) * s, oy + 14, hot, 'center', 14);
-          if (dV * s > 14) api.label(g, 'dv', ox - 14, oy - (V + dV / 2) * s, hot, 'center', 14);
+          api.span(g, [ox, oy], [ox + U * s, oy], ink, 'u', 6);
+          api.span(g, [ox, oy], [ox, oy - V * s], ink, 'v', 6, -1);
+          if (dU * s > 2) api.span(g, [ox + U * s, oy], [ox + (U + dU) * s, oy], hot, dU * s > 16 ? 'du' : null, 6);
+          if (dV * s > 2) api.span(g, [ox, oy - V * s], [ox, oy - (V + dV) * s], hot, dV * s > 14 ? 'dv' : null, 6, -1);
           const KB = [ox + U * s, oy - V * s], KR = [ox + (U + dU) * s, oy - (V + dV) * s];
           const hb = f.anim('kb', f.active === 'b' || (!f.dragging && api.near(f.ptr, KB[0], KB[1], 18)) ? 1 : 0);
           const hr = f.anim('kr', f.active === 'r' || (!f.dragging && api.near(f.ptr, KR[0], KR[1], 18)) ? 1 : 0);
@@ -5897,10 +5916,10 @@ Course.lesson({
             g.strokeStyle = api.alpha(api.css('--ink'), 0.5); g.lineWidth = 1;
             g.strokeRect(p.r[0], p.r[1] - 2 * lift, p.r[2], p.r[3]);
           });
-          api.label(g, 'u', ox + u * S / 2, oy + 15, api.css('--x'));
-          api.label(g, 'v', ox - 13, oy - v * S / 2, api.css('--y'));
-          if (gu * S > 18) api.label(g, 'du', ox + (u + gu / 2) * S, oy + 15, api.css('--dx'), 'center', 14);
-          if (gv * S > 16) api.label(g, 'dv', ox - 16, oy - (v + gv / 2) * S, api.css('--dy'), 'center', 14);
+          api.span(g, [ox, oy], [ox + u * S, oy], api.css('--x'), 'u', 6);
+          api.span(g, [ox, oy], [ox, oy - v * S], api.css('--y'), 'v', 6, -1);
+          if (gu * S > 2) api.span(g, [ox + u * S, oy], [ox + (u + gu) * S, oy], api.css('--dx'), gu * S > 18 ? 'du' : null, 6);
+          if (gv * S > 2) api.span(g, [ox, oy - v * S], [ox, oy - (v + gv) * S], api.css('--dy'), gv * S > 16 ? 'dv' : null, 6, -1);
           const area = { base: ['u\\,v', u * v], su: ['v\\,du', v * gu], sv: ['u\\,dv', u * gv], c: ['du\\,dv', gu * gv] };
           if (hov) {
             const p = pieces.find(q => q.k === hov);

@@ -51,10 +51,10 @@ Course.lesson({
             g.strokeStyle = api.alpha(api.css('--ink'), 0.5); g.lineWidth = 1;
             g.strokeRect(p.r[0], p.r[1] - 2 * lift, p.r[2], p.r[3]);
           });
-          api.label(g, 'u', ox + u * S / 2, oy + 15, api.css('--x'));
-          api.label(g, 'v', ox - 13, oy - v * S / 2, api.css('--y'));
-          if (gu * S > 18) api.label(g, 'du', ox + (u + gu / 2) * S, oy + 15, api.css('--dx'), 'center', 14);
-          if (gv * S > 16) api.label(g, 'dv', ox - 16, oy - (v + gv / 2) * S, api.css('--dy'), 'center', 14);
+          api.span(g, [ox, oy], [ox + u * S, oy], api.css('--x'), 'u', 6);
+          api.span(g, [ox, oy], [ox, oy - v * S], api.css('--y'), 'v', 6, -1);
+          if (gu * S > 2) api.span(g, [ox + u * S, oy], [ox + (u + gu) * S, oy], api.css('--dx'), gu * S > 18 ? 'du' : null, 6);
+          if (gv * S > 2) api.span(g, [ox, oy - v * S], [ox, oy - (v + gv) * S], api.css('--dy'), gv * S > 16 ? 'dv' : null, 6, -1);
           const area = { base: ['u\\,v', u * v], su: ['v\\,du', v * gu], sv: ['u\\,dv', u * gv], c: ['du\\,dv', gu * gv] };
           if (hov) {
             const p = pieces.find(q => q.k === hov);

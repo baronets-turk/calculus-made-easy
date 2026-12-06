@@ -255,7 +255,7 @@ function renderOrig(b, ctx) {
     }
     el.dataset.b = x.id;
     if (x.kind === 'p' && i > start && all[i - 1].kind === 'h') el.classList.add('first');
-    const ref = x.kind === 'fn' && !PRINT() && [...d.children].reverse().find(c => !c.matches('.o-fn,.mnote'));
+    const ref = x.kind === 'fn' && [...d.children].reverse().find(c => !c.matches('.o-fn,.mnote'));
     if (ref) { d.insertBefore(el, ref); el.ref = ref; } else d.append(el);
   }
   const kids = [...d.children];
@@ -787,8 +787,19 @@ function widgetAPI(el, own, paint = true) {
     [a, b].forEach(p => api.line(g, [p[0] - nx * 5, p[1] - ny * 5], [p[0] + nx * 5, p[1] + ny * 5], color, 1.2));
     if (label) api.label(g, label, (a[0] + b[0]) / 2 + nx * 14, (a[1] + b[1]) / 2 + ny * 14, color, 'center');
   };
+  api.span = (g, a, b, color, label, off = 10, side = 1) => {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / len * side, ny = (b[0] - a[0]) / len * side;
+    const p = [a[0] + nx * off, a[1] + ny * off], q = [b[0] + nx * off, b[1] + ny * off], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    const ext = api.alpha(color, 0.5);
+    if (off > 4) [[a, p], [b, q]].forEach(([s, e]) => api.line(g, [s[0] + nx * 3, s[1] + ny * 3], [e[0] + nx * 3, e[1] + ny * 3], ext, 0.8));
+    if (len > 22) { api.arrow(g, m, p, color, 1); api.arrow(g, m, q, color, 1); }
+    else { api.line(g, p, q, color, 1); [p, q].forEach(e => api.line(g, [e[0] - nx * 4, e[1] - ny * 4], [e[0] + nx * 4, e[1] + ny * 4], color, 1)); }
+    if (label) api.label(g, label, m[0] + nx * 11, m[1] + ny * 11, color, 'center');
+    return { m, n: [nx, ny] };
+  };
   api.circle = (g, c, r, stroke, fill, w = 2) => { g.beginPath(); g.arc(c[0], c[1], r, 0, Math.PI * 2); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = w; g.stroke(); } };
   api.knob = (g, p, color, hot = 0) => {
+    if (api.print) { api.circle(g, p, 2.6, null, color); return; }
     if (hot > 0.01) api.circle(g, p, 9 + 7 * hot, null, color.replace('rgb(', 'rgba(').replace(')', `, ${0.16 * hot})`));
     api.circle(g, p, 5.5 + hot, css('--bg'), color, 2);
   };
@@ -1109,7 +1120,7 @@ function showPrint() {
   const pageCss = [];
   book.innerHTML = `<section class="pg-title"><div class="tt-top"><h1>${t('book')}</h1><p class="tt-sub">${t('fullTitle')}</p></div><div class="tt-mid"><p class="tt-epi">${t('epigraph')}</p><p class="tt-epis">${t('epigraphSrc')}</p></div><div class="tt-bot">${t('author')}</div></section><section class="pg-blank"></section>`;
   const toc = h('section', 'pg-toc');
-  const tocRow = (id, n, title) => `<li><span class="tn">${n}</span><span class="tt">${title}</span><span class="tp">${pages[id] || ''}</span></li>`;
+  const tocRow = (id, n, title) => `<li><a href="#p-${id}"><span class="tn">${n}</span><span class="tt">${title}</span><span class="tp">${pages[id] || ''}</span></a></li>`;
   toc.innerHTML = `<h2>${t('contents')}</h2><ol>${lessons.map(l => tocRow(l.id, l.label || '', esc(L(l.title)))).join('')}${tocRow('answers', '', t('answers'))}</ol>`;
   book.append(toc);
   const blank = id => { if (pad.has(id)) book.append(h('section', 'pg-blank')); };
@@ -1121,7 +1132,7 @@ function showPrint() {
     s.dataset.mark = l.id;
     s.style.page = 'c-' + l.id;
     const run = esc(L(l.title)).replace(/"/g, '\\"');
-    pageCss.push(`@page c-${l.id}:left{@top-left{content:"${t('book')}"}}@page c-${l.id}:right{@top-right{content:"${run}"}}@page c-${l.id}:first{@top-left{content:none}@top-right{content:none}}`);
+    pageCss.push(`@page c-${l.id}:left{@top-left{content:counter(page) "\\2003\\2003 ${t('book')}"}}@page c-${l.id}:right{@top-right{content:"${run}\\2003\\2003" counter(page)}}`);
     s.append(h('div', 'pc-num', l.label ? `${t('chapter')} ${l.label}` : ''));
     s.append(h('h1', 'pc-title', esc(L(l.title))));
     const ctx = { lesson: l, cursor: 0, seenTerms: new Set(), answers: [] };

@@ -124,10 +124,10 @@ Course.lesson({
           drawPieces(1, 1.3);
           const off = (k, i) => pieces.find(q => q.k === k).dir[i] * S * lift[k];
           api.label(g, 'x²', ox + x / 2 + off('sq', 0), oy + x / 2 + off('sq', 1), api.css('--x'), 'center', 22);
-          api.label(g, 'x', ox + x / 2, oy + x + 16, api.css('--mute'));
-          api.label(g, 'x', ox - 14, oy + x / 2, api.css('--mute'));
+          api.span(g, [ox, oy + x], [ox + x, oy + x], api.css('--mute'), 'x', 8);
+          api.span(g, [ox, oy + x], [ox, oy], api.css('--mute'), 'x', 8, -1);
           if (d > 10) { api.label(g, 'x·dx', ox + x / 2 + off('top', 0), oy - d / 2 + off('top', 1), api.css('--ink'), 'center', 14); }
-          api.label(g, 'dx', ox + x + d / 2, oy + x + 16, api.css('--dx'), 'center', 14);
+          api.span(g, [ox + x, oy + x], [ox + x + d, oy + x], api.css('--dx'), 'dx', 8);
           const area = { sq: ['x^2', 1], top: ['x \\cdot dx', r], right: ['x \\cdot dx', r], corner: ['(dx)^2', r * r] };
           const info = which ? area[which] : null;
           if (lens) {

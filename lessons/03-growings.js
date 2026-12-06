@@ -76,8 +76,8 @@ Course.lesson({
         const f = api.fig(el, (g, W, H, f) => {
           const wide = W > 600;
           const sceneW = wide ? W * 0.56 : W;
-          const s = Math.min((sceneW - 70) / Lg, (H - 50) / Lg);
-          const wx = 52, gy = H - 26, ink = api.css('--ink'), mute = api.css('--mute');
+          const wx = 96, gy = H - 58, ink = api.css('--ink'), mute = api.css('--mute');
+          const s = Math.min((sceneW - wx - 24) / Lg, (gy - 24) / Lg);
           g.strokeStyle = api.alpha(mute, 0.55); g.lineWidth = 1; g.beginPath();
           for (let yy = 22; yy < gy; yy += 9) { g.moveTo(wx, yy); g.lineTo(wx - 8, yy + 8); }
           for (let xx = wx + 4; xx < sceneW - 10; xx += 9) { g.moveTo(xx, gy); g.lineTo(xx - 8, gy + 8); }
@@ -101,11 +101,14 @@ Course.lesson({
           api.line(g, A, A2, api.css('--dx'), 3);
           api.label(g, 'A', A[0], gy + 14, ink);
           api.label(g, 'B', wx - 18, B[1], ink);
-          api.label(g, 'x', wx + x * s / 2, gy - 12, api.css('--x'));
-          api.label(g, 'y', wx - 20, gy - y * s / 2, api.css('--y'));
+          const mx = api.span(g, [wx, gy], A, api.css('--x'), null, 32).m;
+          api.text(g, `x = ${x.toFixed(0)} ${IN}`, Math.max(mx[0], wx + 44), mx[1] + 13, api.css('--x'), 'center', 12);
+          const my = api.span(g, [wx, gy], B, api.css('--y'), null, 30, -1).m;
+          api.text(g, `y = ${y.toFixed(1)}`, my[0] - 6, my[1], api.css('--y'), 'right', 12);
+          const ml = api.span(g, A1, B1, ink, null, 18).m;
+          api.text(g, `181 ${IN}`, ml[0] + 6, ml[1], ink, 'left', 12, hovL ? 600 : 500);
           const hot = f.anim('k', f.nearHandle || f.dragging ? 1 : 0);
           api.knob(g, A, api.css('--dx'), hot);
-          if (hovL) api.text(g, `181 ${IN}`, (A[0] + B[0]) / 2 + 12, (A[1] + B[1]) / 2 - 10, api.css('--ink'), 'left', 12.5, 600);
           if (wide) {
             const P = api.plot({ W: W, H }, { x: [0, 181], y: [0, 190], pad: { l: sceneW + 40, r: 16, t: 20, b: 34 } });
             P.grid(g, { dx: 60, dy: 60, xl: 'x', yl: 'y' });
@@ -126,7 +129,7 @@ Course.lesson({
             en: `${api.tex('x')} = ${x.toFixed(0)} in, &nbsp; ${api.tex('y')} = ${y.toFixed(2)} in. &nbsp; Pull the foot out ${api.tex('dx = 1')} in: the top comes down ${api.tex('dy')} = <b>${dy.toFixed(2)}</b> in, &nbsp; ${api.tex('\\dfrac{dy}{dx}')} = ${ratio}`,
             ru: `${api.tex('x')} = ${x.toFixed(0)} дюйм., &nbsp; ${api.tex('y')} = ${y.toFixed(2)} дюйм. &nbsp; Отодвиньте низ на ${api.tex('dx = 1')} дюйм: верх опустится на ${api.tex('dy')} = <b>${dy.toFixed(2)}</b> дюйм., &nbsp; ${api.tex('\\dfrac{dy}{dx}')} = ${ratio}`,
           });
-        }, { height: 320 });
+        }, { height: 340 });
         const readout = api.readout(el);
         api.drag(f, () => f.A ? [{ x: f.A[0], y: f.A[1], set: px => { x = Math.round(Math.max(0, Math.min(179, (px - f.wx) / f.s))); } }] : []);
         const c = api.controls(el);

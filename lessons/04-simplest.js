@@ -92,6 +92,11 @@ Course.lesson({
               g.strokeStyle = api.alpha(api.css('--ink'), 0.55); g.lineWidth = 1; g.stroke();
             });
           });
+          const ink = api.css('--ink'), red = api.css('--dx'), o = 1 + gap, e = o + d, big = d * S > 14;
+          api.span(g, P(0, e, 0), P(0, e, 1), ink, 'x', 12, -1);
+          api.span(g, P(0, e, o), P(0, e, e), red, big ? 'dx' : null, 12, -1);
+          api.span(g, P(e, 0, 0), P(e, 1, 0), ink, 'x', 12, -1);
+          api.span(g, P(e, o, 0), P(e, e, 0), red, big ? 'dx' : null, 12, -1);
           const info = { cube: ['x^3', 1, 1], slab: ['x^2\\cdot dx', r, 3], rod: ['x\\,(dx)^2', r * r, 3], tiny: ['(dx)^3', r * r * r, 1] };
           const v = n => n < 0.001 ? n.toExponential(2) : +n.toFixed(5);
           const many = hovKind && info[hovKind][2] > 1;
