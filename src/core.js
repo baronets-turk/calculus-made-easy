@@ -913,7 +913,7 @@ pop.hidden = true;
 let popFor = null;
 function showPop(btn) {
   const k = btn.dataset.k, def = glossary[k];
-  pop.innerHTML = `<b>${btn.innerHTML}</b>${def ? rich(def) : `<i>${t('noDef')}</i>`}<a href="${GLOSSARY_HREF}">${t('allTerms')}</a>`;
+  pop.innerHTML = `<b>${btn.innerHTML}</b>${def ? rich(def) : `<i>${t('noDef')}</i>`}<a href="${GLOSSARY_HREF()}">${t('allTerms')}</a>`;
   pop.hidden = false;
   popFor = btn;
   const r = btn.getBoundingClientRect(), pw = Math.min(340, innerWidth - 24);
@@ -942,11 +942,24 @@ document.addEventListener('click', e => {
 
 /* ---------------- layout & routing ---------------- */
 let sideEl, mainEl;
-const lessonHref = id => '?ch=' + encodeURIComponent(id);
-const GLOSSARY_HREF = '?glossary';
+const SITE = window.BOOK_SITE || null;
+const ONLINE = !SITE && /\.github\.io$/.test(location.hostname);
+const PATHS = !!SITE || ONLINE;
+const BASE = SITE ? SITE.base : './';
+const pathFor = (r, lg = lang) => r.kind === 'lesson' ? `${BASE}${lg}/${r.id}/` : r.kind === 'glossary' ? `${BASE}${lg}/glossary/` : lg === 'en' ? BASE : `${BASE}${lg}/`;
+const lessonHref = id => PATHS ? pathFor({ kind: 'lesson', id }) : '?ch=' + encodeURIComponent(id);
+const GLOSSARY_HREF = () => PATHS ? pathFor({ kind: 'glossary' }) : '?glossary';
 const PDF_HREF = () => `https://github.com/baronets-turk/calculus-made-easy/releases/download/pdf/calculus-made-easy${lang === 'en' ? '' : '.' + lang}.pdf`;
-const HOME_HREF = '?';
+const HOME_HREF = () => PATHS ? pathFor({ kind: 'home' }) : '?';
+/** The browser-tab title of a route, also used as the <title> of the prerendered pages. */
+function pageTitle(r) {
+  if (r.kind === 'glossary') return `${t('glossary')} — ${t('book')}`;
+  const l = r.kind === 'lesson' && lessons.find(x => x.id === r.id);
+  if (!l) return t('book');
+  return `${l.label ? `${t('chapter')} ${l.label}. ` : ''}${L(l.title)} — ${t('book')}`;
+}
 function currentRoute() {
+  if (SITE) return SITE.route;
   const q = new URLSearchParams(location.search);
   if (q.has('ch')) return { kind: 'lesson', id: q.get('ch') };
   if (q.has('glossary')) return { kind: 'glossary' };
@@ -974,10 +987,10 @@ function refreshSidebar() {
   const cur = routeKey(currentRoute());
   const total = lessons.reduce((s, l) => { const p = lessonProgress(l); return [s[0] + p.done, s[1] + p.total]; }, [0, 0]);
   sideEl.innerHTML = `
-    <a class="brand" href="${HOME_HREF}"><span class="mark">∫</span>${t('book')}</a>
+    <a class="brand" href="${HOME_HREF()}"><span class="mark">∫</span>${t('book')}</a>
     <div class="overall"><div class="bar"><i style="width:${total[1] ? (100 * total[0] / total[1]).toFixed(1) : 0}%"></i></div><span>${total[0]} / ${total[1]} ${t('solvedCount')}</span><div class="sync">${t('saved')}</div></div>
     ${partsOf().map(p => `<div class="part"><div class="pn">${esc(p.name)}</div>${p.items.map(l => `<a class="li${cur === 'ch:' + l.id ? ' on' : ''}" href="${lessonHref(l.id)}">${ring(lessonProgress(l))}<span class="n">${numLabel(l)}</span><span class="t">${esc(L(l.title))}</span></a>`).join('')}</div>`).join('')}
-    <div class="part"><div class="pn">${t('reference')}</div><a class="li${cur === 'glossary' ? ' on' : ''}" href="${GLOSSARY_HREF}"><span class="n">Aa</span><span class="t">${t('glossary')} (${Object.keys(glossary).length} ${t('terms')})</span></a></div>
+    <div class="part"><div class="pn">${t('reference')}</div><a class="li${cur === 'glossary' ? ' on' : ''}" href="${GLOSSARY_HREF()}"><span class="n">Aa</span><span class="t">${t('glossary')} (${Object.keys(glossary).length} ${t('terms')})</span></a></div>
     <div class="side-foot"><button class="btn ghost" id="themeBtn">${t('theme')}: ${t('themeNames')[document.documentElement.dataset.theme || 'auto']}</button>${Object.keys(texts).length > 1 ? `<button class="btn ghost" id="langBtn" lang="${nextLang()}">${({ en: 'English', ru: 'Русский' })[nextLang()] || nextLang().toUpperCase()}</button>` : ''}</div>`;
   $('#themeBtn', sideEl).onclick = () => {
     const order = ['auto', 'light', 'dark'], curT = document.documentElement.dataset.theme || 'auto';
@@ -992,6 +1005,7 @@ function refreshSidebar() {
   if (lb) lb.onclick = () => {
     lang = nextLang();
     try { localStorage.setItem(LS_KEY + '.lang', lang); } catch (e) {}
+    if (PATHS) { location.href = pathFor(currentRoute()); return; }
     document.documentElement.lang = lang;
     route();
   };
@@ -1008,7 +1022,7 @@ function showHome() {
       <div class="hero-kicker">${t('author')}</div>
       <h1>${t('book')}</h1>
       <p class="sub">${t('fullTitle')}</p>
-      <div class="hero-cta"><a class="btn pri big" href="${lessonHref(go ? go.id : '')}">${last ? `${t('cont')}: ${esc(L(go.title))}` : t('start')}</a><a class="btn big" href="${GLOSSARY_HREF}">${t('glossary')}</a><a class="btn big" href="${PDF_HREF()}">${t('printBook')}</a></div>
+      <div class="hero-cta"><a class="btn pri big" href="${lessonHref(go ? go.id : '')}">${last ? `${t('cont')}: ${esc(L(go.title))}` : t('start')}</a><a class="btn big" href="${GLOSSARY_HREF()}">${t('glossary')}</a><a class="btn big" href="${PDF_HREF()}">${t('printBook')}</a></div>
     </div>
     <blockquote class="epi"><p>${t('epigraph')}</p><cite>${t('epigraphSrc')}</cite></blockquote></div>`;
   const stage = h('div', 'hero-stage');
@@ -1135,8 +1149,8 @@ function showPrint() {
 function nextLang() { const ls = Object.keys(texts); return ls[(ls.indexOf(lang) + 1) % ls.length]; }
 function route() {
   dispose();
-  document.title = t('book');
   const r = currentRoute();
+  document.title = pageTitle(r);
   if (r.kind === 'print') return showPrint();
   if (r.kind === 'lesson') showLesson(r.id);
   else if (r.kind === 'glossary') showGlossary();
@@ -1150,10 +1164,15 @@ function boot() {
   lessons.sort((a, b) => a.num - b.num);
   try { const x = localStorage.getItem(LS_KEY + '.theme'); if (x && x !== 'auto') document.documentElement.dataset.theme = x; } catch (e) {}
   try { const x = new URLSearchParams(location.search).get('lang') || localStorage.getItem(LS_KEY + '.lang'); if (x && texts[x]) lang = x; } catch (e) {}
+  if (SITE) { lang = SITE.lang; try { localStorage.setItem(LS_KEY + '.lang', lang); } catch (e) {} }
+  if (ONLINE) {
+    const r = currentRoute();
+    if (r.kind !== 'home' && r.kind !== 'print' || lang !== 'en') { location.replace(pathFor(r)); return; }
+  }
   document.documentElement.lang = lang;
   if (new URLSearchParams(location.search).has('print')) { document.documentElement.dataset.theme = 'light'; return showPrint(); }
   document.body.innerHTML = '';
-  const top = h('header', 'topbar', `<button class="btn ghost" id="navBtn">☰ ${t('chapters')}</button><a href="${HOME_HREF}" class="brand"><span class="mark">∫</span>${t('book')}</a>`);
+  const top = h('header', 'topbar', `<button class="btn ghost" id="navBtn">☰ ${t('chapters')}</button><a href="${HOME_HREF()}" class="brand"><span class="mark">∫</span>${t('book')}</a>`);
   sideEl = h('nav', 'side');
   mainEl = h('main', 'main');
   const scrim = h('div', 'scrim');

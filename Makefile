@@ -1,7 +1,7 @@
 PORT ?= 8767
 URL := http://127.0.0.1:$(PORT)/
 
-.PHONY: help build verify convert dev serve stop restart open pdf pdf-ru publish-pdf
+.PHONY: help build verify convert dev serve stop restart open pdf pdf-ru site publish-pdf
 
 help:
 	@echo "make dev       build, serve at $(URL), rebuild and reload the page on every change"
@@ -12,7 +12,8 @@ help:
 	@echo "make verify    check LaTeX, text coverage, figure refs, answers"
 	@echo "make pdf       export build/calculus-made-easy.pdf"
 	@echo "make pdf-ru    export the Russian book, build/calculus-made-easy.ru.pdf"
-	@echo "make publish-pdf  export both PDFs and upload them to the GitHub release the site links to"
+	@echo "make site      build, then prerender one page per chapter and language (en/, ru/), assets/, sitemap.xml"
+	@echo "make publish-pdf export both PDFs and upload them to the GitHub release the site links to"
 	@echo "make convert  re-convert the downloaded text into text/en/"
 
 build:
@@ -46,6 +47,9 @@ pdf: build
 pdf-ru: build
 	@mkdir -p build
 	LANG_BOOK=ru node tools/pdf.mjs build/calculus-made-easy.ru.pdf
+
+site:
+	node tools/site.mjs
 
 publish-pdf: pdf pdf-ru
 	@gh release view pdf >/dev/null 2>&1 || gh release create pdf --title "The book as PDF" --notes "English and Russian PDFs of the book, rebuilt with every update."
