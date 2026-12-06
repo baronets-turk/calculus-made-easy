@@ -944,6 +944,7 @@ document.addEventListener('click', e => {
 let sideEl, mainEl;
 const lessonHref = id => '?ch=' + encodeURIComponent(id);
 const GLOSSARY_HREF = '?glossary';
+const PDF_HREF = () => `https://github.com/baronets-turk/calculus-made-easy/releases/download/pdf/calculus-made-easy${lang === 'en' ? '' : '.' + lang}.pdf`;
 const HOME_HREF = '?';
 function currentRoute() {
   const q = new URLSearchParams(location.search);
@@ -1007,7 +1008,7 @@ function showHome() {
       <div class="hero-kicker">${t('author')}</div>
       <h1>${t('book')}</h1>
       <p class="sub">${t('fullTitle')}</p>
-      <div class="hero-cta"><a class="btn pri big" href="${lessonHref(go ? go.id : '')}">${last ? `${t('cont')}: ${esc(L(go.title))}` : t('start')}</a><a class="btn big" href="${GLOSSARY_HREF}">${t('glossary')}</a></div>
+      <div class="hero-cta"><a class="btn pri big" href="${lessonHref(go ? go.id : '')}">${last ? `${t('cont')}: ${esc(L(go.title))}` : t('start')}</a><a class="btn big" href="${GLOSSARY_HREF}">${t('glossary')}</a><a class="btn big" href="${PDF_HREF()}">${t('printBook')}</a></div>
     </div>
     <blockquote class="epi"><p>${t('epigraph')}</p><cite>${t('epigraphSrc')}</cite></blockquote></div>`;
   const stage = h('div', 'hero-stage');

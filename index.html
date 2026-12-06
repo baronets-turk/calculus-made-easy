@@ -331,7 +331,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 
 /* misc */
 .l-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid var(--line)}
-.l-nav .btn{white-space:normal;max-width:100%}
+.l-nav .btn,.hero-cta .btn{white-space:normal;max-width:100%}
 .l-prog{color:var(--mute);font-size:14px}
 .gl-search{font:inherit;width:100%;max-width:420px;margin:18px 0;padding:10px 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .gl{display:grid;grid-template-columns:minmax(120px,max-content) minmax(0,1fr);gap:10px 24px;margin:0}
@@ -1615,6 +1615,7 @@ document.addEventListener('click', e => {
 let sideEl, mainEl;
 const lessonHref = id => '?ch=' + encodeURIComponent(id);
 const GLOSSARY_HREF = '?glossary';
+const PDF_HREF = () => `https://github.com/baronets-turk/calculus-made-easy/releases/download/pdf/calculus-made-easy${lang === 'en' ? '' : '.' + lang}.pdf`;
 const HOME_HREF = '?';
 function currentRoute() {
   const q = new URLSearchParams(location.search);
@@ -1678,7 +1679,7 @@ function showHome() {
       <div class="hero-kicker">${t('author')}</div>
       <h1>${t('book')}</h1>
       <p class="sub">${t('fullTitle')}</p>
-      <div class="hero-cta"><a class="btn pri big" href="${lessonHref(go ? go.id : '')}">${last ? `${t('cont')}: ${esc(L(go.title))}` : t('start')}</a><a class="btn big" href="${GLOSSARY_HREF}">${t('glossary')}</a></div>
+      <div class="hero-cta"><a class="btn pri big" href="${lessonHref(go ? go.id : '')}">${last ? `${t('cont')}: ${esc(L(go.title))}` : t('start')}</a><a class="btn big" href="${GLOSSARY_HREF}">${t('glossary')}</a><a class="btn big" href="${PDF_HREF()}">${t('printBook')}</a></div>
     </div>
     <blockquote class="epi"><p>${t('epigraph')}</p><cite>${t('epigraphSrc')}</cite></blockquote></div>`;
   const stage = h('div', 'hero-stage');
