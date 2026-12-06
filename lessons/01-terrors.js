@@ -21,19 +21,24 @@ Course.lesson({
           const w = (x1 - x0) / n;
           const hovI = api.inRect(f.ptr, x0, y - 8, x1 - x0, bh + 8) ? Math.min(n - 1, Math.floor((f.ptr.x - x0) / w)) : -1;
           const gapPx = n <= 60 ? 1 : 0;
+          const live = n <= 360, G = Math.min(20, 4 + w * 0.2);
+          const shift = i => hovI < 0 || i === hovI ? 0 : Math.sign(i - hovI) * G * (1 - Math.pow(0.5, Math.abs(i - hovI)));
+          const open = live ? f.anim('open', hovI >= 0 ? 1 : 0) : 0;
           for (let i = 0; i < n; i++) {
+            const dx = live ? f.anim('o' + i, shift(i)) : 0;
             g.fillStyle = i % 2 ? api.alpha(api.css('--x'), 0.22) : api.alpha(api.css('--x'), 0.34);
-            g.fillRect(x0 + i * w + gapPx, y, Math.max(w - 2 * gapPx, 0.6), bh);
+            g.fillRect(x0 + i * w + gapPx + dx, y, Math.max(w - 2 * gapPx, 0.6), bh);
           }
-          g.strokeStyle = api.css('--ink'); g.lineWidth = 1.5; g.strokeRect(x0, y, x1 - x0, bh);
+          g.strokeStyle = api.alpha(api.css('--ink'), 1 - open); g.lineWidth = 1.5; g.strokeRect(x0, y, x1 - x0, bh);
           for (let i = 0; i < n; i++) {
-            const lift = n <= 360 ? f.anim('b' + i, i === hovI ? 1 : 0) : (i === hovI ? 1 : 0);
+            const lift = live ? f.anim('b' + i, i === hovI ? 1 : 0) : (i === hovI ? 1 : 0);
             if (lift < 0.01) continue;
-            const xx = x0 + i * w, grow = 8 * lift;
-            g.fillStyle = api.css('--card'); g.fillRect(xx, y - grow, Math.max(w, 1), bh + grow);
+            const grow = 6 * lift, wide = Math.min(3, w * 0.1) * lift;
+            const xx = x0 + i * w - wide, ww = Math.max(w, 1) + 2 * wide;
+            g.fillStyle = api.css('--card'); g.fillRect(xx, y - grow, ww, bh + 2 * grow);
             g.fillStyle = api.alpha(api.css('--dx'), 0.25 + 0.6 * lift);
-            g.fillRect(xx, y - grow, Math.max(w, 1), bh + grow);
-            g.strokeStyle = api.alpha(api.css('--dx'), lift); g.lineWidth = 1.5; g.strokeRect(xx, y - grow, Math.max(w, 1), bh + grow);
+            g.fillRect(xx, y - grow, ww, bh + 2 * grow);
+            g.strokeStyle = api.alpha(api.css('--dx'), lift); g.lineWidth = 1.5; g.strokeRect(xx, y - grow, ww, bh + 2 * grow);
           }
           const hour = ru ? '1 час' : '1 hour';
           api.text(g, '0', x0, y + bh + 16, api.css('--mute'), 'center', 12);

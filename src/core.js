@@ -177,6 +177,12 @@ function lessonProgress(l) {
   const k = requiredKeys(l);
   return { done: k.filter(x => store.done[x]).length, total: k.length };
 }
+const readKey = l => `${l.id}:read`;
+function chapterProgress(l) {
+  const p = lessonProgress(l);
+  return p.total ? p : { done: store.done[readKey(l)] ? 1 : 0, total: 1 };
+}
+const chapterDone = l => { const p = chapterProgress(l); return p.done === p.total; };
 function markDone(key, lesson) {
   if (store.done[key]) return;
   store.done[key] = true;
@@ -1005,7 +1011,7 @@ function refreshSidebar() {
   sideEl.innerHTML = `
     <a class="brand" href="${HOME_HREF()}"><span class="mark">∫</span>${t('book')}</a>
     <div class="overall"><div class="bar"><i style="width:${total[1] ? (100 * total[0] / total[1]).toFixed(1) : 0}%"></i></div><span>${total[0]} / ${total[1]} ${t('solvedCount')}</span><div class="sync">${t('saved')}</div></div>
-    ${partsOf().map(p => `<div class="part"><div class="pn">${esc(p.name)}</div>${p.items.map(l => `<a class="li${cur === 'ch:' + l.id ? ' on' : ''}" href="${lessonHref(l.id)}">${ring(lessonProgress(l))}<span class="n">${numLabel(l)}</span><span class="t">${esc(L(l.title))}</span></a>`).join('')}</div>`).join('')}
+    ${partsOf().map(p => `<div class="part"><div class="pn">${esc(p.name)}</div>${p.items.map(l => `<a class="li${cur === 'ch:' + l.id ? ' on' : ''}" href="${lessonHref(l.id)}">${ring(chapterProgress(l))}<span class="n">${numLabel(l)}</span><span class="t">${esc(L(l.title))}</span></a>`).join('')}</div>`).join('')}
     <div class="part"><div class="pn">${t('reference')}</div><a class="li${cur === 'glossary' ? ' on' : ''}" href="${GLOSSARY_HREF()}"><span class="n">Aa</span><span class="t">${t('glossary')} (${Object.keys(glossary).length} ${t('terms')})</span></a></div>
     <div class="side-foot"><button class="btn ghost" id="themeBtn">${t('theme')}: ${t('themeNames')[document.documentElement.dataset.theme || 'auto']}</button>${Object.keys(texts).length > 1 ? `<button class="btn ghost" id="langBtn" lang="${nextLang()}">${({ en: 'English', ru: 'Русский' })[nextLang()] || nextLang().toUpperCase()}</button>` : ''}</div>`;
   $('#themeBtn', sideEl).onclick = () => {
@@ -1030,8 +1036,8 @@ function dispose() { disposers.forEach(fn => { try { fn(); } catch (e) {} }); di
 
 function showHome() {
   const counts = lessons.reduce((s, l) => { l.blocks.forEach(b => { if (b.type === 'widget') s.wid++; if (b.type === 'quiz' || b.type === 'check') s.q++; if (b.type === 'exercises') s.ex += Object.keys(b.items || {}).length; }); return s; }, { wid: 0, q: 0, ex: 0 });
-  const last = store.last && lessons.find(l => l.id === store.last);
-  const go = last || lessons[0];
+  const last = Object.keys(store.done).length > 0 || !!store.last;
+  const go = lessons.find(l => !chapterDone(l)) || lessons.find(l => l.id === store.last) || lessons[0];
   mainEl.innerHTML = '';
   const hero = h('section', 'hero');
   hero.innerHTML = `<div class="hero-top"><div>
@@ -1050,7 +1056,7 @@ function showHome() {
     try { Course.hero(el, widgetAPI(el, onDispose)); } catch (e) { console.error(e); }
   }
   const map = h('section', 'home-sec');
-  map.innerHTML = `<h2>${t('contents')}</h2>` + partsOf().map(p => `<div class="map-part"><div class="pn">${esc(p.name)}</div><div class="map">${p.items.map(l => { const pr = lessonProgress(l); return `<a href="${lessonHref(l.id)}" class="${pr.total && pr.done === pr.total ? 'done' : ''}"><small>${l.label ? `${t('chapter')} ${l.label} · ` : ''}${l.minutes || 15} ${t('minutes')}</small><b>${esc(L(l.title))}</b><span>${rich(l.summary || '')}</span><i class="mbar"><i style="width:${pr.total ? 100 * pr.done / pr.total : 0}%"></i></i></a>`; }).join('')}</div></div>`).join('');
+  map.innerHTML = `<h2>${t('contents')}</h2>` + partsOf().map(p => `<div class="map-part"><div class="pn">${esc(p.name)}</div><div class="map">${p.items.map(l => { const pr = chapterProgress(l); return `<a href="${lessonHref(l.id)}" class="${pr.done === pr.total ? 'done' : ''}"><small>${l.label ? `${t('chapter')} ${l.label} · ` : ''}${l.minutes || 15} ${t('minutes')}</small><b>${esc(L(l.title))}</b><span>${rich(l.summary || '')}</span><i class="mbar"><i style="width:${pr.total ? 100 * pr.done / pr.total : 0}%"></i></i></a>`; }).join('')}</div></div>`).join('');
   mainEl.append(map);
 }
 
@@ -1110,6 +1116,9 @@ function showLesson(id) {
   const prev = lessons[idx - 1], next = lessons[idx + 1];
   const pr = lessonProgress(l);
   nav.innerHTML = `${prev ? `<a class="btn" href="${lessonHref(prev.id)}">← ${esc(L(prev.title))}</a>` : '<span></span>'}<span class="l-prog">${pr.total ? `${pr.done} / ${pr.total} ${t('done')}` : ''}</span>${next ? `<a class="btn pri" href="${lessonHref(next.id)}">${esc(L(next.title))} →</a>` : '<span></span>'}`;
+  const markRead = () => { if (!store.done[readKey(l)]) { store.done[readKey(l)] = true; save(); refreshSidebar(); } };
+  if (!pr.total && next) nav.querySelector('.btn.pri').addEventListener('click', markRead);
+  if (!pr.total && !next) markRead();
   s.append(nav);
   mainEl.append(s);
 }
