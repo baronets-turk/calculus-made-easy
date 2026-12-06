@@ -26,13 +26,13 @@ Course.lesson({
       title: { en: '$y = u \\times v$ as a rectangle', ru: '$y = u \\times v$ как прямоугольник' },
       caption: {
         en: 'The blue rectangle has sides $u$ and $v$, so its area is $y$. Let only $u$ grow and $y$ gains the red strip $v\\,du$; let only $v$ grow and it gains $u\\,dv$. When both grow, $dy$ is both strips, plus the grey corner $du\\,dv$, which is a small quantity of the second order and is thrown away. Drag the blue corner to change $u$ and $v$, the red one to change $du$ and $dv$, and switch which side grows in the top corner.',
-        ru: 'Синий прямоугольник имеет стороны $u$ и $v$, так что его площадь — это $y$. Пусть растёт только $u$ — и $y$ получает красную полоску $v\\,du$; пусть растёт только $v$ — и он получает $u\\,dv$. Когда растут обе, $dy$ — это обе полоски и ещё серый уголок $du\\,dv$, малая величина второго порядка, которую отбрасывают. Тащите синий угол, чтобы менять $u$ и $v$, красный — чтобы менять $du$ и $dv$, а в верхнем углу выбирайте, какая сторона растёт.',
+        ru: 'Синий прямоугольник имеет стороны $u$ и $v$, так что его площадь — это $y$. Пусть растёт только $u$ — и $y$ получает красную полосу $v\\,du$; пусть растёт только $v$ — и он получает $u\\,dv$. Когда растут обе, $dy$ — это обе полосы и ещё серый малый прямоугольник $du\\,dv$, малая величина второго порядка, которую отбрасывают. Тащите синий угол, чтобы менять $u$ и $v$, красный — чтобы менять $du$ и $dv$, а в верхнем углу выбирайте, какая сторона растёт.',
       },
       setup(el, api) {
         let u = 3, v = 2, du = 0.7, dv = 0.5, mode = 'both';
         const f = api.fig(el, (g, W, H, f) => {
           const S = Math.min((W - 80) / 5.3, (H - 56) / 4.3);
-          const ox = 44, oy = H - 34;
+          const ox = Math.max(44, f.left(3.7 * S)), oy = H - 34;
           const gu = f.anim('gu', mode === 'v' ? 0 : du), gv = f.anim('gv', mode === 'u' ? 0 : dv);
           const R = (x, y, w, h) => [ox + x * S, oy - (y + h) * S, w * S, h * S];
           const pieces = [

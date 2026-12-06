@@ -27,24 +27,24 @@ Course.lesson({
   title: { en: 'On Finding Areas by Integrating', ru: 'О нахождении площадей интегрированием' },
   summary: {
     en: 'Cut an area into strips $y\\,dx$ and add them up: that is the integral. Between limits you subtract, and the same idea gives volumes, mean values and r.m.s. values.',
-    ru: 'Разрежьте площадь на полоски $y\\,dx$ и сложите их — это и есть интеграл. В пределах нужно вычитать, а та же мысль даёт объёмы, средние и действующие значения.',
+    ru: 'Разрежьте площадь на полосы $y\\,dx$ и сложите их — это и есть интеграл. В пределах нужно вычитать, а та же мысль даёт объёмы, средние и действующие значения.',
   },
   blocks: [
-    { type: 'orig', to: 'b8', skip: ['b3', 'b7'], key: { b8: { en: 'Area by strips', ru: 'Площадь по полоскам' } } },
+    { type: 'orig', to: 'b8', skip: ['b3', 'b7'], key: { b8: { en: 'Area by strips', ru: 'Площадь по полосам' } } },
     {
       type: 'widget',
       figs: ['f52'],
-      title: { en: 'The area under $PQ$, strip by strip', ru: 'Площадь под $PQ$, полоска за полоской' },
+      title: { en: 'The area under $PQ$, strip by strip', ru: 'Площадь под $PQ$, полоса за полосой' },
       caption: {
         en: 'The curve is Thompson\'s $y = b + ax^2$ with $b = 10$ and $a = 0.06$. Drag $P$ and $Q$ along it. Each blue strip is $dx$ wide and as tall as the curve at its left side, so its area is $y\\,dx$; the red slivers are the bits of curved top it misses. Double the number of strips and the slivers shrink, so the sum closes in on the integral. Point at a strip to see its size. The second view shows the same area as the whole from $A$ to $Q$ less the piece from $A$ to $P$.',
-        ru: 'Кривая — это $y = b + ax^2$ Томпсона при $b = 10$ и $a = 0.06$. Тяните по ней точки $P$ и $Q$. Каждая синяя полоска шириной $dx$, а высотой с кривую у своего левого края, так что её площадь $y\\,dx$; красные краешки — это кусочки изогнутой крышки, которых ей не хватает. Удвойте число полосок — краешки уменьшатся, и сумма подберётся к интегралу. Наведите на полоску, чтобы увидеть её размер. Второй вид показывает ту же площадь как всю площадь от $A$ до $Q$ без куска от $A$ до $P$.',
+        ru: 'Кривая — это $y = b + ax^2$ Томпсона при $b = 10$ и $a = 0.06$. Тяните по ней точки $P$ и $Q$. Каждая синяя полоса шириной $dx$, а высотой с кривую у своего левого края, так что её площадь $y\\,dx$; красные краешки — это кусочки изогнутой крышки, которых ей не хватает. Удвойте число полосок — краешки уменьшатся, и сумма подберётся к интегралу. Наведите на полосу, чтобы увидеть её размер. Второй вид показывает ту же площадь как всю площадь от $A$ до $Q$ без куска от $A$ до $P$.',
       },
       setup(el, api) {
         const b = 10, a = 0.06, Y = x => b + a * x * x, F = x => b * x + a / 3 * x * x * x;
         let x1 = 4, x2 = 9, n = 8, view = 'strips';
         const T = api.L({
           en: { strips: 'strips', sum: 'sum of', exact: 'integral', missed: 'missed', strip: 'this strip', diff: 'difference' },
-          ru: { strips: 'полосок', sum: 'сумма', exact: 'интеграл', missed: 'не хватает', strip: 'эта полоска', diff: 'разность' },
+          ru: { strips: 'полосок', sum: 'сумма', exact: 'интеграл', missed: 'не хватает', strip: 'эта полоса', diff: 'разность' },
         });
         const f = api.fig(el, (g, W, H, f) => {
           const P = api.plot(f, { x: [0, 10.8], y: [0, 18.5], pad: { l: 40, r: 16, t: 16, b: 30 } });
@@ -114,7 +114,7 @@ Course.lesson({
         const ico = body => `<svg viewBox="0 0 18 18" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">${body}</svg>`;
         api.toggle(f, {
           options: [
-            ['strips', ico(bars), { en: 'Strips', ru: 'Полоски' }],
+            ['strips', ico(bars), { en: 'Strips', ru: 'Полосы' }],
             ['diff', ico(two), { en: 'Big area less small area', ru: 'Большая площадь без малой' }],
           ],
           value: 'strips', onChange: v => { view = v; f.redraw(); },
@@ -133,7 +133,7 @@ Course.lesson({
       title: { en: 'The whole area from $0$ up to $x$', ru: 'Вся площадь от $0$ до $x$' },
       caption: {
         en: 'Above, Thompson\'s curve $y = b + ax^2$ ($b = 10$, $a = 0.06$), with the area under it from $0$ up to $x$ shaded blue. Below, that area drawn as a curve of its own, $S = bx + \\tfrac{a}{3}x^3$. Drag the blue point. When $x$ grows by $dx$, the area takes on the red strip, and $S$ rises by the red step $dS$: the step is that strip, about $y\\,dx$. So the slope of $S$ is $\\dfrac{dS}{dx} = y$, and the red tangent below is as steep as the curve above is high. Make $dx$ smaller and the step and $y\\,dx$ agree ever more closely.',
-        ru: 'Вверху — кривая Томпсона $y = b + ax^2$ ($b = 10$, $a = 0.06$), площадь под ней от $0$ до $x$ закрашена синим. Внизу эта площадь нарисована как отдельная кривая, $S = bx + \\tfrac{a}{3}x^3$. Тащите синюю точку. Когда $x$ растёт на $dx$, к площади добавляется красная полоска, а $S$ поднимается на красную ступеньку $dS$: ступенька — это и есть полоска, примерно $y\\,dx$. Значит, наклон $S$ равен $\\dfrac{dS}{dx} = y$, и красная касательная внизу так же крута, как высока кривая вверху. Уменьшайте $dx$ — и ступенька с $y\\,dx$ сходятся всё точнее.',
+        ru: 'Вверху — кривая Томпсона $y = b + ax^2$ ($b = 10$, $a = 0.06$), площадь под ней от $0$ до $x$ закрашена синим. Внизу эта площадь нарисована как отдельная кривая, $S = bx + \\tfrac{a}{3}x^3$. Тащите синюю точку. Когда $x$ растёт на $dx$, к площади добавляется красная полоса, а $S$ поднимается на красную ступеньку $dS$: ступенька — это и есть полоса, примерно $y\\,dx$. Значит, наклон $S$ равен $\\dfrac{dS}{dx} = y$, и красная касательная внизу так же крута, как высока кривая вверху. Уменьшайте $dx$ — и ступенька с $y\\,dx$ сходятся всё точнее.',
       },
       setup(el, api) {
         const b = 10, a = 0.06, Y = x => b + a * x * x, S = x => b * x + a / 3 * x * x * x;
@@ -141,7 +141,7 @@ Course.lesson({
         let x0 = 5, dx = 0.8;
         const T = api.L({
           en: { strip: 'red strip', step: 'step', slope: 'slope of $S$', height: 'height $y$' },
-          ru: { strip: 'красная полоска', step: 'ступенька', slope: 'наклон $S$', height: 'высота $y$' },
+          ru: { strip: 'красная полоса', step: 'ступенька', slope: 'наклон $S$', height: 'высота $y$' },
         });
         const tx = s => s.replace(/\$([^$]+)\$/g, (m, q) => api.tex(q));
         const f = api.fig(el, (g, W, H, f) => {
@@ -234,8 +234,8 @@ Course.lesson({
       type: 'check', id: 'between',
       q: { en: 'The parabola $y = 4 - x^2$ and the straight line $y = x + 2$ cross twice. Find the area enclosed between them.', ru: 'Парабола $y = 4 - x^2$ и прямая $y = x + 2$ пересекаются дважды. Найдите площадь, заключённую между ними.' },
       answer: 4.5,
-      hint: { en: 'First find where they cross: $4 - x^2 = x + 2$ gives $x = -2$ and $x = 1$. Between these limits the parabola is on top, so each strip is $\\left[(4 - x^2) - (x + 2)\\right]dx$.', ru: 'Сначала найдите точки пересечения: $4 - x^2 = x + 2$ даёт $x = -2$ и $x = 1$. Между этими пределами парабола выше, так что каждая полоска равна $\\left[(4 - x^2) - (x + 2)\\right]dx$.' },
-      explain: { en: '$\\left[2x - \\tfrac{x^2}{2} - \\tfrac{x^3}{3}\\right]_{-2}^{1} = \\tfrac{7}{6} - \\left(-\\tfrac{10}{3}\\right) = 4.5$. Upper curve less lower curve, strip by strip: the same subtraction Thompson uses for the ring.', ru: '$\\left[2x - \\tfrac{x^2}{2} - \\tfrac{x^3}{3}\\right]_{-2}^{1} = \\tfrac{7}{6} - \\left(-\\tfrac{10}{3}\\right) = 4.5$. Верхняя кривая минус нижняя, полоска за полоской: то же вычитание, что у Томпсона для кольца.' },
+      hint: { en: 'First find where they cross: $4 - x^2 = x + 2$ gives $x = -2$ and $x = 1$. Between these limits the parabola is on top, so each strip is $\\left[(4 - x^2) - (x + 2)\\right]dx$.', ru: 'Сначала найдите точки пересечения: $4 - x^2 = x + 2$ даёт $x = -2$ и $x = 1$. Между этими пределами парабола выше, так что каждая полоса равна $\\left[(4 - x^2) - (x + 2)\\right]dx$.' },
+      explain: { en: '$\\left[2x - \\tfrac{x^2}{2} - \\tfrac{x^3}{3}\\right]_{-2}^{1} = \\tfrac{7}{6} - \\left(-\\tfrac{10}{3}\\right) = 4.5$. Upper curve less lower curve, strip by strip: the same subtraction Thompson uses for the ring.', ru: '$\\left[2x - \\tfrac{x^2}{2} - \\tfrac{x^3}{3}\\right]_{-2}^{1} = \\tfrac{7}{6} - \\left(-\\tfrac{10}{3}\\right) = 4.5$. Верхняя кривая минус нижняя, полоса за полосой: то же вычитание, что у Томпсона для кольца.' },
     },
     { type: 'orig', to: 'b52', skip: ['b48'] },
     {
@@ -245,21 +245,21 @@ Course.lesson({
       title: { en: 'A circle made of rings', ru: 'Круг из колец' },
       caption: {
         en: 'Cut the circle into thin rings, each $dr$ wide. Cut each ring open and straighten it: it becomes a strip $2\\pi r$ long and $dr$ wide, so its area is $2\\pi r\\,dr$. Laid one above another, the strips build a triangle of height $R$ and base $2\\pi R$, whose area is $\\tfrac12 \\cdot 2\\pi R \\cdot R = \\pi R^2$. Point at a ring or at a strip to find its partner.',
-        ru: 'Разрежьте круг на тонкие кольца шириной $dr$. Разрежьте каждое кольцо и распрямите: получится полоска длиной $2\\pi r$ и шириной $dr$, так что её площадь $2\\pi r\\,dr$. Уложенные одна над другой, полоски складываются в треугольник высотой $R$ с основанием $2\\pi R$, площадь которого $\\tfrac12 \\cdot 2\\pi R \\cdot R = \\pi R^2$. Наведите на кольцо или полоску, чтобы найти её пару.',
+        ru: 'Разрежьте круг на тонкие кольца шириной $dr$. Разрежьте каждое кольцо и распрямите: получится полоса длиной $2\\pi r$ и шириной $dr$, так что её площадь $2\\pi r\\,dr$. Уложенные одна над другой, полосы складываются в треугольник высотой $R$ с основанием $2\\pi R$, площадь которого $\\tfrac12 \\cdot 2\\pi R \\cdot R = \\pi R^2$. Наведите на кольцо или полосу, чтобы найти её пару.',
       },
       setup(el, api) {
         let n = 8;
         const T = api.L({
           en: { ring: 'ring', from: 'from', to: 'to', strip: 'straightened, a strip', long: 'long and', wide: 'wide', area: 'area', rings: 'rings', all: 'all together' },
-          ru: { ring: 'кольцо', from: 'от', to: 'до', strip: 'распрямлённое — полоска длиной', long: 'и шириной', wide: '', area: 'площадь', rings: 'колец', all: 'все вместе' },
+          ru: { ring: 'кольцо', from: 'от', to: 'до', strip: 'распрямлённое — полоса длиной', long: 'и шириной', wide: '', area: 'площадь', rings: 'колец', all: 'все вместе' },
         });
         const f = api.fig(el, (g, W, H, f) => {
           const blue = api.css('--accent'), hot = api.css('--hot'), ink = api.css('--ink');
           const TAU = 2 * Math.PI;
           const S = Math.min((W - 48) / TAU, (H - 76) / 3);
           const y0 = (H - (3 * S + 56)) / 2;
-          const cx = W / 2, cy = y0 + S;
-          const tx = (W - TAU * S) / 2, top = y0 + 2 * S + 40, bot = top + S;
+          const tx = f.left(TAU * S), cx = tx + TAU * S / 2, cy = y0 + S;
+          const top = y0 + 2 * S + 40, bot = top + S;
           let hov = -1;
           if (f.ptr.in) {
             const d = Math.hypot(f.ptr.x - cx, f.ptr.y - cy) / S;

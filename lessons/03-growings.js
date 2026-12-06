@@ -21,9 +21,9 @@ Course.lesson({
         let X = 0.7, ang = 30, dxr = 0.16;
         const DMAX = 0.4;
         const f = api.fig(el, (g, W, H, f) => {
-          const ox = 30, oy = H - 34, maxX = W - 60;
-          const tn = Math.tan(ang * Math.PI / 180);
-          const scale = Math.min((maxX - ox) / (1 + DMAX), (oy - 24) / tn / (1 + DMAX));
+          const oy = H - 34, tn = Math.tan(ang * Math.PI / 180);
+          const scale = Math.min((W - 90) / (1 + DMAX), (oy - 24) / tn / (1 + DMAX));
+          const ox = Math.max(30, f.left(scale * 0.7 * 1.16 + 30));
           const x = X * scale, y = x * tn, d = x * dxr, dy = d * tn;
           const A = [ox, oy], B = [ox + x, oy], C = [ox + x, oy - y], B2 = [ox + x + d, oy], C2 = [ox + x + d, oy - y - dy];
           const hovSmall = api.inRect(f.ptr, C[0] - 4, C2[1] - 4, d + 8, dy + 8);

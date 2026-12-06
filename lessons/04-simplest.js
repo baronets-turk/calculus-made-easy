@@ -6,7 +6,7 @@ Course.lesson({
   id: 'ch4', num: 4, label: 'IV', chapter: '04', minutes: 25,
   part: { en: 'Differentiating', ru: 'Дифференцирование' },
   title: { en: 'Simplest Cases', ru: 'Простейшие случаи' },
-  summary: { en: 'Grow $x$ by $dx$, throw away the tiny bits, and the rule appears: $x^n$ becomes $nx^{n-1}$.', ru: 'Дайте $x$ подрасти на $dx$, отбросьте крошечные кусочки — и появится правило: $x^n$ превращается в $nx^{n-1}$.' },
+  summary: { en: 'Grow $x$ by $dx$, throw away the tiny bits, and the rule appears: $x^n$ becomes $nx^{n-1}$.', ru: 'Дайте $x$ подрасти на $dx$, отбросьте величины второго порядка — и появится правило: $x^n$ превращается в $nx^{n-1}$.' },
   blocks: [
     { type: 'orig', to: 'b14' },
     {
@@ -38,7 +38,7 @@ Course.lesson({
       type: 'widget',
       colors: false,
       title: { en: 'The cube that grows by $dx$ each way', ru: 'Куб, растущий на $dx$ во все стороны' },
-      caption: { en: 'The cube $x^3$ grows by three slabs $x^2\\cdot dx$ (red), three rods $x\\,(dx)^2$ (grey) and one tiny cube $(dx)^3$ (black). Pull the pieces apart, and point at one to see its size. Make $dx$ small and only the slabs are left worth counting.', ru: 'Куб $x^3$ прирастает тремя пластинами $x^2\\cdot dx$ (красные), тремя брусками $x\\,(dx)^2$ (серые) и одним крошечным кубиком $(dx)^3$ (чёрный). Раздвиньте части и наведите на любую, чтобы увидеть её размер. Сделайте $dx$ маленьким — и считать стоит только пластины.' },
+      caption: { en: 'The cube $x^3$ grows by three slabs $x^2\\cdot dx$ (red), three rods $x\\,(dx)^2$ (grey) and one tiny cube $(dx)^3$ (black). Pull the pieces apart, and point at one to see its size. Make $dx$ small and only the slabs are left worth counting.', ru: 'Куб $x^3$ прирастает тремя пластинами $x^2\\cdot dx$ (красные), тремя брусками $x\\,(dx)^2$ (серые) и одним маленьким кубом $(dx)^3$ (чёрный). Раздвиньте части и наведите на любую, чтобы увидеть её размер. Сделайте $dx$ маленьким — и считать стоит только пластины.' },
       setup(el, api) {
         let r = 0.25, apart = 0;
         let apartT = 0.6;
@@ -47,7 +47,7 @@ Course.lesson({
           const c30 = Math.cos(Math.PI / 6), s30 = 0.5;
           const ext = 1 + 0.4 + 0.35 * 0.6;
           const S = Math.min((H - 30) / (2 * ext), (W - 40) / (2 * ext * c30));
-          const ox = W / 2, oy = H / 2;
+          const ox = f.left(2 * ext * c30 * S) + ext * c30 * S, oy = H / 2;
           const P = (x, y, z) => [ox + (x - y) * c30 * S, oy + (x + y) * s30 * S - z * S];
           const d = r;
           const gap = apart * 0.35;
@@ -105,7 +105,7 @@ Course.lesson({
             ru: `${many ? 'каждая часть ' : ''}${api.tex(info[hovKind][0])} = <b>${v(info[hovKind][1])}</b> от ${api.tex('x^3')}${many ? `, всего их ${info[hovKind][2]}` : ''}<br>`,
           }) : '') + api.L({
             en: `slabs ${api.tex('3x^2\\cdot dx')} = ${v(3 * r)}, &nbsp; rods ${api.tex('3x(dx)^2')} = ${v(3 * r * r)}, &nbsp; tiny cube ${api.tex('(dx)^3')} = ${v(r * r * r)} &nbsp;(of ${api.tex('x^3')})`,
-            ru: `пластины ${api.tex('3x^2\\cdot dx')} = ${v(3 * r)}, &nbsp; бруски ${api.tex('3x(dx)^2')} = ${v(3 * r * r)}, &nbsp; кубик ${api.tex('(dx)^3')} = ${v(r * r * r)} &nbsp;(от ${api.tex('x^3')})`,
+            ru: `пластины ${api.tex('3x^2\\cdot dx')} = ${v(3 * r)}, &nbsp; бруски ${api.tex('3x(dx)^2')} = ${v(3 * r * r)}, &nbsp; малый куб ${api.tex('(dx)^3')} = ${v(r * r * r)} &nbsp;(от ${api.tex('x^3')})`,
           });
         }, { height: 380 });
         const readout = api.readout(el);
@@ -133,7 +133,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: '$(x + dx)^n$, term by term', ru: '$(x + dx)^n$ по членам' },
-      caption: { en: 'Each bar is one term of $(x+dx)^n$ multiplied out, here with $x = 1$, drawn on a scale where each step is ten times smaller. Shrink $dx$: every term after the second sinks out of sight, and the second one, $n x^{n-1}\\,dx$, is all that is left of the growth.', ru: 'Каждая полоска — один член раскрытого $(x+dx)^n$, здесь при $x = 1$, на шкале, где каждый шаг в десять раз меньше предыдущего. Уменьшайте $dx$: все члены после второго уходят из виду, и от приращения остаётся только второй, $n x^{n-1}\\,dx$.' },
+      caption: { en: 'Each bar is one term of $(x+dx)^n$ multiplied out, here with $x = 1$, drawn on a scale where each step is ten times smaller. Shrink $dx$: every term after the second sinks out of sight, and the second one, $n x^{n-1}\\,dx$, is all that is left of the growth.', ru: 'Каждая полоса — один член раскрытого $(x+dx)^n$, здесь при $x = 1$, на шкале, где каждый шаг в десять раз меньше предыдущего. Уменьшайте $dx$: все члены после второго уходят из виду, и от приращения остаётся только второй, $n x^{n-1}\\,dx$.' },
       setup(el, api) {
         let n = 4, r = 0.1;
         const f = api.fig(el, (g, W, H, f) => {

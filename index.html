@@ -316,7 +316,14 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .ctl-s{display:flex;flex-direction:column;min-width:170px;flex:1 1 170px;max-width:320px}
 .ctl-top{display:flex;justify-content:space-between;gap:10px}
 .ctl-top b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-.ctl input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 2px}
+.ctl input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;margin:4px 0 0;background:transparent;cursor:pointer;--p:50%}
+.ctl input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(to right,var(--accent) var(--p),color-mix(in srgb,var(--mute) 28%,transparent) var(--p))}
+.ctl input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:linear-gradient(to right,var(--accent) var(--p),color-mix(in srgb,var(--mute) 28%,transparent) var(--p))}
+.ctl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;margin-top:-6px;border-radius:50%;background:var(--bg);border:1.5px solid var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.16);transition:transform .24s ease-out}
+.ctl input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--bg);border:1.5px solid var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.16);transition:transform .24s ease-out}
+.ctl input[type=range]:hover::-webkit-slider-thumb,.ctl input[type=range]:focus-visible::-webkit-slider-thumb{transform:scale(1.12)}
+.ctl input[type=range]:hover::-moz-range-thumb,.ctl input[type=range]:focus-visible::-moz-range-thumb{transform:scale(1.12)}
+.ctl input[type=range]:focus{outline:none}
 .ctl-c{display:flex;align-items:center;gap:8px;min-height:32px}
 .ctl-c input{accent-color:var(--accent);width:16px;height:16px}
 .ctl-seg{display:flex;flex-direction:column;gap:4px}
@@ -372,7 +379,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .toast{position:fixed;right:20px;bottom:20px;z-index:80;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;transform:translateY(20px);opacity:0;transition:.3s;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .toast.in{transform:none;opacity:1}
 .toast.big{background:var(--ok);color:#fff;font-size:17px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}input[type=range]::-webkit-slider-thumb{transition:none!important}input[type=range]::-moz-range-thumb{transition:none!important}}
 
 /* ---------- the printed book (?print, used by tools/pdf.mjs) ---------- */
 @page{size:8.5in 11in;margin:.7in .75in .75in .6in}
@@ -1367,8 +1374,9 @@ function widgetAPI(el, own, paint = true) {
     const anims = new Map();
     let raf = 0;
     const f = {
-      canvas: c, ctx: g, box, W: 0, H: 0, ptr: { x: -1, y: -1, in: false },
+      canvas: c, ctx: g, box, W: 0, H: 0, colL: 0, ptr: { x: -1, y: -1, in: false },
       redraw() { if (f.W > 0) { g.clearRect(0, 0, f.W, f.H); draw(g, f.W, f.H, f); } },
+      left(w) { const r = f.W - f.colL; return w <= r - 20 ? f.colL + (r - w) / 2 : Math.max(0, (f.W - w) / 2); },
       later() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; f.redraw(); }); },
       anim(key, target) {
         const now = performance.now();
@@ -1384,6 +1392,8 @@ function widgetAPI(el, own, paint = true) {
     const ro = new ResizeObserver(() => {
       const r = c.getBoundingClientRect(), d = api.print ? 3 : Math.min(devicePixelRatio || 1, 2);
       f.W = r.width; f.H = r.height;
+      const cap = c.closest('.b-widget')?.querySelector('.w-cap');
+      f.colL = cap ? Math.max(0, Math.min(r.width / 2, cap.getBoundingClientRect().left - r.left)) : 0;
       c.width = Math.max(1, Math.round(r.width * d)); c.height = Math.max(1, Math.round(r.height * d));
       g.setTransform(d, 0, 0, d, 0, 0);
       f.redraw();
@@ -1428,9 +1438,11 @@ function widgetAPI(el, own, paint = true) {
         const out = h('b', '', format(value));
         top.append(out);
         const inp = h('input'); inp.type = 'range'; inp.min = min; inp.max = max; inp.step = step; inp.value = value;
-        inp.addEventListener('input', () => { out.innerHTML = format(parseFloat(inp.value)); if (onInput) onInput(parseFloat(inp.value)); });
+        const fill = () => inp.style.setProperty('--p', `${(parseFloat(inp.value) - min) / (max - min) * 100}%`);
+        fill();
+        inp.addEventListener('input', () => { fill(); out.innerHTML = format(parseFloat(inp.value)); if (onInput) onInput(parseFloat(inp.value)); });
         l.append(top, inp); row.append(l);
-        return { input: inp, get value() { return parseFloat(inp.value); }, set(v) { inp.value = v; out.innerHTML = format(+v); } };
+        return { input: inp, get value() { return parseFloat(inp.value); }, set(v) { inp.value = v; fill(); out.innerHTML = format(+v); } };
       },
       seg({ label, options, value, onChange }) {
         const l = h('div', 'ctl-seg');
@@ -2162,7 +2174,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'A small part of a small part', ru: 'Малая часть малой части' },
-      caption: { en: 'Each row zooms into the red piece of the row above. The thin bar on the right of each row shows that piece at its true size compared with the whole.', ru: 'Каждая строка увеличивает красный кусок строки выше. Тонкая полоска справа показывает этот кусок в настоящем размере по сравнению с целым.' },
+      caption: { en: 'Each row zooms into the red piece of the row above. The thin bar on the right of each row shows that piece at its true size compared with the whole.', ru: 'Каждая строка увеличивает красный кусок строки выше. Тонкая полоса справа показывает этот кусок в настоящем размере по сравнению с целым.' },
       setup(el, api) {
         const presets = {
           time: { f: 1 / 60, names: api.L({ en: ['an hour', 'a minute', 'a second', 'a sixtieth of a second'], ru: ['час', 'минута', 'секунда', 'шестидесятая доля секунды'] }) },
@@ -2231,15 +2243,16 @@ Course.lesson({
       type: 'widget',
       figs: ['f1', 'f2', 'f3'],
       title: { en: 'The square that grows by $dx$ each way', ru: 'Квадрат, который растёт на $dx$ в каждую сторону' },
-      caption: { en: 'The square $x^2$ grows by two strips of $x \\cdot dx$ and one corner of $(dx)^2$. Make $dx$ smaller and the strips shrink like $dx$, but the corner shrinks like $dx$ times $dx$. Point at a piece to see its area.', ru: 'Квадрат $x^2$ прирастает двумя полосками $x \\cdot dx$ и одним уголком $(dx)^2$. Уменьшайте $dx$: полоски уменьшаются как $dx$, а уголок — как $dx$, умноженное на $dx$. Наведите на кусок, чтобы увидеть его площадь.' },
+      caption: { en: 'The square $x^2$ grows by two strips of $x \\cdot dx$ and one corner of $(dx)^2$. Make $dx$ smaller and the strips shrink like $dx$, but the corner shrinks like $dx$ times $dx$. Point at a piece to see its area.', ru: 'Квадрат $x^2$ прирастает двумя полосами $x \\cdot dx$ и одним малым квадратом $(dx)^2$. Уменьшайте $dx$: полосы уменьшаются как $dx$, а малый квадрат — как $dx$, умноженное на $dx$. Наведите на кусок, чтобы увидеть его площадь.' },
       setup(el, api) {
         let r = 1 / 5;
-        const T = api.L({ en: { of: 'of', strips: 'strips', corner: 'corner', mag: 'corner, magnified' }, ru: { of: 'от', strips: 'полоски', corner: 'уголок', mag: 'уголок, увеличение' } });
+        const T = api.L({ en: { of: 'of', strips: 'strips', corner: 'corner', mag: 'corner, magnified' }, ru: { of: 'от', strips: 'полосы', corner: 'малый квадрат', mag: 'малый квадрат, увеличение' } });
         const f = api.fig(el, (g, W, H, f) => {
           const wide = W > 560;
           const side = Math.min(wide ? W * 0.55 : W - 60, H - 50);
           const x = side / (1 + r), d = x * r;
-          const ox = wide ? 40 : (W - side) / 2, oy = 24 + d;
+          const LR = Math.min(90, H / 2 - 20), LG = 80;
+          const ox = Math.max(30, f.left(wide ? side + LG + 2 * LR : side)), oy = 24 + d;
           const pieces = [
             { k: 'sq', b: [ox, oy, x, x], dir: [-1, 1], col: '--x', a: 0.13, da: 0.12 },
             { k: 'top', b: [ox, oy - d, x, d], dir: [-1, -1], col: '--dx', a: 0.45, da: 0.4 },
@@ -2249,7 +2262,7 @@ Course.lesson({
           const inside = (p, b, pad) => p[0] >= b[0] - pad && p[0] <= b[0] + b[2] + pad && p[1] >= b[1] - pad && p[1] <= b[1] + b[3] + pad;
           const pick = (p, pad) => { for (const k of ['corner', 'top', 'right', 'sq']) if (inside(p, pieces.find(q => q.k === k).b, pad)) return k; return null; };
           const lens = wide ? (() => {
-            const cx = ox + side + (W - ox - side) / 2, cy = H / 2, R = Math.min(90, (W - ox - side) / 2 - 16, H / 2 - 20);
+            const cx = ox + side + LG + LR, cy = H / 2, R = Math.min(LR, (W - ox - side - LG) / 2 - 4);
             const z = Math.max(1, Math.min(60, 46 / Math.max(d, 0.01)));
             const wx = ox + x + d / 2, wy = oy - d / 2;
             return { cx, cy, R, z, wx, wy, toWorld: p => [wx + (p[0] - cx) / z, wy + (p[1] - cy) / z] };
@@ -2305,30 +2318,30 @@ Course.lesson({
     { type: 'orig', to: 'b18', skip: ['b16', 'b17'] },
     {
       type: 'check', id: 'corner50',
-      q: { en: 'Take $dx$ to be $\\frac{1}{50}$ of $x$. What fraction of $x^2$ is the corner $(dx)^2$?', ru: 'Пусть $dx$ равно $\\frac{1}{50}$ от $x$. Какую долю $x^2$ составляет уголок $(dx)^2$?' },
+      q: { en: 'Take $dx$ to be $\\frac{1}{50}$ of $x$. What fraction of $x^2$ is the corner $(dx)^2$?', ru: 'Пусть $dx$ равно $\\frac{1}{50}$ от $x$. Какую долю $x^2$ составляет малый квадрат $(dx)^2$?' },
       answer: 1 / 2500,
       placeholder: { en: 'e.g. 1/300', ru: 'например, 1/300' },
-      hint: { en: 'The corner is $dx$ times $dx$: $\\frac{1}{50}$ of $\\frac{1}{50}$.', ru: 'Уголок — это $dx$, умноженное на $dx$: $\\frac{1}{50}$ от $\\frac{1}{50}$.' },
-      explain: { en: 'The corner is $\\frac{1}{2500}$ of $x^2$, while the two strips are $\\frac{2}{50}$, a hundred times bigger.', ru: 'Уголок составляет $\\frac{1}{2500}$ от $x^2$, а две полоски — $\\frac{2}{50}$, в сто раз больше.' },
+      hint: { en: 'The corner is $dx$ times $dx$: $\\frac{1}{50}$ of $\\frac{1}{50}$.', ru: 'Малый квадрат — это $dx$, умноженное на $dx$: $\\frac{1}{50}$ от $\\frac{1}{50}$.' },
+      explain: { en: 'The corner is $\\frac{1}{2500}$ of $x^2$, while the two strips are $\\frac{2}{50}$, a hundred times bigger.', ru: 'Малый квадрат составляет $\\frac{1}{2500}$ от $x^2$, а две полосы — $\\frac{2}{50}$, в сто раз больше.' },
     },
     {
       type: 'check', id: 'exact101',
       q: { en: 'Let $x = 100$ and $dx = 1$. By how much does $x^2$ grow, exactly? That is, what is $101^2 - 100^2$?', ru: 'Пусть $x = 100$ и $dx = 1$. На сколько в точности вырастет $x^2$? То есть чему равно $101^2 - 100^2$?' },
       answer: 201,
-      hint: { en: 'It is the two strips, $2x \\cdot dx$, plus the corner, $(dx)^2$.', ru: 'Это две полоски, $2x \\cdot dx$, плюс уголок, $(dx)^2$.' },
-      explain: { en: 'The strips give $200$ and the corner gives $1$. Next to $10\\,000$, that $1$ hardly matters.', ru: 'Полоски дают $200$, а уголок — $1$. Рядом с $10\\,000$ эта единица почти ничего не значит.' },
+      hint: { en: 'It is the two strips, $2x \\cdot dx$, plus the corner, $(dx)^2$.', ru: 'Это две полосы, $2x \\cdot dx$, плюс малый квадрат, $(dx)^2$.' },
+      explain: { en: 'The strips give $200$ and the corner gives $1$. Next to $10\\,000$, that $1$ hardly matters.', ru: 'Полосы дают $200$, а малый квадрат — $1$. Рядом с $10\\,000$ эта единица почти ничего не значит.' },
     },
     { type: 'orig', to: 'end', skip: ['b19'] },
     {
       type: 'quiz',
       q: { en: 'The square $x^2$ grows to $(x + dx)^2 = x^2 + 2x\\cdot dx + (dx)^2$. When $dx$ is very small, which part may we throw away?', ru: 'Квадрат $x^2$ вырастает до $(x + dx)^2 = x^2 + 2x\\cdot dx + (dx)^2$. Какую часть можно выбросить, когда $dx$ очень мало?' },
       options: [
-        { text: { en: '$(dx)^2$, the corner', ru: '$(dx)^2$, уголок' }, why: '' },
-        { text: { en: '$2x \\cdot dx$, the two strips', ru: '$2x \\cdot dx$, две полоски' }, why: { en: 'The strips are small of the first order. They are exactly the growth we want to measure.', ru: 'Полоски малы первого порядка. Это и есть тот прирост, который мы хотим измерить.' } },
-        { text: { en: 'Both, since both are small', ru: 'Обе, ведь обе малы' }, why: { en: 'Throw away the strips too and nothing is left of the growth. Only the second-order part may go.', ru: 'Выбросьте и полоски — от прироста ничего не останется. Уйти может только часть второго порядка.' } },
+        { text: { en: '$(dx)^2$, the corner', ru: '$(dx)^2$, малый квадрат' }, why: '' },
+        { text: { en: '$2x \\cdot dx$, the two strips', ru: '$2x \\cdot dx$, две полосы' }, why: { en: 'The strips are small of the first order. They are exactly the growth we want to measure.', ru: 'Полосы малы первого порядка. Это и есть тот прирост, который мы хотим измерить.' } },
+        { text: { en: 'Both, since both are small', ru: 'И то и другое — ведь оба малы' }, why: { en: 'Throw away the strips too and nothing is left of the growth. Only the second-order part may go.', ru: 'Выбросьте и полосы — от прироста ничего не останется. Уйти может только часть второго порядка.' } },
       ],
       answer: 0,
-      explain: { en: 'The corner is a small part of a small part: if $dx$ is $\\frac{1}{1000}$ of $x$, the corner is only $\\frac{1}{1\\,000\\,000}$ of $x^2$.', ru: 'Уголок — малая часть малой части: если $dx$ составляет $\\frac{1}{1000}$ от $x$, то уголок — всего $\\frac{1}{1\\,000\\,000}$ от $x^2$.' },
+      explain: { en: 'The corner is a small part of a small part: if $dx$ is $\\frac{1}{1000}$ of $x$, the corner is only $\\frac{1}{1\\,000\\,000}$ of $x^2$.', ru: 'Малый квадрат — малая часть малой части: если $dx$ составляет $\\frac{1}{1000}$ от $x$, то малый квадрат — всего $\\frac{1}{1\\,000\\,000}$ от $x^2$.' },
     },
   ],
 });
@@ -2360,9 +2373,9 @@ Course.lesson({
         let X = 0.7, ang = 30, dxr = 0.16;
         const DMAX = 0.4;
         const f = api.fig(el, (g, W, H, f) => {
-          const ox = 30, oy = H - 34, maxX = W - 60;
-          const tn = Math.tan(ang * Math.PI / 180);
-          const scale = Math.min((maxX - ox) / (1 + DMAX), (oy - 24) / tn / (1 + DMAX));
+          const oy = H - 34, tn = Math.tan(ang * Math.PI / 180);
+          const scale = Math.min((W - 90) / (1 + DMAX), (oy - 24) / tn / (1 + DMAX));
+          const ox = Math.max(30, f.left(scale * 0.7 * 1.16 + 30));
           const x = X * scale, y = x * tn, d = x * dxr, dy = d * tn;
           const A = [ox, oy], B = [ox + x, oy], C = [ox + x, oy - y], B2 = [ox + x + d, oy], C2 = [ox + x + d, oy - y - dy];
           const hovSmall = api.inRect(f.ptr, C[0] - 4, C2[1] - 4, d + 8, dy + 8);
@@ -2544,7 +2557,7 @@ Course.lesson({
   id: 'ch4', num: 4, label: 'IV', chapter: '04', minutes: 25,
   part: { en: 'Differentiating', ru: 'Дифференцирование' },
   title: { en: 'Simplest Cases', ru: 'Простейшие случаи' },
-  summary: { en: 'Grow $x$ by $dx$, throw away the tiny bits, and the rule appears: $x^n$ becomes $nx^{n-1}$.', ru: 'Дайте $x$ подрасти на $dx$, отбросьте крошечные кусочки — и появится правило: $x^n$ превращается в $nx^{n-1}$.' },
+  summary: { en: 'Grow $x$ by $dx$, throw away the tiny bits, and the rule appears: $x^n$ becomes $nx^{n-1}$.', ru: 'Дайте $x$ подрасти на $dx$, отбросьте величины второго порядка — и появится правило: $x^n$ превращается в $nx^{n-1}$.' },
   blocks: [
     { type: 'orig', to: 'b14' },
     {
@@ -2576,7 +2589,7 @@ Course.lesson({
       type: 'widget',
       colors: false,
       title: { en: 'The cube that grows by $dx$ each way', ru: 'Куб, растущий на $dx$ во все стороны' },
-      caption: { en: 'The cube $x^3$ grows by three slabs $x^2\\cdot dx$ (red), three rods $x\\,(dx)^2$ (grey) and one tiny cube $(dx)^3$ (black). Pull the pieces apart, and point at one to see its size. Make $dx$ small and only the slabs are left worth counting.', ru: 'Куб $x^3$ прирастает тремя пластинами $x^2\\cdot dx$ (красные), тремя брусками $x\\,(dx)^2$ (серые) и одним крошечным кубиком $(dx)^3$ (чёрный). Раздвиньте части и наведите на любую, чтобы увидеть её размер. Сделайте $dx$ маленьким — и считать стоит только пластины.' },
+      caption: { en: 'The cube $x^3$ grows by three slabs $x^2\\cdot dx$ (red), three rods $x\\,(dx)^2$ (grey) and one tiny cube $(dx)^3$ (black). Pull the pieces apart, and point at one to see its size. Make $dx$ small and only the slabs are left worth counting.', ru: 'Куб $x^3$ прирастает тремя пластинами $x^2\\cdot dx$ (красные), тремя брусками $x\\,(dx)^2$ (серые) и одним маленьким кубом $(dx)^3$ (чёрный). Раздвиньте части и наведите на любую, чтобы увидеть её размер. Сделайте $dx$ маленьким — и считать стоит только пластины.' },
       setup(el, api) {
         let r = 0.25, apart = 0;
         let apartT = 0.6;
@@ -2585,7 +2598,7 @@ Course.lesson({
           const c30 = Math.cos(Math.PI / 6), s30 = 0.5;
           const ext = 1 + 0.4 + 0.35 * 0.6;
           const S = Math.min((H - 30) / (2 * ext), (W - 40) / (2 * ext * c30));
-          const ox = W / 2, oy = H / 2;
+          const ox = f.left(2 * ext * c30 * S) + ext * c30 * S, oy = H / 2;
           const P = (x, y, z) => [ox + (x - y) * c30 * S, oy + (x + y) * s30 * S - z * S];
           const d = r;
           const gap = apart * 0.35;
@@ -2643,7 +2656,7 @@ Course.lesson({
             ru: `${many ? 'каждая часть ' : ''}${api.tex(info[hovKind][0])} = <b>${v(info[hovKind][1])}</b> от ${api.tex('x^3')}${many ? `, всего их ${info[hovKind][2]}` : ''}<br>`,
           }) : '') + api.L({
             en: `slabs ${api.tex('3x^2\\cdot dx')} = ${v(3 * r)}, &nbsp; rods ${api.tex('3x(dx)^2')} = ${v(3 * r * r)}, &nbsp; tiny cube ${api.tex('(dx)^3')} = ${v(r * r * r)} &nbsp;(of ${api.tex('x^3')})`,
-            ru: `пластины ${api.tex('3x^2\\cdot dx')} = ${v(3 * r)}, &nbsp; бруски ${api.tex('3x(dx)^2')} = ${v(3 * r * r)}, &nbsp; кубик ${api.tex('(dx)^3')} = ${v(r * r * r)} &nbsp;(от ${api.tex('x^3')})`,
+            ru: `пластины ${api.tex('3x^2\\cdot dx')} = ${v(3 * r)}, &nbsp; бруски ${api.tex('3x(dx)^2')} = ${v(3 * r * r)}, &nbsp; малый куб ${api.tex('(dx)^3')} = ${v(r * r * r)} &nbsp;(от ${api.tex('x^3')})`,
           });
         }, { height: 380 });
         const readout = api.readout(el);
@@ -2671,7 +2684,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: '$(x + dx)^n$, term by term', ru: '$(x + dx)^n$ по членам' },
-      caption: { en: 'Each bar is one term of $(x+dx)^n$ multiplied out, here with $x = 1$, drawn on a scale where each step is ten times smaller. Shrink $dx$: every term after the second sinks out of sight, and the second one, $n x^{n-1}\\,dx$, is all that is left of the growth.', ru: 'Каждая полоска — один член раскрытого $(x+dx)^n$, здесь при $x = 1$, на шкале, где каждый шаг в десять раз меньше предыдущего. Уменьшайте $dx$: все члены после второго уходят из виду, и от приращения остаётся только второй, $n x^{n-1}\\,dx$.' },
+      caption: { en: 'Each bar is one term of $(x+dx)^n$ multiplied out, here with $x = 1$, drawn on a scale where each step is ten times smaller. Shrink $dx$: every term after the second sinks out of sight, and the second one, $n x^{n-1}\\,dx$, is all that is left of the growth.', ru: 'Каждая полоса — один член раскрытого $(x+dx)^n$, здесь при $x = 1$, на шкале, где каждый шаг в десять раз меньше предыдущего. Уменьшайте $dx$: все члены после второго уходят из виду, и от приращения остаётся только второй, $n x^{n-1}\\,dx$.' },
       setup(el, api) {
         let n = 4, r = 0.1;
         const f = api.fig(el, (g, W, H, f) => {
@@ -2926,7 +2939,7 @@ Course.lesson({
         const f = api.fig(el, (g, W, H, f) => {
           const K = 0.28;
           const s = Math.min((W - 110) / 24, (H - 46) / (30 + 2 * 12 * K));
-          const R = r + dr, cx = W / 2 - 14;
+          const R = r + dr, cx = f.left(24 * s + 60) + 12 * s;
           const base = H - 16 - 12 * K * s, topY = base - h * s;
           const hot = api.css('--hot'), blue = api.css('--accent'), ink = api.css('--ink');
           const inShell = f.ptr.in && Math.abs(f.ptr.x - cx) > r * s - 2 && Math.abs(f.ptr.x - cx) < R * s + 4 && f.ptr.y > topY - R * s * K && f.ptr.y < base + R * s * K;
@@ -3079,12 +3092,12 @@ Course.lesson({
       type: 'widget',
       colors: false,
       title: { en: 'The product as a rectangle', ru: 'Произведение как прямоугольник' },
-      caption: { en: 'Picture $y = u \\cdot v$ as a rectangle with sides $u$ and $v$. When the sides grow by $du$ and $dv$, the area gains two strips, $u \\cdot dv$ and $v \\cdot du$ (red), and a little corner $du \\cdot dv$ (grey). Drag the blue corner to change $u$ and $v$, the red one to change $du$ and $dv$, and point at a piece to see its size. Make $du$ and $dv$ small and the corner is not worth counting: $dy = u\\cdot dv + v \\cdot du$.', ru: 'Представьте $y = u \\cdot v$ как прямоугольник со сторонами $u$ и $v$. Когда стороны вырастают на $du$ и $dv$, площадь получает две полосы, $u \\cdot dv$ и $v \\cdot du$ (красные), и маленький уголок $du \\cdot dv$ (серый). Тащите синий угол, чтобы менять $u$ и $v$, красный — чтобы менять $du$ и $dv$; наведите на кусок, чтобы увидеть его размер. Сделайте $du$ и $dv$ маленькими — и уголок не стоит считать: $dy = u\\cdot dv + v \\cdot du$.' },
+      caption: { en: 'Picture $y = u \\cdot v$ as a rectangle with sides $u$ and $v$. When the sides grow by $du$ and $dv$, the area gains two strips, $u \\cdot dv$ and $v \\cdot du$ (red), and a little corner $du \\cdot dv$ (grey). Drag the blue corner to change $u$ and $v$, the red one to change $du$ and $dv$, and point at a piece to see its size. Make $du$ and $dv$ small and the corner is not worth counting: $dy = u\\cdot dv + v \\cdot du$.', ru: 'Представьте $y = u \\cdot v$ как прямоугольник со сторонами $u$ и $v$. Когда стороны вырастают на $du$ и $dv$, площадь получает две полосы, $u \\cdot dv$ и $v \\cdot du$ (красные), и маленький прямоугольник $du \\cdot dv$ (серый). Тащите синий угол, чтобы менять $u$ и $v$, красный — чтобы менять $du$ и $dv$; наведите на кусок, чтобы увидеть его размер. Сделайте $du$ и $dv$ маленькими — и этот прямоугольник не стоит считать: $dy = u\\cdot dv + v \\cdot du$.' },
       setup(el, api) {
         let U = 2.2, V = 1.5, dU = 0.5, dV = 0.4;
         const f = api.fig(el, (g, W, H, f) => {
           const s = Math.min((W - 70) / 4, (H - 50) / 3.3);
-          const ox = 34, oy = H - 26;
+          const ox = Math.max(34, f.left(2.7 * s)), oy = H - 26;
           const R = (x, y, w, h) => [ox + x * s, oy - (y + h) * s, w * s, h * s];
           const pieces = [
             { k: 'uv', r: R(0, 0, U, V), col: api.css('--accent'), a: 0.16, tex: 'u \\cdot v', val: U * V },
@@ -3117,7 +3130,7 @@ Course.lesson({
           const grow = (U + dU) * (V + dV) - U * V, rule = U * dV + V * dU;
           readout.innerHTML = (hov ? `${api.tex(hov.tex)} = <b>${n(hov.val)}</b><br>` : '') + api.L({
             en: `growth ${api.tex('dy')} = <b>${n(grow)}</b> &nbsp; ${api.tex('u\\cdot dv + v\\cdot du')} = <b>${n(rule)}</b> &nbsp; corner ${api.tex('du\\cdot dv')} = ${n(dU * dV)} (${(100 * dU * dV / grow).toFixed(1)}% of ${api.tex('dy')})`,
-            ru: `прирост ${api.tex('dy')} = <b>${n(grow)}</b> &nbsp; ${api.tex('u\\cdot dv + v\\cdot du')} = <b>${n(rule)}</b> &nbsp; уголок ${api.tex('du\\cdot dv')} = ${n(dU * dV)} (${(100 * dU * dV / grow).toFixed(1)}% от ${api.tex('dy')})`,
+            ru: `прирост ${api.tex('dy')} = <b>${n(grow)}</b> &nbsp; ${api.tex('u\\cdot dv + v\\cdot du')} = <b>${n(rule)}</b> &nbsp; малый прямоугольник ${api.tex('du\\cdot dv')} = ${n(dU * dV)} (${(100 * dU * dV / grow).toFixed(1)}% от ${api.tex('dy')})`,
           });
         }, { height: 320 });
         const readout = api.readout(el);
@@ -3147,7 +3160,7 @@ Course.lesson({
         { text: { en: 'Only when $u$ and $v$ are the same', ru: 'Только когда $u$ и $v$ одинаковы' }, why: { en: 'With $u = v = x$ they are the same, and it still fails: $1 \\ne 2x$.', ru: 'При $u = v = x$ они одинаковы, и всё равно не выходит: $1 \\ne 2x$.' } },
       ],
       answer: 0,
-      explain: { en: 'The rule gives $u\\cdot 1 + v \\cdot 1 = 2x$. In the rectangle, the growth is the two strips, not the little corner $du\\cdot dv$.', ru: 'Правило даёт $u\\cdot 1 + v \\cdot 1 = 2x$. На прямоугольнике прирост — это две полосы, а не маленький уголок $du\\cdot dv$.' },
+      explain: { en: 'The rule gives $u\\cdot 1 + v \\cdot 1 = 2x$. In the rectangle, the growth is the two strips, not the little corner $du\\cdot dv$.', ru: 'Правило даёт $u\\cdot 1 + v \\cdot 1 = 2x$. На прямоугольнике прирост — это две полосы, а не маленький прямоугольник $du\\cdot dv$.' },
     },
     { type: 'orig', to: 'b39', key: { b37: { en: 'Quotients', ru: 'Частные' } } },
     {
@@ -3470,7 +3483,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'Average speed and speed at an instant', ru: 'Средняя скорость и скорость в данный миг' },
-      caption: { en: 'A train runs the $200$ miles from London to Liverpool in $4$ hours, slow at the start and the end, fastest downhill. Top: distance $y$ against time $t$. The black line joins the blue point at $t$ to the red one at $t + dt$; its slope is the average speed over $dt$, also drawn below as the red bar on the speed curve. Shrink $dt$ and the average becomes the speed at that instant, $\\dfrac{dy}{dt}$. The grey dashed lines are the whole-trip average, $50$ miles an hour.', ru: 'Поезд проходит $200$ миль от Лондона до Ливерпуля за $4$ часа: медленно в начале и в конце, быстрее всего под уклон. Вверху — расстояние $y$ в зависимости от времени $t$. Чёрная прямая соединяет синюю точку при $t$ с красной при $t + dt$; её наклон — средняя скорость за $dt$, она же внизу — красная полоска на кривой скорости. Уменьшайте $dt$ — и средняя скорость станет скоростью в данный миг, $\\dfrac{dy}{dt}$. Серые пунктиры — средняя скорость за весь путь, $50$ миль в час.' },
+      caption: { en: 'A train runs the $200$ miles from London to Liverpool in $4$ hours, slow at the start and the end, fastest downhill. Top: distance $y$ against time $t$. The black line joins the blue point at $t$ to the red one at $t + dt$; its slope is the average speed over $dt$, also drawn below as the red bar on the speed curve. Shrink $dt$ and the average becomes the speed at that instant, $\\dfrac{dy}{dt}$. The grey dashed lines are the whole-trip average, $50$ miles an hour.', ru: 'Поезд проходит $200$ миль от Лондона до Ливерпуля за $4$ часа: медленно в начале и в конце, быстрее всего под уклон. Вверху — расстояние $y$ в зависимости от времени $t$. Чёрная прямая соединяет синюю точку при $t$ с красной при $t + dt$; её наклон — средняя скорость за $dt$, она же внизу — красная полоса на кривой скорости. Уменьшайте $dt$ — и средняя скорость станет скоростью в данный миг, $\\dfrac{dy}{dt}$. Серые пунктиры — средняя скорость за весь путь, $50$ миль в час.' },
       setup(el, api) {
         const ss = (a, b, t) => { const u = Math.max(0, Math.min(1, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
         const shape = t => ss(0, 0.35, t) * (1 - ss(3.6, 4, t)) * (1 + 0.24 * Math.exp(-(((t - 2.6) / 0.25) ** 2)) - 0.12 * Math.exp(-(((t - 1.3) / 0.3) ** 2)));
@@ -3828,7 +3841,7 @@ Course.lesson({
             api.text(g, dodgeFmt(r.v), X0, yy + 17, mute, 'center', 11.5, 400);
             api.label(g, r.d, (X0 + Math.max(X0 + 10, end)) / 2, yy - 15, hot, 'center', 14);
           });
-          readout.innerHTML = `${api.tex('\\dfrac{du}{dx} = 2x = ' + dodgeFmt(2 * x).replace('−', '-'))}, &nbsp; ${api.tex('\\dfrac{dy}{du} = \\tfrac{3}{2}\\sqrt{u} = ' + dodgeFmt(1.5 * Math.sqrt(u)))} &nbsp;&nbsp; ${api.tex('\\dfrac{dy}{dx} = ' + dodgeFmt(2 * x) + ' \\times ' + dodgeFmt(1.5 * Math.sqrt(u)) + ' = ' + dodgeFmt(3 * x * Math.sqrt(u)))} &nbsp; <span class="mute">(${api.L({ en: 'from the bars', ru: 'по полоскам' })}: ${dodgeFmt(dy / dx)})</span>`;
+          readout.innerHTML = `${api.tex('\\dfrac{du}{dx} = 2x = ' + dodgeFmt(2 * x).replace('−', '-'))}, &nbsp; ${api.tex('\\dfrac{dy}{du} = \\tfrac{3}{2}\\sqrt{u} = ' + dodgeFmt(1.5 * Math.sqrt(u)))} &nbsp;&nbsp; ${api.tex('\\dfrac{dy}{dx} = ' + dodgeFmt(2 * x) + ' \\times ' + dodgeFmt(1.5 * Math.sqrt(u)) + ' = ' + dodgeFmt(3 * x * Math.sqrt(u)))} &nbsp; <span class="mute">(${api.L({ en: 'from the bars', ru: 'по полосам' })}: ${dodgeFmt(dy / dx)})</span>`;
         }, { height: 280 });
         const readout = api.readout(el);
         const c = api.controls(el);
@@ -4296,7 +4309,7 @@ Course.lesson({
       q: { en: 'At the nose of the curve in Figure 18, where it stands upright, what is $\\dfrac{dy}{dx}$?', ru: 'Чему равно $\\dfrac{dy}{dx}$ на «носу» кривой рис. 18, где она стоит отвесно?' },
       options: [
         { text: { en: 'Infinitely great', ru: 'Бесконечно велико' }, why: '' },
-        { text: { en: 'Zero', ru: 'Ноль' }, why: { en: 'Zero is a level place. At the nose a tiny $dx$ goes with a comparatively huge $dy$.', ru: 'Ноль бывает в горизонтальном месте. На носу крошечному $dx$ отвечает несравнимо большое $dy$.' } },
+        { text: { en: 'Zero', ru: 'Ноль' }, why: { en: 'Zero is a level place. At the nose a tiny $dx$ goes with a comparatively huge $dy$.', ru: 'Ноль бывает в горизонтальном месте. На носу малому $dx$ отвечает несравнимо большое $dy$.' } },
         { text: { en: 'One', ru: 'Единица' }, why: { en: 'That is a slope of $45°$, not an upright one.', ru: 'Это наклон в $45°$, а не отвесный.' } },
       ],
       answer: 0,
@@ -5221,7 +5234,7 @@ Course.lesson({
         let k = 1, x0 = 0.5;
         const f = api.fig(el, (g, W, H, f) => {
           const fn = FN[k];
-          const side = Math.min(W - 56, H - 44), l = (W - side) / 2 + 8;
+          const side = Math.min(W - 56, H - 44), l = f.left(side) + 8;
           const P = api.plot(f, { x: [0, 3], y: [0, 3], pad: { l, r: W - l - side, t: 14, b: H - 14 - side } });
           P.grid(g, { xl: 'x', yl: 'y', dx: 1, dy: 1 });
           P.clip(g);
@@ -6369,13 +6382,13 @@ Course.lesson({
       title: { en: '$y = u \\times v$ as a rectangle', ru: '$y = u \\times v$ как прямоугольник' },
       caption: {
         en: 'The blue rectangle has sides $u$ and $v$, so its area is $y$. Let only $u$ grow and $y$ gains the red strip $v\\,du$; let only $v$ grow and it gains $u\\,dv$. When both grow, $dy$ is both strips, plus the grey corner $du\\,dv$, which is a small quantity of the second order and is thrown away. Drag the blue corner to change $u$ and $v$, the red one to change $du$ and $dv$, and switch which side grows in the top corner.',
-        ru: 'Синий прямоугольник имеет стороны $u$ и $v$, так что его площадь — это $y$. Пусть растёт только $u$ — и $y$ получает красную полоску $v\\,du$; пусть растёт только $v$ — и он получает $u\\,dv$. Когда растут обе, $dy$ — это обе полоски и ещё серый уголок $du\\,dv$, малая величина второго порядка, которую отбрасывают. Тащите синий угол, чтобы менять $u$ и $v$, красный — чтобы менять $du$ и $dv$, а в верхнем углу выбирайте, какая сторона растёт.',
+        ru: 'Синий прямоугольник имеет стороны $u$ и $v$, так что его площадь — это $y$. Пусть растёт только $u$ — и $y$ получает красную полосу $v\\,du$; пусть растёт только $v$ — и он получает $u\\,dv$. Когда растут обе, $dy$ — это обе полосы и ещё серый малый прямоугольник $du\\,dv$, малая величина второго порядка, которую отбрасывают. Тащите синий угол, чтобы менять $u$ и $v$, красный — чтобы менять $du$ и $dv$, а в верхнем углу выбирайте, какая сторона растёт.',
       },
       setup(el, api) {
         let u = 3, v = 2, du = 0.7, dv = 0.5, mode = 'both';
         const f = api.fig(el, (g, W, H, f) => {
           const S = Math.min((W - 80) / 5.3, (H - 56) / 4.3);
-          const ox = 44, oy = H - 34;
+          const ox = Math.max(44, f.left(3.7 * S)), oy = H - 34;
           const gu = f.anim('gu', mode === 'v' ? 0 : du), gv = f.anim('gv', mode === 'u' ? 0 : dv);
           const R = (x, y, w, h) => [ox + x * S, oy - (y + h) * S, w * S, h * S];
           const pieces = [
@@ -7143,24 +7156,24 @@ Course.lesson({
   title: { en: 'On Finding Areas by Integrating', ru: 'О нахождении площадей интегрированием' },
   summary: {
     en: 'Cut an area into strips $y\\,dx$ and add them up: that is the integral. Between limits you subtract, and the same idea gives volumes, mean values and r.m.s. values.',
-    ru: 'Разрежьте площадь на полоски $y\\,dx$ и сложите их — это и есть интеграл. В пределах нужно вычитать, а та же мысль даёт объёмы, средние и действующие значения.',
+    ru: 'Разрежьте площадь на полосы $y\\,dx$ и сложите их — это и есть интеграл. В пределах нужно вычитать, а та же мысль даёт объёмы, средние и действующие значения.',
   },
   blocks: [
-    { type: 'orig', to: 'b8', skip: ['b3', 'b7'], key: { b8: { en: 'Area by strips', ru: 'Площадь по полоскам' } } },
+    { type: 'orig', to: 'b8', skip: ['b3', 'b7'], key: { b8: { en: 'Area by strips', ru: 'Площадь по полосам' } } },
     {
       type: 'widget',
       figs: ['f52'],
-      title: { en: 'The area under $PQ$, strip by strip', ru: 'Площадь под $PQ$, полоска за полоской' },
+      title: { en: 'The area under $PQ$, strip by strip', ru: 'Площадь под $PQ$, полоса за полосой' },
       caption: {
         en: 'The curve is Thompson\'s $y = b + ax^2$ with $b = 10$ and $a = 0.06$. Drag $P$ and $Q$ along it. Each blue strip is $dx$ wide and as tall as the curve at its left side, so its area is $y\\,dx$; the red slivers are the bits of curved top it misses. Double the number of strips and the slivers shrink, so the sum closes in on the integral. Point at a strip to see its size. The second view shows the same area as the whole from $A$ to $Q$ less the piece from $A$ to $P$.',
-        ru: 'Кривая — это $y = b + ax^2$ Томпсона при $b = 10$ и $a = 0.06$. Тяните по ней точки $P$ и $Q$. Каждая синяя полоска шириной $dx$, а высотой с кривую у своего левого края, так что её площадь $y\\,dx$; красные краешки — это кусочки изогнутой крышки, которых ей не хватает. Удвойте число полосок — краешки уменьшатся, и сумма подберётся к интегралу. Наведите на полоску, чтобы увидеть её размер. Второй вид показывает ту же площадь как всю площадь от $A$ до $Q$ без куска от $A$ до $P$.',
+        ru: 'Кривая — это $y = b + ax^2$ Томпсона при $b = 10$ и $a = 0.06$. Тяните по ней точки $P$ и $Q$. Каждая синяя полоса шириной $dx$, а высотой с кривую у своего левого края, так что её площадь $y\\,dx$; красные краешки — это кусочки изогнутой крышки, которых ей не хватает. Удвойте число полосок — краешки уменьшатся, и сумма подберётся к интегралу. Наведите на полосу, чтобы увидеть её размер. Второй вид показывает ту же площадь как всю площадь от $A$ до $Q$ без куска от $A$ до $P$.',
       },
       setup(el, api) {
         const b = 10, a = 0.06, Y = x => b + a * x * x, F = x => b * x + a / 3 * x * x * x;
         let x1 = 4, x2 = 9, n = 8, view = 'strips';
         const T = api.L({
           en: { strips: 'strips', sum: 'sum of', exact: 'integral', missed: 'missed', strip: 'this strip', diff: 'difference' },
-          ru: { strips: 'полосок', sum: 'сумма', exact: 'интеграл', missed: 'не хватает', strip: 'эта полоска', diff: 'разность' },
+          ru: { strips: 'полосок', sum: 'сумма', exact: 'интеграл', missed: 'не хватает', strip: 'эта полоса', diff: 'разность' },
         });
         const f = api.fig(el, (g, W, H, f) => {
           const P = api.plot(f, { x: [0, 10.8], y: [0, 18.5], pad: { l: 40, r: 16, t: 16, b: 30 } });
@@ -7230,7 +7243,7 @@ Course.lesson({
         const ico = body => `<svg viewBox="0 0 18 18" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">${body}</svg>`;
         api.toggle(f, {
           options: [
-            ['strips', ico(bars), { en: 'Strips', ru: 'Полоски' }],
+            ['strips', ico(bars), { en: 'Strips', ru: 'Полосы' }],
             ['diff', ico(two), { en: 'Big area less small area', ru: 'Большая площадь без малой' }],
           ],
           value: 'strips', onChange: v => { view = v; f.redraw(); },
@@ -7249,7 +7262,7 @@ Course.lesson({
       title: { en: 'The whole area from $0$ up to $x$', ru: 'Вся площадь от $0$ до $x$' },
       caption: {
         en: 'Above, Thompson\'s curve $y = b + ax^2$ ($b = 10$, $a = 0.06$), with the area under it from $0$ up to $x$ shaded blue. Below, that area drawn as a curve of its own, $S = bx + \\tfrac{a}{3}x^3$. Drag the blue point. When $x$ grows by $dx$, the area takes on the red strip, and $S$ rises by the red step $dS$: the step is that strip, about $y\\,dx$. So the slope of $S$ is $\\dfrac{dS}{dx} = y$, and the red tangent below is as steep as the curve above is high. Make $dx$ smaller and the step and $y\\,dx$ agree ever more closely.',
-        ru: 'Вверху — кривая Томпсона $y = b + ax^2$ ($b = 10$, $a = 0.06$), площадь под ней от $0$ до $x$ закрашена синим. Внизу эта площадь нарисована как отдельная кривая, $S = bx + \\tfrac{a}{3}x^3$. Тащите синюю точку. Когда $x$ растёт на $dx$, к площади добавляется красная полоска, а $S$ поднимается на красную ступеньку $dS$: ступенька — это и есть полоска, примерно $y\\,dx$. Значит, наклон $S$ равен $\\dfrac{dS}{dx} = y$, и красная касательная внизу так же крута, как высока кривая вверху. Уменьшайте $dx$ — и ступенька с $y\\,dx$ сходятся всё точнее.',
+        ru: 'Вверху — кривая Томпсона $y = b + ax^2$ ($b = 10$, $a = 0.06$), площадь под ней от $0$ до $x$ закрашена синим. Внизу эта площадь нарисована как отдельная кривая, $S = bx + \\tfrac{a}{3}x^3$. Тащите синюю точку. Когда $x$ растёт на $dx$, к площади добавляется красная полоса, а $S$ поднимается на красную ступеньку $dS$: ступенька — это и есть полоса, примерно $y\\,dx$. Значит, наклон $S$ равен $\\dfrac{dS}{dx} = y$, и красная касательная внизу так же крута, как высока кривая вверху. Уменьшайте $dx$ — и ступенька с $y\\,dx$ сходятся всё точнее.',
       },
       setup(el, api) {
         const b = 10, a = 0.06, Y = x => b + a * x * x, S = x => b * x + a / 3 * x * x * x;
@@ -7257,7 +7270,7 @@ Course.lesson({
         let x0 = 5, dx = 0.8;
         const T = api.L({
           en: { strip: 'red strip', step: 'step', slope: 'slope of $S$', height: 'height $y$' },
-          ru: { strip: 'красная полоска', step: 'ступенька', slope: 'наклон $S$', height: 'высота $y$' },
+          ru: { strip: 'красная полоса', step: 'ступенька', slope: 'наклон $S$', height: 'высота $y$' },
         });
         const tx = s => s.replace(/\$([^$]+)\$/g, (m, q) => api.tex(q));
         const f = api.fig(el, (g, W, H, f) => {
@@ -7350,8 +7363,8 @@ Course.lesson({
       type: 'check', id: 'between',
       q: { en: 'The parabola $y = 4 - x^2$ and the straight line $y = x + 2$ cross twice. Find the area enclosed between them.', ru: 'Парабола $y = 4 - x^2$ и прямая $y = x + 2$ пересекаются дважды. Найдите площадь, заключённую между ними.' },
       answer: 4.5,
-      hint: { en: 'First find where they cross: $4 - x^2 = x + 2$ gives $x = -2$ and $x = 1$. Between these limits the parabola is on top, so each strip is $\\left[(4 - x^2) - (x + 2)\\right]dx$.', ru: 'Сначала найдите точки пересечения: $4 - x^2 = x + 2$ даёт $x = -2$ и $x = 1$. Между этими пределами парабола выше, так что каждая полоска равна $\\left[(4 - x^2) - (x + 2)\\right]dx$.' },
-      explain: { en: '$\\left[2x - \\tfrac{x^2}{2} - \\tfrac{x^3}{3}\\right]_{-2}^{1} = \\tfrac{7}{6} - \\left(-\\tfrac{10}{3}\\right) = 4.5$. Upper curve less lower curve, strip by strip: the same subtraction Thompson uses for the ring.', ru: '$\\left[2x - \\tfrac{x^2}{2} - \\tfrac{x^3}{3}\\right]_{-2}^{1} = \\tfrac{7}{6} - \\left(-\\tfrac{10}{3}\\right) = 4.5$. Верхняя кривая минус нижняя, полоска за полоской: то же вычитание, что у Томпсона для кольца.' },
+      hint: { en: 'First find where they cross: $4 - x^2 = x + 2$ gives $x = -2$ and $x = 1$. Between these limits the parabola is on top, so each strip is $\\left[(4 - x^2) - (x + 2)\\right]dx$.', ru: 'Сначала найдите точки пересечения: $4 - x^2 = x + 2$ даёт $x = -2$ и $x = 1$. Между этими пределами парабола выше, так что каждая полоса равна $\\left[(4 - x^2) - (x + 2)\\right]dx$.' },
+      explain: { en: '$\\left[2x - \\tfrac{x^2}{2} - \\tfrac{x^3}{3}\\right]_{-2}^{1} = \\tfrac{7}{6} - \\left(-\\tfrac{10}{3}\\right) = 4.5$. Upper curve less lower curve, strip by strip: the same subtraction Thompson uses for the ring.', ru: '$\\left[2x - \\tfrac{x^2}{2} - \\tfrac{x^3}{3}\\right]_{-2}^{1} = \\tfrac{7}{6} - \\left(-\\tfrac{10}{3}\\right) = 4.5$. Верхняя кривая минус нижняя, полоса за полосой: то же вычитание, что у Томпсона для кольца.' },
     },
     { type: 'orig', to: 'b52', skip: ['b48'] },
     {
@@ -7361,21 +7374,21 @@ Course.lesson({
       title: { en: 'A circle made of rings', ru: 'Круг из колец' },
       caption: {
         en: 'Cut the circle into thin rings, each $dr$ wide. Cut each ring open and straighten it: it becomes a strip $2\\pi r$ long and $dr$ wide, so its area is $2\\pi r\\,dr$. Laid one above another, the strips build a triangle of height $R$ and base $2\\pi R$, whose area is $\\tfrac12 \\cdot 2\\pi R \\cdot R = \\pi R^2$. Point at a ring or at a strip to find its partner.',
-        ru: 'Разрежьте круг на тонкие кольца шириной $dr$. Разрежьте каждое кольцо и распрямите: получится полоска длиной $2\\pi r$ и шириной $dr$, так что её площадь $2\\pi r\\,dr$. Уложенные одна над другой, полоски складываются в треугольник высотой $R$ с основанием $2\\pi R$, площадь которого $\\tfrac12 \\cdot 2\\pi R \\cdot R = \\pi R^2$. Наведите на кольцо или полоску, чтобы найти её пару.',
+        ru: 'Разрежьте круг на тонкие кольца шириной $dr$. Разрежьте каждое кольцо и распрямите: получится полоса длиной $2\\pi r$ и шириной $dr$, так что её площадь $2\\pi r\\,dr$. Уложенные одна над другой, полосы складываются в треугольник высотой $R$ с основанием $2\\pi R$, площадь которого $\\tfrac12 \\cdot 2\\pi R \\cdot R = \\pi R^2$. Наведите на кольцо или полосу, чтобы найти её пару.',
       },
       setup(el, api) {
         let n = 8;
         const T = api.L({
           en: { ring: 'ring', from: 'from', to: 'to', strip: 'straightened, a strip', long: 'long and', wide: 'wide', area: 'area', rings: 'rings', all: 'all together' },
-          ru: { ring: 'кольцо', from: 'от', to: 'до', strip: 'распрямлённое — полоска длиной', long: 'и шириной', wide: '', area: 'площадь', rings: 'колец', all: 'все вместе' },
+          ru: { ring: 'кольцо', from: 'от', to: 'до', strip: 'распрямлённое — полоса длиной', long: 'и шириной', wide: '', area: 'площадь', rings: 'колец', all: 'все вместе' },
         });
         const f = api.fig(el, (g, W, H, f) => {
           const blue = api.css('--accent'), hot = api.css('--hot'), ink = api.css('--ink');
           const TAU = 2 * Math.PI;
           const S = Math.min((W - 48) / TAU, (H - 76) / 3);
           const y0 = (H - (3 * S + 56)) / 2;
-          const cx = W / 2, cy = y0 + S;
-          const tx = (W - TAU * S) / 2, top = y0 + 2 * S + 40, bot = top + S;
+          const tx = f.left(TAU * S), cx = tx + TAU * S / 2, cy = y0 + S;
+          const top = y0 + 2 * S + 40, bot = top + S;
           let hov = -1;
           if (f.ptr.in) {
             const d = Math.hypot(f.ptr.x - cx, f.ptr.y - cy) / S;
@@ -7806,10 +7819,10 @@ Course.lesson({
     { type: 'orig', to: 'b23' },
     {
       type: 'widget',
-      title: { en: 'Substitution moves the strips but keeps their areas', ru: 'Подстановка двигает полоски, но сохраняет их площади' },
+      title: { en: 'Substitution moves the strips but keeps their areas', ru: 'Подстановка двигает полосы, но сохраняет их площади' },
       caption: {
         en: 'Above, the integral as Thompson is given it, in $x$; below, the same integral after the substitution, in $u$. Each grey line takes a point $x$ to its $u$. Every strip above has a partner below between the same two lines. In Example 1, $u = 3 + x$, so the strips only slide along by $3$. In Example 2, $u = \\epsilon^x$: where $\\epsilon^x$ is large the strips are stretched wide, and the curve below is lower by exactly the same factor, since $du = \\epsilon^x\\,dx$. Each strip keeps its area, and so the two totals are equal. Drag the blue points to change the limits; point at a strip to see its partner.',
-        ru: 'Вверху — интеграл в том виде, в каком он дан у Томпсона, по $x$; внизу — тот же интеграл после подстановки, по $u$. Каждая серая линия ведёт точку $x$ к её $u$. У каждой полоски вверху есть пара внизу — между теми же двумя линиями. В примере 1 $u = 3 + x$, так что полоски лишь сдвигаются на $3$. В примере 2 $u = \\epsilon^x$: где $\\epsilon^x$ велико, полоски растянуты вширь, а кривая внизу ниже ровно во столько же раз, ведь $du = \\epsilon^x\\,dx$. Каждая полоска сохраняет площадь, поэтому и суммы равны. Тащите синие точки, чтобы менять пределы; наведите на полоску, чтобы увидеть её пару.',
+        ru: 'Вверху — интеграл в том виде, в каком он дан у Томпсона, по $x$; внизу — тот же интеграл после подстановки, по $u$. Каждая серая линия ведёт точку $x$ к её $u$. У каждой полосы вверху есть пара внизу — между теми же двумя линиями. В примере 1 $u = 3 + x$, так что полосы лишь сдвигаются на $3$. В примере 2 $u = \\epsilon^x$: где $\\epsilon^x$ велико, полосы растянуты вширь, а кривая внизу ниже ровно во столько же раз, ведь $du = \\epsilon^x\\,dx$. Каждая полоса сохраняет площадь, поэтому и суммы равны. Тащите синие точки, чтобы менять пределы; наведите на полосу, чтобы увидеть её пару.',
       },
       setup(el, api) {
         const EX = {
@@ -7820,7 +7833,7 @@ Course.lesson({
         let e = EX.stretch, xa = e.a, xb = e.b, n = 8;
         const T = api.L({
           en: { strips: 'strips', sum: 'sum', exact: 'exact', strip: 'this strip', partner: 'its partner' },
-          ru: { strips: 'полосок', sum: 'сумма', exact: 'точно', strip: 'эта полоска', partner: 'её пара' },
+          ru: { strips: 'полосок', sum: 'сумма', exact: 'точно', strip: 'эта полоса', partner: 'её пара' },
         });
         const num = (v, d = 3) => String(+v.toFixed(d)).replace('-', '−');
         const f = api.fig(el, (g, W, H, f) => {

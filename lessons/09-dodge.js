@@ -62,7 +62,7 @@ Course.lesson({
             api.text(g, dodgeFmt(r.v), X0, yy + 17, mute, 'center', 11.5, 400);
             api.label(g, r.d, (X0 + Math.max(X0 + 10, end)) / 2, yy - 15, hot, 'center', 14);
           });
-          readout.innerHTML = `${api.tex('\\dfrac{du}{dx} = 2x = ' + dodgeFmt(2 * x).replace('−', '-'))}, &nbsp; ${api.tex('\\dfrac{dy}{du} = \\tfrac{3}{2}\\sqrt{u} = ' + dodgeFmt(1.5 * Math.sqrt(u)))} &nbsp;&nbsp; ${api.tex('\\dfrac{dy}{dx} = ' + dodgeFmt(2 * x) + ' \\times ' + dodgeFmt(1.5 * Math.sqrt(u)) + ' = ' + dodgeFmt(3 * x * Math.sqrt(u)))} &nbsp; <span class="mute">(${api.L({ en: 'from the bars', ru: 'по полоскам' })}: ${dodgeFmt(dy / dx)})</span>`;
+          readout.innerHTML = `${api.tex('\\dfrac{du}{dx} = 2x = ' + dodgeFmt(2 * x).replace('−', '-'))}, &nbsp; ${api.tex('\\dfrac{dy}{du} = \\tfrac{3}{2}\\sqrt{u} = ' + dodgeFmt(1.5 * Math.sqrt(u)))} &nbsp;&nbsp; ${api.tex('\\dfrac{dy}{dx} = ' + dodgeFmt(2 * x) + ' \\times ' + dodgeFmt(1.5 * Math.sqrt(u)) + ' = ' + dodgeFmt(3 * x * Math.sqrt(u)))} &nbsp; <span class="mute">(${api.L({ en: 'from the bars', ru: 'по полосам' })}: ${dodgeFmt(dy / dx)})</span>`;
         }, { height: 280 });
         const readout = api.readout(el);
         const c = api.controls(el);

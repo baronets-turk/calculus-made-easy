@@ -194,7 +194,7 @@ Course.lesson({
         let k = 1, x0 = 0.5;
         const f = api.fig(el, (g, W, H, f) => {
           const fn = FN[k];
-          const side = Math.min(W - 56, H - 44), l = (W - side) / 2 + 8;
+          const side = Math.min(W - 56, H - 44), l = f.left(side) + 8;
           const P = api.plot(f, { x: [0, 3], y: [0, 3], pad: { l, r: W - l - side, t: 14, b: H - 14 - side } });
           P.grid(g, { xl: 'x', yl: 'y', dx: 1, dy: 1 });
           P.clip(g);

@@ -11,7 +11,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'A small part of a small part', ru: 'Малая часть малой части' },
-      caption: { en: 'Each row zooms into the red piece of the row above. The thin bar on the right of each row shows that piece at its true size compared with the whole.', ru: 'Каждая строка увеличивает красный кусок строки выше. Тонкая полоска справа показывает этот кусок в настоящем размере по сравнению с целым.' },
+      caption: { en: 'Each row zooms into the red piece of the row above. The thin bar on the right of each row shows that piece at its true size compared with the whole.', ru: 'Каждая строка увеличивает красный кусок строки выше. Тонкая полоса справа показывает этот кусок в настоящем размере по сравнению с целым.' },
       setup(el, api) {
         const presets = {
           time: { f: 1 / 60, names: api.L({ en: ['an hour', 'a minute', 'a second', 'a sixtieth of a second'], ru: ['час', 'минута', 'секунда', 'шестидесятая доля секунды'] }) },
@@ -80,15 +80,16 @@ Course.lesson({
       type: 'widget',
       figs: ['f1', 'f2', 'f3'],
       title: { en: 'The square that grows by $dx$ each way', ru: 'Квадрат, который растёт на $dx$ в каждую сторону' },
-      caption: { en: 'The square $x^2$ grows by two strips of $x \\cdot dx$ and one corner of $(dx)^2$. Make $dx$ smaller and the strips shrink like $dx$, but the corner shrinks like $dx$ times $dx$. Point at a piece to see its area.', ru: 'Квадрат $x^2$ прирастает двумя полосками $x \\cdot dx$ и одним уголком $(dx)^2$. Уменьшайте $dx$: полоски уменьшаются как $dx$, а уголок — как $dx$, умноженное на $dx$. Наведите на кусок, чтобы увидеть его площадь.' },
+      caption: { en: 'The square $x^2$ grows by two strips of $x \\cdot dx$ and one corner of $(dx)^2$. Make $dx$ smaller and the strips shrink like $dx$, but the corner shrinks like $dx$ times $dx$. Point at a piece to see its area.', ru: 'Квадрат $x^2$ прирастает двумя полосами $x \\cdot dx$ и одним малым квадратом $(dx)^2$. Уменьшайте $dx$: полосы уменьшаются как $dx$, а малый квадрат — как $dx$, умноженное на $dx$. Наведите на кусок, чтобы увидеть его площадь.' },
       setup(el, api) {
         let r = 1 / 5;
-        const T = api.L({ en: { of: 'of', strips: 'strips', corner: 'corner', mag: 'corner, magnified' }, ru: { of: 'от', strips: 'полоски', corner: 'уголок', mag: 'уголок, увеличение' } });
+        const T = api.L({ en: { of: 'of', strips: 'strips', corner: 'corner', mag: 'corner, magnified' }, ru: { of: 'от', strips: 'полосы', corner: 'малый квадрат', mag: 'малый квадрат, увеличение' } });
         const f = api.fig(el, (g, W, H, f) => {
           const wide = W > 560;
           const side = Math.min(wide ? W * 0.55 : W - 60, H - 50);
           const x = side / (1 + r), d = x * r;
-          const ox = wide ? 40 : (W - side) / 2, oy = 24 + d;
+          const LR = Math.min(90, H / 2 - 20), LG = 80;
+          const ox = Math.max(30, f.left(wide ? side + LG + 2 * LR : side)), oy = 24 + d;
           const pieces = [
             { k: 'sq', b: [ox, oy, x, x], dir: [-1, 1], col: '--x', a: 0.13, da: 0.12 },
             { k: 'top', b: [ox, oy - d, x, d], dir: [-1, -1], col: '--dx', a: 0.45, da: 0.4 },
@@ -98,7 +99,7 @@ Course.lesson({
           const inside = (p, b, pad) => p[0] >= b[0] - pad && p[0] <= b[0] + b[2] + pad && p[1] >= b[1] - pad && p[1] <= b[1] + b[3] + pad;
           const pick = (p, pad) => { for (const k of ['corner', 'top', 'right', 'sq']) if (inside(p, pieces.find(q => q.k === k).b, pad)) return k; return null; };
           const lens = wide ? (() => {
-            const cx = ox + side + (W - ox - side) / 2, cy = H / 2, R = Math.min(90, (W - ox - side) / 2 - 16, H / 2 - 20);
+            const cx = ox + side + LG + LR, cy = H / 2, R = Math.min(LR, (W - ox - side - LG) / 2 - 4);
             const z = Math.max(1, Math.min(60, 46 / Math.max(d, 0.01)));
             const wx = ox + x + d / 2, wy = oy - d / 2;
             return { cx, cy, R, z, wx, wy, toWorld: p => [wx + (p[0] - cx) / z, wy + (p[1] - cy) / z] };
@@ -154,30 +155,30 @@ Course.lesson({
     { type: 'orig', to: 'b18', skip: ['b16', 'b17'] },
     {
       type: 'check', id: 'corner50',
-      q: { en: 'Take $dx$ to be $\\frac{1}{50}$ of $x$. What fraction of $x^2$ is the corner $(dx)^2$?', ru: 'Пусть $dx$ равно $\\frac{1}{50}$ от $x$. Какую долю $x^2$ составляет уголок $(dx)^2$?' },
+      q: { en: 'Take $dx$ to be $\\frac{1}{50}$ of $x$. What fraction of $x^2$ is the corner $(dx)^2$?', ru: 'Пусть $dx$ равно $\\frac{1}{50}$ от $x$. Какую долю $x^2$ составляет малый квадрат $(dx)^2$?' },
       answer: 1 / 2500,
       placeholder: { en: 'e.g. 1/300', ru: 'например, 1/300' },
-      hint: { en: 'The corner is $dx$ times $dx$: $\\frac{1}{50}$ of $\\frac{1}{50}$.', ru: 'Уголок — это $dx$, умноженное на $dx$: $\\frac{1}{50}$ от $\\frac{1}{50}$.' },
-      explain: { en: 'The corner is $\\frac{1}{2500}$ of $x^2$, while the two strips are $\\frac{2}{50}$, a hundred times bigger.', ru: 'Уголок составляет $\\frac{1}{2500}$ от $x^2$, а две полоски — $\\frac{2}{50}$, в сто раз больше.' },
+      hint: { en: 'The corner is $dx$ times $dx$: $\\frac{1}{50}$ of $\\frac{1}{50}$.', ru: 'Малый квадрат — это $dx$, умноженное на $dx$: $\\frac{1}{50}$ от $\\frac{1}{50}$.' },
+      explain: { en: 'The corner is $\\frac{1}{2500}$ of $x^2$, while the two strips are $\\frac{2}{50}$, a hundred times bigger.', ru: 'Малый квадрат составляет $\\frac{1}{2500}$ от $x^2$, а две полосы — $\\frac{2}{50}$, в сто раз больше.' },
     },
     {
       type: 'check', id: 'exact101',
       q: { en: 'Let $x = 100$ and $dx = 1$. By how much does $x^2$ grow, exactly? That is, what is $101^2 - 100^2$?', ru: 'Пусть $x = 100$ и $dx = 1$. На сколько в точности вырастет $x^2$? То есть чему равно $101^2 - 100^2$?' },
       answer: 201,
-      hint: { en: 'It is the two strips, $2x \\cdot dx$, plus the corner, $(dx)^2$.', ru: 'Это две полоски, $2x \\cdot dx$, плюс уголок, $(dx)^2$.' },
-      explain: { en: 'The strips give $200$ and the corner gives $1$. Next to $10\\,000$, that $1$ hardly matters.', ru: 'Полоски дают $200$, а уголок — $1$. Рядом с $10\\,000$ эта единица почти ничего не значит.' },
+      hint: { en: 'It is the two strips, $2x \\cdot dx$, plus the corner, $(dx)^2$.', ru: 'Это две полосы, $2x \\cdot dx$, плюс малый квадрат, $(dx)^2$.' },
+      explain: { en: 'The strips give $200$ and the corner gives $1$. Next to $10\\,000$, that $1$ hardly matters.', ru: 'Полосы дают $200$, а малый квадрат — $1$. Рядом с $10\\,000$ эта единица почти ничего не значит.' },
     },
     { type: 'orig', to: 'end', skip: ['b19'] },
     {
       type: 'quiz',
       q: { en: 'The square $x^2$ grows to $(x + dx)^2 = x^2 + 2x\\cdot dx + (dx)^2$. When $dx$ is very small, which part may we throw away?', ru: 'Квадрат $x^2$ вырастает до $(x + dx)^2 = x^2 + 2x\\cdot dx + (dx)^2$. Какую часть можно выбросить, когда $dx$ очень мало?' },
       options: [
-        { text: { en: '$(dx)^2$, the corner', ru: '$(dx)^2$, уголок' }, why: '' },
-        { text: { en: '$2x \\cdot dx$, the two strips', ru: '$2x \\cdot dx$, две полоски' }, why: { en: 'The strips are small of the first order. They are exactly the growth we want to measure.', ru: 'Полоски малы первого порядка. Это и есть тот прирост, который мы хотим измерить.' } },
-        { text: { en: 'Both, since both are small', ru: 'Обе, ведь обе малы' }, why: { en: 'Throw away the strips too and nothing is left of the growth. Only the second-order part may go.', ru: 'Выбросьте и полоски — от прироста ничего не останется. Уйти может только часть второго порядка.' } },
+        { text: { en: '$(dx)^2$, the corner', ru: '$(dx)^2$, малый квадрат' }, why: '' },
+        { text: { en: '$2x \\cdot dx$, the two strips', ru: '$2x \\cdot dx$, две полосы' }, why: { en: 'The strips are small of the first order. They are exactly the growth we want to measure.', ru: 'Полосы малы первого порядка. Это и есть тот прирост, который мы хотим измерить.' } },
+        { text: { en: 'Both, since both are small', ru: 'И то и другое — ведь оба малы' }, why: { en: 'Throw away the strips too and nothing is left of the growth. Only the second-order part may go.', ru: 'Выбросьте и полосы — от прироста ничего не останется. Уйти может только часть второго порядка.' } },
       ],
       answer: 0,
-      explain: { en: 'The corner is a small part of a small part: if $dx$ is $\\frac{1}{1000}$ of $x$, the corner is only $\\frac{1}{1\\,000\\,000}$ of $x^2$.', ru: 'Уголок — малая часть малой части: если $dx$ составляет $\\frac{1}{1000}$ от $x$, то уголок — всего $\\frac{1}{1\\,000\\,000}$ от $x^2$.' },
+      explain: { en: 'The corner is a small part of a small part: if $dx$ is $\\frac{1}{1000}$ of $x$, the corner is only $\\frac{1}{1\\,000\\,000}$ of $x^2$.', ru: 'Малый квадрат — малая часть малой части: если $dx$ составляет $\\frac{1}{1000}$ от $x$, то малый квадрат — всего $\\frac{1}{1\\,000\\,000}$ от $x^2$.' },
     },
   ],
 });

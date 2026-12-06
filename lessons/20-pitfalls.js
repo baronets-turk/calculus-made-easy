@@ -192,10 +192,10 @@ Course.lesson({
     { type: 'orig', to: 'b23' },
     {
       type: 'widget',
-      title: { en: 'Substitution moves the strips but keeps their areas', ru: 'Подстановка двигает полоски, но сохраняет их площади' },
+      title: { en: 'Substitution moves the strips but keeps their areas', ru: 'Подстановка двигает полосы, но сохраняет их площади' },
       caption: {
         en: 'Above, the integral as Thompson is given it, in $x$; below, the same integral after the substitution, in $u$. Each grey line takes a point $x$ to its $u$. Every strip above has a partner below between the same two lines. In Example 1, $u = 3 + x$, so the strips only slide along by $3$. In Example 2, $u = \\epsilon^x$: where $\\epsilon^x$ is large the strips are stretched wide, and the curve below is lower by exactly the same factor, since $du = \\epsilon^x\\,dx$. Each strip keeps its area, and so the two totals are equal. Drag the blue points to change the limits; point at a strip to see its partner.',
-        ru: 'Вверху — интеграл в том виде, в каком он дан у Томпсона, по $x$; внизу — тот же интеграл после подстановки, по $u$. Каждая серая линия ведёт точку $x$ к её $u$. У каждой полоски вверху есть пара внизу — между теми же двумя линиями. В примере 1 $u = 3 + x$, так что полоски лишь сдвигаются на $3$. В примере 2 $u = \\epsilon^x$: где $\\epsilon^x$ велико, полоски растянуты вширь, а кривая внизу ниже ровно во столько же раз, ведь $du = \\epsilon^x\\,dx$. Каждая полоска сохраняет площадь, поэтому и суммы равны. Тащите синие точки, чтобы менять пределы; наведите на полоску, чтобы увидеть её пару.',
+        ru: 'Вверху — интеграл в том виде, в каком он дан у Томпсона, по $x$; внизу — тот же интеграл после подстановки, по $u$. Каждая серая линия ведёт точку $x$ к её $u$. У каждой полосы вверху есть пара внизу — между теми же двумя линиями. В примере 1 $u = 3 + x$, так что полосы лишь сдвигаются на $3$. В примере 2 $u = \\epsilon^x$: где $\\epsilon^x$ велико, полосы растянуты вширь, а кривая внизу ниже ровно во столько же раз, ведь $du = \\epsilon^x\\,dx$. Каждая полоса сохраняет площадь, поэтому и суммы равны. Тащите синие точки, чтобы менять пределы; наведите на полосу, чтобы увидеть её пару.',
       },
       setup(el, api) {
         const EX = {
@@ -206,7 +206,7 @@ Course.lesson({
         let e = EX.stretch, xa = e.a, xb = e.b, n = 8;
         const T = api.L({
           en: { strips: 'strips', sum: 'sum', exact: 'exact', strip: 'this strip', partner: 'its partner' },
-          ru: { strips: 'полосок', sum: 'сумма', exact: 'точно', strip: 'эта полоска', partner: 'её пара' },
+          ru: { strips: 'полосок', sum: 'сумма', exact: 'точно', strip: 'эта полоса', partner: 'её пара' },
         });
         const num = (v, d = 3) => String(+v.toFixed(d)).replace('-', '−');
         const f = api.fig(el, (g, W, H, f) => {

@@ -67,12 +67,12 @@ Course.lesson({
       type: 'widget',
       colors: false,
       title: { en: 'The product as a rectangle', ru: 'Произведение как прямоугольник' },
-      caption: { en: 'Picture $y = u \\cdot v$ as a rectangle with sides $u$ and $v$. When the sides grow by $du$ and $dv$, the area gains two strips, $u \\cdot dv$ and $v \\cdot du$ (red), and a little corner $du \\cdot dv$ (grey). Drag the blue corner to change $u$ and $v$, the red one to change $du$ and $dv$, and point at a piece to see its size. Make $du$ and $dv$ small and the corner is not worth counting: $dy = u\\cdot dv + v \\cdot du$.', ru: 'Представьте $y = u \\cdot v$ как прямоугольник со сторонами $u$ и $v$. Когда стороны вырастают на $du$ и $dv$, площадь получает две полосы, $u \\cdot dv$ и $v \\cdot du$ (красные), и маленький уголок $du \\cdot dv$ (серый). Тащите синий угол, чтобы менять $u$ и $v$, красный — чтобы менять $du$ и $dv$; наведите на кусок, чтобы увидеть его размер. Сделайте $du$ и $dv$ маленькими — и уголок не стоит считать: $dy = u\\cdot dv + v \\cdot du$.' },
+      caption: { en: 'Picture $y = u \\cdot v$ as a rectangle with sides $u$ and $v$. When the sides grow by $du$ and $dv$, the area gains two strips, $u \\cdot dv$ and $v \\cdot du$ (red), and a little corner $du \\cdot dv$ (grey). Drag the blue corner to change $u$ and $v$, the red one to change $du$ and $dv$, and point at a piece to see its size. Make $du$ and $dv$ small and the corner is not worth counting: $dy = u\\cdot dv + v \\cdot du$.', ru: 'Представьте $y = u \\cdot v$ как прямоугольник со сторонами $u$ и $v$. Когда стороны вырастают на $du$ и $dv$, площадь получает две полосы, $u \\cdot dv$ и $v \\cdot du$ (красные), и маленький прямоугольник $du \\cdot dv$ (серый). Тащите синий угол, чтобы менять $u$ и $v$, красный — чтобы менять $du$ и $dv$; наведите на кусок, чтобы увидеть его размер. Сделайте $du$ и $dv$ маленькими — и этот прямоугольник не стоит считать: $dy = u\\cdot dv + v \\cdot du$.' },
       setup(el, api) {
         let U = 2.2, V = 1.5, dU = 0.5, dV = 0.4;
         const f = api.fig(el, (g, W, H, f) => {
           const s = Math.min((W - 70) / 4, (H - 50) / 3.3);
-          const ox = 34, oy = H - 26;
+          const ox = Math.max(34, f.left(2.7 * s)), oy = H - 26;
           const R = (x, y, w, h) => [ox + x * s, oy - (y + h) * s, w * s, h * s];
           const pieces = [
             { k: 'uv', r: R(0, 0, U, V), col: api.css('--accent'), a: 0.16, tex: 'u \\cdot v', val: U * V },
@@ -105,7 +105,7 @@ Course.lesson({
           const grow = (U + dU) * (V + dV) - U * V, rule = U * dV + V * dU;
           readout.innerHTML = (hov ? `${api.tex(hov.tex)} = <b>${n(hov.val)}</b><br>` : '') + api.L({
             en: `growth ${api.tex('dy')} = <b>${n(grow)}</b> &nbsp; ${api.tex('u\\cdot dv + v\\cdot du')} = <b>${n(rule)}</b> &nbsp; corner ${api.tex('du\\cdot dv')} = ${n(dU * dV)} (${(100 * dU * dV / grow).toFixed(1)}% of ${api.tex('dy')})`,
-            ru: `прирост ${api.tex('dy')} = <b>${n(grow)}</b> &nbsp; ${api.tex('u\\cdot dv + v\\cdot du')} = <b>${n(rule)}</b> &nbsp; уголок ${api.tex('du\\cdot dv')} = ${n(dU * dV)} (${(100 * dU * dV / grow).toFixed(1)}% от ${api.tex('dy')})`,
+            ru: `прирост ${api.tex('dy')} = <b>${n(grow)}</b> &nbsp; ${api.tex('u\\cdot dv + v\\cdot du')} = <b>${n(rule)}</b> &nbsp; малый прямоугольник ${api.tex('du\\cdot dv')} = ${n(dU * dV)} (${(100 * dU * dV / grow).toFixed(1)}% от ${api.tex('dy')})`,
           });
         }, { height: 320 });
         const readout = api.readout(el);
@@ -135,7 +135,7 @@ Course.lesson({
         { text: { en: 'Only when $u$ and $v$ are the same', ru: 'Только когда $u$ и $v$ одинаковы' }, why: { en: 'With $u = v = x$ they are the same, and it still fails: $1 \\ne 2x$.', ru: 'При $u = v = x$ они одинаковы, и всё равно не выходит: $1 \\ne 2x$.' } },
       ],
       answer: 0,
-      explain: { en: 'The rule gives $u\\cdot 1 + v \\cdot 1 = 2x$. In the rectangle, the growth is the two strips, not the little corner $du\\cdot dv$.', ru: 'Правило даёт $u\\cdot 1 + v \\cdot 1 = 2x$. На прямоугольнике прирост — это две полосы, а не маленький уголок $du\\cdot dv$.' },
+      explain: { en: 'The rule gives $u\\cdot 1 + v \\cdot 1 = 2x$. In the rectangle, the growth is the two strips, not the little corner $du\\cdot dv$.', ru: 'Правило даёт $u\\cdot 1 + v \\cdot 1 = 2x$. На прямоугольнике прирост — это две полосы, а не маленький прямоугольник $du\\cdot dv$.' },
     },
     { type: 'orig', to: 'b39', key: { b37: { en: 'Quotients', ru: 'Частные' } } },
     {

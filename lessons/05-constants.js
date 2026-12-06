@@ -131,7 +131,7 @@ Course.lesson({
         const f = api.fig(el, (g, W, H, f) => {
           const K = 0.28;
           const s = Math.min((W - 110) / 24, (H - 46) / (30 + 2 * 12 * K));
-          const R = r + dr, cx = W / 2 - 14;
+          const R = r + dr, cx = f.left(24 * s + 60) + 12 * s;
           const base = H - 16 - 12 * K * s, topY = base - h * s;
           const hot = api.css('--hot'), blue = api.css('--accent'), ink = api.css('--ink');
           const inShell = f.ptr.in && Math.abs(f.ptr.x - cx) > r * s - 2 && Math.abs(f.ptr.x - cx) < R * s + 4 && f.ptr.y > topY - R * s * K && f.ptr.y < base + R * s * K;

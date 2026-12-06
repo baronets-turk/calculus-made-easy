@@ -353,7 +353,7 @@ Course.lesson({
       q: { en: 'At the nose of the curve in Figure 18, where it stands upright, what is $\\dfrac{dy}{dx}$?', ru: 'Чему равно $\\dfrac{dy}{dx}$ на «носу» кривой рис. 18, где она стоит отвесно?' },
       options: [
         { text: { en: 'Infinitely great', ru: 'Бесконечно велико' }, why: '' },
-        { text: { en: 'Zero', ru: 'Ноль' }, why: { en: 'Zero is a level place. At the nose a tiny $dx$ goes with a comparatively huge $dy$.', ru: 'Ноль бывает в горизонтальном месте. На носу крошечному $dx$ отвечает несравнимо большое $dy$.' } },
+        { text: { en: 'Zero', ru: 'Ноль' }, why: { en: 'Zero is a level place. At the nose a tiny $dx$ goes with a comparatively huge $dy$.', ru: 'Ноль бывает в горизонтальном месте. На носу малому $dx$ отвечает несравнимо большое $dy$.' } },
         { text: { en: 'One', ru: 'Единица' }, why: { en: 'That is a slope of $45°$, not an upright one.', ru: 'Это наклон в $45°$, а не отвесный.' } },
       ],
       answer: 0,

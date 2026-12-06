@@ -668,8 +668,9 @@ function widgetAPI(el, own, paint = true) {
     const anims = new Map();
     let raf = 0;
     const f = {
-      canvas: c, ctx: g, box, W: 0, H: 0, ptr: { x: -1, y: -1, in: false },
+      canvas: c, ctx: g, box, W: 0, H: 0, colL: 0, ptr: { x: -1, y: -1, in: false },
       redraw() { if (f.W > 0) { g.clearRect(0, 0, f.W, f.H); draw(g, f.W, f.H, f); } },
+      left(w) { const r = f.W - f.colL; return w <= r - 20 ? f.colL + (r - w) / 2 : Math.max(0, (f.W - w) / 2); },
       later() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; f.redraw(); }); },
       anim(key, target) {
         const now = performance.now();
@@ -685,6 +686,8 @@ function widgetAPI(el, own, paint = true) {
     const ro = new ResizeObserver(() => {
       const r = c.getBoundingClientRect(), d = api.print ? 3 : Math.min(devicePixelRatio || 1, 2);
       f.W = r.width; f.H = r.height;
+      const cap = c.closest('.b-widget')?.querySelector('.w-cap');
+      f.colL = cap ? Math.max(0, Math.min(r.width / 2, cap.getBoundingClientRect().left - r.left)) : 0;
       c.width = Math.max(1, Math.round(r.width * d)); c.height = Math.max(1, Math.round(r.height * d));
       g.setTransform(d, 0, 0, d, 0, 0);
       f.redraw();
@@ -729,9 +732,11 @@ function widgetAPI(el, own, paint = true) {
         const out = h('b', '', format(value));
         top.append(out);
         const inp = h('input'); inp.type = 'range'; inp.min = min; inp.max = max; inp.step = step; inp.value = value;
-        inp.addEventListener('input', () => { out.innerHTML = format(parseFloat(inp.value)); if (onInput) onInput(parseFloat(inp.value)); });
+        const fill = () => inp.style.setProperty('--p', `${(parseFloat(inp.value) - min) / (max - min) * 100}%`);
+        fill();
+        inp.addEventListener('input', () => { fill(); out.innerHTML = format(parseFloat(inp.value)); if (onInput) onInput(parseFloat(inp.value)); });
         l.append(top, inp); row.append(l);
-        return { input: inp, get value() { return parseFloat(inp.value); }, set(v) { inp.value = v; out.innerHTML = format(+v); } };
+        return { input: inp, get value() { return parseFloat(inp.value); }, set(v) { inp.value = v; fill(); out.innerHTML = format(+v); } };
       },
       seg({ label, options, value, onChange }) {
         const l = h('div', 'ctl-seg');
