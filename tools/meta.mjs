@@ -14,6 +14,7 @@ export function seoHead({ lang, id, title, description, langs, home }) {
   const alt = langs.map(l => `<link rel="alternate" hreflang="${l}" href="${SITE_URL + pagePath(l, id)}">`).join('\n');
   const ld = home ? `\n<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Book', name: BOOK[lang], author: { '@type': 'Person', name: 'Silvanus P. Thompson' }, inLanguage: lang, url, datePublished: '1914' })}</script>` : '';
   return `<title>${esc(title)}</title>
+<meta name="google-site-verification" content="D7VQWYTaBgmdngYfN_KKd0q25vsst70jBnUuf95q4PQ">
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
 ${alt}
