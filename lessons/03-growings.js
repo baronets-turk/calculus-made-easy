@@ -47,7 +47,7 @@ Course.lesson({
           api.knob(g, C2, api.css('--dx'), hotD);
           f.C = C; f.C2 = C2; f.x = x; f.scale = scale; f.ox = ox;
           readout.innerHTML = `${api.tex('\\dfrac{y}{x}')} = ${(y / x).toFixed(3)} &nbsp;&nbsp; ${api.tex('\\dfrac{dy}{dx}')} = ${(dy / d).toFixed(3)}` + (ang === 30 ? ` &nbsp;= ${api.tex('\\dfrac{1}{1.73}')}` : '');
-        }, { height: 300 });
+        }, { height: 300, aspect: '5 / 3' });
         const readout = api.readout(el);
         api.drag(f, () => f.C ? [
           { x: f.C2[0], y: f.C2[1], set: px => { f.active = 'dx'; dxr = Math.max(0.03, Math.min(DMAX, (px - f.C[0]) / f.x)); } },

@@ -726,7 +726,7 @@ function widgetAPI(el, own, paint = true) {
   api.fig = (parent, draw, opt = {}) => {
     const box = h('div', 'fig');
     box.style.height = (opt.height || 320) + 'px';
-    if (opt.aspect) { box.style.height = 'auto'; box.style.aspectRatio = opt.aspect; }
+    if (opt.aspect) { box.style.height = 'auto'; box.style.aspectRatio = opt.aspect; if (opt.height) box.style.maxHeight = opt.height + 'px'; }
     const c = h('canvas');
     box.append(c);
     parent.append(box);
