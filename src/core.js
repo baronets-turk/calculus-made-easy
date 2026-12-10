@@ -1017,7 +1017,7 @@ function showPop(btn) {
   if (r.bottom + 10 + ph > innerHeight && r.top - ph - 10 > 0) pop.style.top = (r.top - ph - 10 + scrollY) + 'px';
 }
 function hidePop() { pop.hidden = true; popFor = null; }
-document.addEventListener('mouseover', e => { const x = e.target.closest && e.target.closest('.term'); if (x) showPop(x); else if (popFor && !e.target.closest('.pop')) hidePop(); });
+document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const x = e.target.closest && e.target.closest('.term'); if (x) showPop(x); else if (popFor && !e.target.closest('.pop')) hidePop(); });
 document.addEventListener('click', e => { const x = e.target.closest && e.target.closest('.term'); if (x) { e.preventDefault(); if (popFor === x && !pop.hidden) hidePop(); else showPop(x); } else if (!e.target.closest('.pop')) hidePop(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') hidePop(); });
 

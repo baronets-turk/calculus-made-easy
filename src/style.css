@@ -54,6 +54,8 @@ h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.15;margin:0}
 .side-foot{margin-top:18px;padding:0 8px;display:flex;gap:8px}
 @media(max-width:1100px){
   .topbar{display:flex}
+  .topbar .btn{flex:none}
+  .topbar .brand{min-width:0;font-size:15px;line-height:1.2;text-wrap:balance;padding:2px 0}
   .side{transform:translateX(-100%);transition:transform .25s;box-shadow:0 0 40px rgba(0,0,0,.25)}
   body.nav-open .side{transform:none}
   .scrim{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s}
