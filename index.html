@@ -82,8 +82,9 @@ h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.15;margin:0}
 .side-foot{margin-top:18px;padding:0 8px;display:flex;gap:8px}
 @media(max-width:1100px){
   .topbar{display:flex}
-  .topbar{will-change:transform}
-  .topbar.snap{transition:transform .2s ease-out}
+  .topbar{background:var(--bg);backdrop-filter:none;transition:transform .25s ease}
+  .topbar.away{transform:translateY(-100%)}
+  @media (prefers-reduced-motion:reduce){.topbar{transition:none}}
   .topbar .btn{flex:none}
   .topbar .brand{min-width:0;font-size:15px;line-height:1.2;text-wrap:balance;padding:2px 0}
   .side{transform:translateX(-100%);transition:transform .25s;box-shadow:0 0 40px rgba(0,0,0,.25)}
@@ -323,6 +324,7 @@ h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.15;margin:0}
 .w-title{font-weight:600}
 .w-reset{flex:none;font:13px var(--sans);color:var(--mute);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;transition:color .2s}
 .w-reset:hover{color:var(--ink)}
+@media(max-width:640px){.w-cap{flex-direction:column;gap:4px}.w-reset{order:-1;align-self:flex-end}}
 .fig{position:relative;overflow:hidden}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .fig,.ctl label,.ctl button,input[type=range]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -355,6 +357,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .fig-tog svg{width:18px;height:18px;display:block}
 .readout{margin-top:12px;font-size:14.5px;line-height:1.7;padding:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .readout .katex{font-size:1em}
+.readout .nw{white-space:nowrap}
 .cl.bad{color:var(--bad);font-family:var(--mono);font-size:13px}
 .num-table{overflow-x:auto;padding:4px 0}
 .num-table table{border-collapse:collapse;width:100%;font-size:15px}
@@ -1980,32 +1983,15 @@ function route() {
   window.scrollTo(0, 0);
 }
 
-/** Moves the phone header out of view with the page while scrolling down and back while scrolling up, then settles it fully in or out. */
+/** Hides the phone header while the page scrolls down and shows it again on scrolling up. */
 function autoHide(bar) {
-  let h = 0, off = 0, lastY = scrollY, dir = 0, raf = 0, timer = 0;
-  const measure = () => { h = bar.offsetHeight; };
-  const put = () => { bar.style.transform = off ? `translateY(${-off}px)` : ''; };
-  const settle = () => {
-    if (!off || off === h) return;
-    off = dir > 0 && scrollY > h ? h : 0;
-    if (!reduceMotion()) bar.classList.add('snap');
-    put();
-  };
-  const frame = () => {
-    raf = 0;
-    const y = Math.max(0, scrollY), d = y - lastY;
-    lastY = y;
-    if (!h || !d) return;
-    dir = Math.sign(d);
-    bar.classList.remove('snap');
-    off = y <= 0 ? 0 : Math.min(h, Math.max(0, off + d));
-    put();
-    clearTimeout(timer);
-    timer = setTimeout(settle, 150);
-  };
-  measure();
-  addEventListener('resize', () => { measure(); if (!h) { off = 0; put(); } }, { passive: true });
-  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(frame); }, { passive: true });
+  let before = scrollY;
+  addEventListener('scroll', () => {
+    const now = scrollY;
+    if (Math.abs(now - before) < 8) return;
+    bar.classList.toggle('away', now > before && now > bar.offsetHeight);
+    before = now;
+  }, { passive: true });
 }
 
 function boot() {
@@ -2561,8 +2547,8 @@ Course.lesson({
       figs: ['f5'],
       title: { en: 'The ladder against the wall', ru: 'Лестница у стены' },
       caption: {
-        en: 'The ladder is $181$ inches long. Each time its foot $A$ moves out from the wall by $dx = 1$ inch, the top $B$ comes down by $dy$. Near the wall the top hardly moves; far out it drops fast. The small graph shows height against distance.',
-        ru: 'Длина лестницы $181$ дюйм. Каждый раз, когда её нижний конец $A$ отъезжает от стены на $dx = 1$ дюйм, верх $B$ опускается на $dy$. У стены верх почти не движется, а вдали падает быстро. Маленький график показывает высоту в зависимости от расстояния.',
+        en: 'The ladder is $181$&nbsp;inches long. Each time its foot $A$ moves out from the wall by $dx = 1$ inch, the top $B$ comes down by $dy$. Near the wall the top hardly moves; far out it drops fast. The small graph shows height against distance.',
+        ru: 'Длина лестницы $181$&nbsp;дюйм. Каждый раз, когда её нижний конец $A$ отъезжает от стены на $dx = 1$ дюйм, верх $B$ опускается на $dy$. У стены верх почти не движется, а вдали падает быстро. Маленький график показывает высоту в зависимости от расстояния.',
       },
       setup(el, api) {
         const Lg = 181;
@@ -2622,8 +2608,8 @@ Course.lesson({
           f.A = A; f.s = s; f.wx = wx;
           const ratio = (-dy).toFixed(2).replace('-', '−');
           readout.innerHTML = api.L({
-            en: `${api.tex('x')} = ${x.toFixed(0)} in, &nbsp; ${api.tex('y')} = ${y.toFixed(2)} in. &nbsp; Pull the foot out ${api.tex('dx = 1')} in: the top comes down ${api.tex('dy')} = <b>${dy.toFixed(2)}</b> in, &nbsp; ${api.tex('\\dfrac{dy}{dx}')} = ${ratio}`,
-            ru: `${api.tex('x')} = ${x.toFixed(0)} дюйм., &nbsp; ${api.tex('y')} = ${y.toFixed(2)} дюйм. &nbsp; Отодвиньте низ на ${api.tex('dx = 1')} дюйм: верх опустится на ${api.tex('dy')} = <b>${dy.toFixed(2)}</b> дюйм., &nbsp; ${api.tex('\\dfrac{dy}{dx}')} = ${ratio}`,
+            en: `<span class="nw">${api.tex('x')} = ${x.toFixed(0)} in,</span> &nbsp; <span class="nw">${api.tex('y')} = ${y.toFixed(2)} in.</span> &nbsp; Pull the foot out <span class="nw">${api.tex('dx = 1')} in:</span> the top comes down <span class="nw">${api.tex('dy')} = <b>${dy.toFixed(2)}</b> in,</span> &nbsp; <span class="nw">${api.tex('\\dfrac{dy}{dx}')} = ${ratio}</span>`,
+            ru: `<span class="nw">${api.tex('x')} = ${x.toFixed(0)} дюйм.,</span> &nbsp; <span class="nw">${api.tex('y')} = ${y.toFixed(2)} дюйм.</span> &nbsp; Отодвиньте низ на <span class="nw">${api.tex('dx = 1')} дюйм:</span> верх опустится на <span class="nw">${api.tex('dy')} = <b>${dy.toFixed(2)}</b> дюйм.,</span> &nbsp; <span class="nw">${api.tex('\\dfrac{dy}{dx}')} = ${ratio}</span>`,
           });
         }, { height: 340 });
         const readout = api.readout(el);

@@ -65,8 +65,8 @@ Course.lesson({
       figs: ['f5'],
       title: { en: 'The ladder against the wall', ru: 'Лестница у стены' },
       caption: {
-        en: 'The ladder is $181$ inches long. Each time its foot $A$ moves out from the wall by $dx = 1$ inch, the top $B$ comes down by $dy$. Near the wall the top hardly moves; far out it drops fast. The small graph shows height against distance.',
-        ru: 'Длина лестницы $181$ дюйм. Каждый раз, когда её нижний конец $A$ отъезжает от стены на $dx = 1$ дюйм, верх $B$ опускается на $dy$. У стены верх почти не движется, а вдали падает быстро. Маленький график показывает высоту в зависимости от расстояния.',
+        en: 'The ladder is $181$&nbsp;inches long. Each time its foot $A$ moves out from the wall by $dx = 1$ inch, the top $B$ comes down by $dy$. Near the wall the top hardly moves; far out it drops fast. The small graph shows height against distance.',
+        ru: 'Длина лестницы $181$&nbsp;дюйм. Каждый раз, когда её нижний конец $A$ отъезжает от стены на $dx = 1$ дюйм, верх $B$ опускается на $dy$. У стены верх почти не движется, а вдали падает быстро. Маленький график показывает высоту в зависимости от расстояния.',
       },
       setup(el, api) {
         const Lg = 181;
@@ -126,8 +126,8 @@ Course.lesson({
           f.A = A; f.s = s; f.wx = wx;
           const ratio = (-dy).toFixed(2).replace('-', '−');
           readout.innerHTML = api.L({
-            en: `${api.tex('x')} = ${x.toFixed(0)} in, &nbsp; ${api.tex('y')} = ${y.toFixed(2)} in. &nbsp; Pull the foot out ${api.tex('dx = 1')} in: the top comes down ${api.tex('dy')} = <b>${dy.toFixed(2)}</b> in, &nbsp; ${api.tex('\\dfrac{dy}{dx}')} = ${ratio}`,
-            ru: `${api.tex('x')} = ${x.toFixed(0)} дюйм., &nbsp; ${api.tex('y')} = ${y.toFixed(2)} дюйм. &nbsp; Отодвиньте низ на ${api.tex('dx = 1')} дюйм: верх опустится на ${api.tex('dy')} = <b>${dy.toFixed(2)}</b> дюйм., &nbsp; ${api.tex('\\dfrac{dy}{dx}')} = ${ratio}`,
+            en: `<span class="nw">${api.tex('x')} = ${x.toFixed(0)} in,</span> &nbsp; <span class="nw">${api.tex('y')} = ${y.toFixed(2)} in.</span> &nbsp; Pull the foot out <span class="nw">${api.tex('dx = 1')} in:</span> the top comes down <span class="nw">${api.tex('dy')} = <b>${dy.toFixed(2)}</b> in,</span> &nbsp; <span class="nw">${api.tex('\\dfrac{dy}{dx}')} = ${ratio}</span>`,
+            ru: `<span class="nw">${api.tex('x')} = ${x.toFixed(0)} дюйм.,</span> &nbsp; <span class="nw">${api.tex('y')} = ${y.toFixed(2)} дюйм.</span> &nbsp; Отодвиньте низ на <span class="nw">${api.tex('dx = 1')} дюйм:</span> верх опустится на <span class="nw">${api.tex('dy')} = <b>${dy.toFixed(2)}</b> дюйм.,</span> &nbsp; <span class="nw">${api.tex('\\dfrac{dy}{dx}')} = ${ratio}</span>`,
           });
         }, { height: 340 });
         const readout = api.readout(el);

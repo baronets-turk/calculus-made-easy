@@ -1255,32 +1255,15 @@ function route() {
   window.scrollTo(0, 0);
 }
 
-/** Moves the phone header out of view with the page while scrolling down and back while scrolling up, then settles it fully in or out. */
+/** Hides the phone header while the page scrolls down and shows it again on scrolling up. */
 function autoHide(bar) {
-  let h = 0, off = 0, lastY = scrollY, dir = 0, raf = 0, timer = 0;
-  const measure = () => { h = bar.offsetHeight; };
-  const put = () => { bar.style.transform = off ? `translateY(${-off}px)` : ''; };
-  const settle = () => {
-    if (!off || off === h) return;
-    off = dir > 0 && scrollY > h ? h : 0;
-    if (!reduceMotion()) bar.classList.add('snap');
-    put();
-  };
-  const frame = () => {
-    raf = 0;
-    const y = Math.max(0, scrollY), d = y - lastY;
-    lastY = y;
-    if (!h || !d) return;
-    dir = Math.sign(d);
-    bar.classList.remove('snap');
-    off = y <= 0 ? 0 : Math.min(h, Math.max(0, off + d));
-    put();
-    clearTimeout(timer);
-    timer = setTimeout(settle, 150);
-  };
-  measure();
-  addEventListener('resize', () => { measure(); if (!h) { off = 0; put(); } }, { passive: true });
-  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(frame); }, { passive: true });
+  let before = scrollY;
+  addEventListener('scroll', () => {
+    const now = scrollY;
+    if (Math.abs(now - before) < 8) return;
+    bar.classList.toggle('away', now > before && now > bar.offsetHeight);
+    before = now;
+  }, { passive: true });
 }
 
 function boot() {
