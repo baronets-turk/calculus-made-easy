@@ -152,7 +152,9 @@ Course.lesson({
       hint: { en: 'Thompson\'s rule: the parts must be equal.', ru: 'Правило Томпсона: части должны быть равны.' },
       explain: { en: '$10 \\times 10 \\times 10 = 1000$. Try $9 \\times 10 \\times 11 = 990$: a little less.', ru: '$10 \\times 10 \\times 10 = 1000$. Попробуйте $9 \\times 10 \\times 11 = 990$ — чуть меньше.' },
     },
-    { type: 'orig', to: 'b39', skip: ['b35'] },
+    { type: 'orig', to: 'b39', skip: ['b35'], tips: {
+      b36: { tex: '\\[ \\left\\{ \\begin{aligned} x &amp;= 3 \\\\ x &amp;= 1. \\end{aligned} \\right. \\]', html: { en: 'Look for two numbers whose product is $3$ and whose sum is $-4$: they are $-1$ and $-3$. So \\[ x^2 - 4x + 3 = (x-1)(x-3), \\] and this is zero when $x = 1$ or $x = 3$. (The quadratic formula gives the same: $x = \\frac{4 ± \\sqrt{16 - 12}}{2} = 2 ± 1$.)', ru: 'Ищем два числа, произведение которых $3$, а сумма $-4$: это $-1$ и $-3$. Значит, \\[ x^2 - 4x + 3 = (x-1)(x-3), \\] и это равно нулю при $x = 1$ или $x = 3$. (Формула корней даёт то же: $x = \\frac{4 ± \\sqrt{16 - 12}}{2} = 2 ± 1$.)' } },
+    } },
     {
       type: 'widget',
       figs: ['f28'],
@@ -194,7 +196,9 @@ Course.lesson({
         ctl.slider({ label: { en: 'Number in front of $x$', ru: 'Число перед $x$' }, min: 2, max: 5, step: 0.1, value: 3, format: v => v.toFixed(1), onInput: v => { c = Math.round(v * 10) / 10; f.redraw(); } });
       },
     },
-    { type: 'orig', to: 'b47', skip: ['b42'] },
+    { type: 'orig', to: 'b47', skip: ['b42'], tips: {
+      b44: { tex: { en: '\\begin{align*} \\frac{dy}{dx} &amp;= \\frac{1}{2} \\frac{1}{\\sqrt{r^2-(x-a)^2}} × (2a-2x), \\\\ \\text{which reduces to}\\; \\frac{dy}{dx} &amp;= \\frac{a-x}{\\sqrt{r^2-(x-a)^2}}. \\end{align*}', ru: '\\begin{align*} \\frac{dy}{dx} &amp;= \\frac{1}{2} \\frac{1}{\\sqrt{r^2-(x-a)^2}} × (2a-2x), \\\\ \\text{что сводится к}\\; \\frac{dy}{dx} &amp;= \\frac{a-x}{\\sqrt{r^2-(x-a)^2}}. \\end{align*}' }, html: { en: 'The dodge of Chapter IX: put $w = r^2 - (x-a)^2$, so $y = w^{\\frac{1}{2}} + b$. \\begin{align*} \\frac{dy}{dw} &= \\frac{1}{2\\sqrt{w}} \\\\ \\frac{dw}{dx} &= -2(x-a) = 2a - 2x \\end{align*} Multiply them; the $\\frac{1}{2}$ halves $2a - 2x$ into $a - x$.', ru: 'Уловка из главы IX: положим $w = r^2 - (x-a)^2$, тогда $y = w^{\\frac{1}{2}} + b$. \\begin{align*} \\frac{dy}{dw} &= \\frac{1}{2\\sqrt{w}} \\\\ \\frac{dw}{dx} &= -2(x-a) = 2a - 2x \\end{align*} Перемножим их; $\\frac{1}{2}$ делит $2a - 2x$ пополам, получается $a - x$.' } },
+    } },
     {
       type: 'widget',
       figs: ['f29'],
@@ -251,7 +255,9 @@ Course.lesson({
         ctl.slider({ label: { en: 'Radius $r$', ru: 'Радиус $r$' }, min: 0.8, max: 3, step: 0.1, value: r, format: v => v.toFixed(1), onInput: v => { r = v; b = Math.max(r, Math.min(7 - r, b)); f.redraw(); } });
       },
     },
-    { type: 'orig', to: 'b57' },
+    { type: 'orig', to: 'b57', tips: {
+      b55: { tex: '\\[ \\dfrac{dS}{dx} = x × -\\dfrac{x}{\\sqrt{4R^2 - x^2}} + \\sqrt{4R^2 - x^2} = \\dfrac{4R^2 - 2x^2}{\\sqrt{4R^2 - x^2}}. \\]', html: { en: 'Write the second term as a fraction with the same bottom: since $\\sqrt{w} × \\sqrt{w} = w$, \\[ \\sqrt{4R^2 - x^2} = \\frac{4R^2 - x^2}{\\sqrt{4R^2 - x^2}}. \\] Then the tops add: $-x^2 + 4R^2 - x^2 = 4R^2 - 2x^2$.', ru: 'Запишем второй член дробью с тем же знаменателем: так как $\\sqrt{w} × \\sqrt{w} = w$, \\[ \\sqrt{4R^2 - x^2} = \\frac{4R^2 - x^2}{\\sqrt{4R^2 - x^2}}. \\] Тогда числители складываются: $-x^2 + 4R^2 - x^2 = 4R^2 - 2x^2$.' } },
+    } },
     {
       type: 'widget',
       title: { en: 'The largest rectangle in a circle', ru: 'Наибольший прямоугольник в круге' },
@@ -321,7 +327,9 @@ Course.lesson({
       hint: { en: 'If the two sides that meet the wall are $x$ each, the side along the wall is $36 - 2x$. Maximise $x(36 - 2x)$.', ru: 'Если две стороны, упирающиеся в стену, равны $x$ каждая, то сторона вдоль стены равна $36 - 2x$. Найдите наибольшее $x(36 - 2x)$.' },
       explain: { en: '$36 - 4x = 0$ gives $x = 9$, so the bed is $9 \\times 18$ m and its area is $162$ m². The wall side is twice the others.', ru: '$36 - 4x = 0$ даёт $x = 9$, так что грядка $9 \\times 18$ м, площадь $162$ м². Сторона вдоль стены вдвое длиннее остальных.' },
     },
-    { type: 'orig', to: 'b79', skip: ['b77'] },
+    { type: 'orig', to: 'b79', skip: ['b77'], notes: { b71: { en: 'A slip in the original: $x^2 - 4x + 5 = 0$ gives $x = 2 \\pm \\sqrt{-1}$, not $\\tfrac{5}{2} \\pm \\sqrt{-1}$. The conclusion stands: the roots are imaginary, so there is no maximum or minimum.', ru: 'Описка в оригинале: $x^2 - 4x + 5 = 0$ даёт $x = 2 \\pm \\sqrt{-1}$, а не $\\tfrac{5}{2} \\pm \\sqrt{-1}$. Вывод верен: корни мнимые, так что ни максимума, ни минимума нет.' } }, tips: {
+      b63: { tex: '\\[ \\dfrac{dy}{dx} = \\dfrac{(4-x)-(-x)}{(4-x)^2} + \\dfrac{-x - (4-x)}{x^2} = 0 \\]', html: { en: 'Each fraction by the quotient rule: \\begin{align*} \\frac{d}{dx}\\,\\frac{x}{4-x} &= \\frac{(4-x) × 1 - x × (-1)}{(4-x)^2} = \\frac{4}{(4-x)^2} \\\\ \\frac{d}{dx}\\,\\frac{4-x}{x} &= \\frac{x × (-1) - (4-x) × 1}{x^2} = -\\frac{4}{x^2} \\end{align*} So $(4-x)^2 = x^2$, which means $4 - x = x$ (the other choice, $4 - x = -x$, is impossible), and $x = 2$.', ru: 'Каждую дробь — по правилу для частного: \\begin{align*} \\frac{d}{dx}\\,\\frac{x}{4-x} &= \\frac{(4-x) × 1 - x × (-1)}{(4-x)^2} = \\frac{4}{(4-x)^2} \\\\ \\frac{d}{dx}\\,\\frac{4-x}{x} &= \\frac{x × (-1) - (4-x) × 1}{x^2} = -\\frac{4}{x^2} \\end{align*} Значит, $(4-x)^2 = x^2$, то есть $4 - x = x$ (другой вариант, $4 - x = -x$, невозможен), и $x = 2$.' } },
+    } },
     {
       type: 'widget',
       figs: ['f30'],

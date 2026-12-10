@@ -135,11 +135,22 @@ h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.15;margin:0}
 .o-fig figcaption{font:italic 14.5px var(--serif);color:var(--mute);margin-top:6px}
 .o-fig.svg svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
 .o-missing{padding:30px;border:1px dashed var(--line);color:var(--mute);font:13px var(--mono)}
-.flash{animation:flash 1.4s ease-out}
-@keyframes flash{0%{box-shadow:0 0 0 4px color-mix(in srgb,var(--dx) 60%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+.b-widget,.o-fig{position:relative;isolation:isolate}
+.flash::before{content:"";position:absolute;inset:-14px;left:calc(var(--fl,0px) - 14px);z-index:-1;border-radius:10px;pointer-events:none;animation:mark 2.4s ease-in .3s both}
+.o-fig.flash::before{left:-14px}
+@keyframes mark{0%,40%{background:color-mix(in srgb,var(--hot) 8%,transparent)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.flash::before{animation:none}}
 .figref{font:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
 .term{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:help;border-bottom:1.5px dotted color-mix(in srgb,var(--accent) 60%,transparent);text-decoration:none;transition:color .2s}
 .term:hover{color:var(--accent)}
+.term.tip-d{display:block;border-bottom:0}
+.term.tip-d:hover{color:inherit}
+.term.tip-d .katex-display{padding:2px 24px}
+.term.tip-d .katex-display>.katex{display:inline-block;position:relative;padding:8px 24px 8px 14px;margin:0 -24px 0 -14px;border-radius:10px;transition:background .24s}
+.term.tip-d .katex-display>.katex::after{content:"?";position:absolute;right:8px;top:6px;font:italic 600 15px/1 var(--serif);color:var(--accent);opacity:.75;transition:opacity .24s}
+.term.tip-d:hover .katex-display>.katex,.term.tip-d:focus-visible .katex-display>.katex{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.term.tip-d:hover .katex-display>.katex::after,.term.tip-d:focus-visible .katex-display>.katex::after{opacity:1}
+@media (prefers-reduced-motion:reduce){.term.tip-d .katex-display>.katex,.term.tip-d .katex-display>.katex::after{transition:none}}
 .pop{position:absolute;z-index:60;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:14.5px/1.55 var(--sans);box-shadow:0 12px 40px rgba(0,0,0,.18);animation:popin .18s ease-out}
 @keyframes popin{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 .pop b{display:block;margin-bottom:4px;color:var(--accent)}
@@ -345,6 +356,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
   .l-head .l-num{text-align:right;margin:0}
   .l-head .l-kicker,.l-head h1{grid-column:2}
   .lesson.lesson>.b-widget .w-cap,.lesson.lesson>.b-widget .w-body>:not(.fig){margin-left:calc(var(--m) + var(--gap))}
+  .lesson.lesson>.b-widget{--fl:calc(var(--m) + var(--gap))}
   .o-fn{float:left;clear:left;width:var(--m);margin:.45em 0 1em calc(-1 * (var(--m) + var(--gap)));border:0;padding:0;font-size:13.5px;line-height:1.5;text-align:right}
   .mnote{float:left;clear:left;width:var(--m);margin:.35em 0 1em calc(-1 * (var(--m) + var(--gap)));border:0;padding:0;font-size:13px;text-align:right}
 }
@@ -397,6 +409,9 @@ body.print{background:#fff;color:#111;font:11pt/1.5 var(--serif);--side:1.65in;-
 .print .katex{font-size:1em}
 .print .katex-display{margin:6pt 0;overflow:visible}
 .print .term{border:0;color:inherit}
+.print .term.tip-d .katex-display{padding:0}
+.print .term.tip-d .katex-display>.katex{background:none;padding:0;margin:0}
+.print .term.tip-d .katex-display>.katex::after{content:none}
 .print .figref{color:inherit;text-decoration:none}
 .print .b-widget,.print .o-fig{position:relative;margin:12pt 0;break-inside:avoid;max-width:none}
 .print .w-reset,.print .ctl,.print .readout,.print .fig-tog,.print .w-body>.btn{display:none}

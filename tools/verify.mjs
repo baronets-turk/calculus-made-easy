@@ -120,6 +120,17 @@ for (const l of lessons) {
     if (start !== cursor) err(`${where} block ${i}`, `orig starts at ${all[start].id}, but the previous one ended before ${all[cursor] ? all[cursor].id : 'the end'}`);
     if (end < start) err(`${where} block ${i}`, `orig range is empty or backwards (${all[start].id}..${b.to})`);
     for (const id of [...(b.skip || []), ...Object.keys(b.notes || {}), ...Object.keys(b.figs || {})]) { const k = idx(id); if (k < start || k > end) err(`${where} block ${i}`, `${id} is outside this orig range`); }
+    for (const [id, tps] of Object.entries(b.tips || {})) for (const tp of [].concat(tps)) {
+      const k = idx(id), tw = `${where} block ${i} tips.${id}`;
+      if (k < start || k > end) { err(tw, `${id} is outside this orig range`); continue; }
+      for (const lg of ['en', 'ru']) {
+        const html = String((chapterText(lg, l.chapter)?.blocks.find(x => x.id === id) || {}).html || '');
+        const want = tp.text || tp.tex;
+        const tex = typeof want === 'string' ? want : (want || {})[lg] || '';
+        if (!tex || !html.includes(tex)) err(tw, `${tp.text ? 'words' : 'formula'} “${tex.slice(0, 50)}” not found in the ${lg} text`);
+        if (!tp.html || typeof tp.html[lg] !== 'string') err(tw, `no ${lg} text`); else checkMath(tw, tp.html[lg]);
+      }
+    }
     for (let k = start; k <= end; k++) { if (!(b.skip || []).includes(all[k].id)) shown.add(all[k].id); if (all[k].kind === 'fig' && all[k].fig && !(b.skip || []).includes(all[k].id)) figsHere.add(all[k].fig); }
     cursor = end + 1;
   });

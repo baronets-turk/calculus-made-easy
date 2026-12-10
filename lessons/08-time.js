@@ -96,7 +96,10 @@ Course.lesson({
       key: { b10: { en: 'Acceleration', ru: 'Ускорение' }, b12: { en: 'Force', ru: 'Сила' } },
       notes: { b16: { en: 'Newton\'s dots did not die out: physicists and engineers still write $\\dot{x}$ and $\\ddot{x}$ for rates with respect to time, just as Thompson suggests.', ru: 'Точки Ньютона не вымерли: физики и инженеры до сих пор пишут $\\dot{x}$ и $\\ddot{x}$ для производных по времени — ровно так, как предлагает Томпсон.' } },
     },
-    { type: 'orig', to: 'b40' },
+    { type: 'orig', to: 'b40', tips: {
+      b22: { tex: 't^2 = 448', html: { en: 'Take $10.4$ from both sides, then divide by $0.2$: \\begin{align*} 0.2t^2 &= 100 - 10.4 = 89.6 \\\\ t^2 &= 89.6 / 0.2 = 448 \\\\ t &= \\sqrt{448} = 21.17 \\end{align*}', ru: 'Вычтем $10.4$ из обеих частей и разделим на $0.2$: \\begin{align*} 0.2t^2 &= 100 - 10.4 = 89.6 \\\\ t^2 &= 89.6 / 0.2 = 448 \\\\ t &= \\sqrt{448} = 21.17 \\end{align*}' } },
+      b27: { tex: 't = 14.95', html: { en: 'Take $100$ from both sides and multiply by $5$ to clear the $0.2$: $t^2 + 15t - 448 = 0$. The usual formula for a quadratic gives \\[ t = \\frac{-15 ± \\sqrt{15^2 + 4 × 448}}{2} = \\frac{-15 ± 44.91}{2}, \\] that is $14.95$ or $-29.95$. Only the positive one fits here.', ru: 'Вычтем $100$ из обеих частей и умножим на $5$, чтобы избавиться от $0.2$: $t^2 + 15t - 448 = 0$. Обычная формула корней квадратного уравнения даёт \\[ t = \\frac{-15 ± \\sqrt{15^2 + 4 × 448}}{2} = \\frac{-15 ± 44.91}{2}, \\] то есть $14.95$ или $-29.95$. Здесь подходит только положительный корень.' } },
+    } },
     {
       type: 'widget',
       title: { en: 'Thompson\'s five bodies', ru: 'Пять тел Томпсона' },

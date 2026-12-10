@@ -281,7 +281,7 @@ const UI = {
     start: 'Начать читать', cont: 'Продолжить', printBook: 'Книга в PDF',
     checkYourself: 'Проверьте себя', correct: 'Верно.', notQuite: 'Не совсем.', thinkAgain: 'Подумайте ещё и выберите другой вариант.', solved: 'Решено.',
     check: 'Проверить', showAnswer: 'Показать ответ', hideAnswer: 'Скрыть ответ', hint: 'Подсказка', answer: 'Ответ', thompsonAnswer: 'Ответ Томпсона',
-    right: 'Правильно!', exercises: 'Упражнения', try: 'Попробуйте',
+    right: 'Правильно!', exercises: 'Упражнения', try: 'Проверь себя',
     keyNames: { sqrt: 'Квадратный корень', sq: 'Квадрат', pow: 'Степень', frac: 'Дробь', '(': 'Открыть скобку', ')': 'Закрыть скобку', '+': 'Плюс', '-': 'Минус', '*': 'Умножить', left: 'Влево', right: 'Вправо', back: 'Удалить', kbd: 'Клавиатура телефона (для букв)', '.': 'Десятичная точка' },
     build: 'Соберите', buildEmpty: 'Ответ', clear: 'Очистить', typeHelp: [['sqrt', '√'], ['^', 'степень'], ['/', 'дробь']],
     reset: '↺ Сначала', resetTitle: 'Вернуть всё как было в начале', failed: 'Рисунок не запустился: ',
@@ -465,6 +465,7 @@ function figureImg(b) {
   if (b.fig) f.append(h('figcaption', '', `${t('figure')} ${b.fig.slice(1)}`));
   return f;
 }
+const tipDefs = new Map();
 function renderOrig(b, ctx) {
   const tx = chapterText(ctx.lesson.chapter);
   const all = tx.blocks;
@@ -476,12 +477,20 @@ function renderOrig(b, ctx) {
   const d = h('div', 'o-text');
   const notes = b.notes || {};
   const key = b.key || {};
+  const tips = b.tips || {};
   for (let i = start; i <= end; i++) {
     const x = all[i];
     if (skip.has(x.id) || x.mode === 'ex' || x.mode === 'ans' || (x.kind === 'h' && (x.set || x.answers))) continue;
     if (notes[x.id]) d.append(renderNote({ html: notes[x.id] }));
     let el;
-    const html = applyAutoTerms(L(x.html), ctx.seenTerms);
+    let html = applyAutoTerms(L(x.html), ctx.seenTerms);
+    [].concat(tips[x.id] || []).forEach((tp, j) => {
+      const k = `${ctx.lesson.id}:${x.id}:${j}`;
+      tipDefs.set(k, tp.html);
+      const tex = L(tp.text || tp.tex), inline = !!tp.text || html.includes('$' + tex + '$');
+      const find = tp.text || !inline ? tex : '$' + tex + '$';
+      html = html.replace(find, m => inline ? `<button type="button" class="term tip" data-tip="${k}">${m}</button>` : `<span class="term tip tip-d" role="button" tabindex="0" data-tip="${k}">${m}</span>`);
+    });
     switch (x.kind) {
       case 'h': el = h('h3', 'o-h', rich(html)); break;
       case 'fn': el = h('p', 'o-fn', rich(html)); break;
@@ -619,7 +628,13 @@ function answerRow(opt) {
   let saved = null;
   try { saved = JSON.parse(store.typed[mkey] || 'null'); } catch (e) {}
   const val = h('div', 'bd-val'), msg = h('div', 'ans-msg');
-  const paintVal = () => { const v = exprValue(ed.serialize()); val.innerHTML = v === null ? '' : `= <b>${String(+v.toPrecision(6)).replace('-', '−')}</b>`; };
+  const paintVal = () => {
+    const s = ed.serialize(), v = exprValue(s);
+    if (v === null) { val.innerHTML = ''; return; }
+    const dec = `<b>${String(+v.toPrecision(6)).replace('-', '−')}</b>`, fr = exprFraction(s);
+    const exact = fr && fr[1] !== 1n && fr[1] < 10n ** 9n ? `<b>${rich(`$${fr[0] < 0n ? '-' : ''}\\dfrac{${fr[0] < 0n ? -fr[0] : fr[0]}}{${fr[1]}}$`)}</b> = ` : '';
+    val.innerHTML = `= ${exact}${dec}`;
+  };
   const ed = mathEditor(() => { store.typed[mkey] = JSON.stringify(ed.data); save(); row.classList.remove('miss'); msg.innerHTML = ''; paintVal(); }, saved, L(opt.placeholder));
   const activate = () => { if (activeAnswer && activeAnswer !== row) activeAnswer.classList.remove('active'); activeAnswer = row; row.classList.add('active'); };
   ed.field.addEventListener('focusin', activate);
@@ -702,6 +717,34 @@ function renderCheck(b, ctx, i) {
   if (b.answerText) d.append(revealer(t('showAnswer'), t('hideAnswer'), rich(b.answerText)));
   return d;
 }
+/** The exact value of a typed number expression as a reduced fraction [p, q] of BigInts, or null when it is not rational. */
+function exprFraction(s) {
+  const gcd = (a, b) => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a; };
+  const mk = (p, q) => { if (!q) throw 0; if (q < 0n) { p = -p; q = -q; } const g = gcd(p, q) || 1n; return [p / g, q / g]; };
+  const ev = n => {
+    if ('num' in n) {
+      const m = /^(\d+)(?:\.(\d+))?$/.exec(String(n.num));
+      if (!m) throw 0;
+      return mk(BigInt(m[1] + (m[2] || '')), 10n ** BigInt((m[2] || '').length));
+    }
+    if (n.v || n.c || n.fn) throw 0;
+    const [p, q] = ev(n.a);
+    if (n.op === 'neg') return [-p, q];
+    if (n.op === '^') {
+      const [ep, eq] = ev(n.b);
+      if (eq !== 1n || ep > 64n || ep < -64n) throw 0;
+      const e = ep < 0n ? -ep : ep;
+      return ep < 0n ? mk(q ** e, p ** e) : mk(p ** e, q ** e);
+    }
+    const [r, t] = ev(n.b);
+    if (n.op === '+') return mk(p * t + r * q, q * t);
+    if (n.op === '-') return mk(p * t - r * q, q * t);
+    if (n.op === '*') return mk(p * r, q * t);
+    if (n.op === '/') return mk(p * t, q * r);
+    throw 0;
+  };
+  try { return ev(window.Expr.parse(s)); } catch (e) { return null; }
+}
 function exprValue(s) {
   try { const n = window.Expr.parse(s); if (window.Expr.vars(n).size) return null; const v = window.Expr.evaluate(n, {}); return Number.isFinite(v) ? v : null; } catch (e) { return null; }
 }
@@ -720,7 +763,7 @@ function mathEditor(onChange, saved, placeholder) {
     return null;
   };
   const isEmpty = n => rowsOf(n).every(r => !r.length);
-  const ser = row => row.map(n => n.t === 'c' ? n.v : n.t === 'sqrt' ? `sqrt(${ser(n.a)})` : n.t === 'pow' ? `^(${ser(n.a)})` : `((${ser(n.a)})/(${ser(n.b)}))`).join('');
+  const ser = row => row.map(n => n.t === 'c' ? n.v : n.t === 'sqrt' ? `sqrt(${ser(n.a)})` : n.t === 'pow' ? `^(${ser(n.a)})` : n.t === 'grp' ? `(${ser(n.a)})` : `((${ser(n.a)})/(${ser(n.b)}))`).join('');
   const OPS = { '+': '+', '-': '−', '*': '·', '/': '/', '=': '=' };
   const charHTML = v => OPS[v] ? `<span class="me-op">${OPS[v]}</span>` : /[a-zA-Zα-ω]/.test(v) ? `<i>${esc(v)}</i>` : esc(v);
   function rowEl(row, cls = '') {
@@ -733,6 +776,13 @@ function mathEditor(onChange, saved, placeholder) {
       if (n.t === 'c') c = h('span', 'me-c', charHTML(n.v));
       else if (n.t === 'sqrt') { c = h('span', 'me-sqrt', ME_RAD); c.append(rowEl(n.a, ' me-under')); }
       else if (n.t === 'pow') { c = h('span', 'me-sup'); c.append(rowEl(n.a)); }
+      else if (n.t === 'grp') {
+        const bare = !n.a.length || (n.a.length === 1 && n.a[0].t === 'c' && !(focused && n.a === cur.row));
+        c = h('span', 'me-grp');
+        if (!bare) c.append(h('span', 'me-c me-par', '('));
+        c.append(rowEl(n.a));
+        if (!bare) c.append(h('span', 'me-c me-par', ')'));
+      }
       else { c = h('span', 'me-frac'); c.append(rowEl(n.a, ' me-num'), rowEl(n.b, ' me-den')); }
       c._row = row; c._i = k;
       e.append(c);
@@ -795,7 +845,10 @@ function mathEditor(onChange, saved, placeholder) {
     if (cur.i < cur.row.length) { const n = cur.row[cur.i]; if (n.t === 'c') cur.i++; else enter(rowsOf(n)[0]); return; }
     const p = parentOf(cur.row);
     if (!p) return;
-    if (p.node.t === 'frac' && cur.row === p.node.a) enter(p.node.b); else cur = { row: p.prow, i: p.idx + 1 };
+    const nx = p.prow[p.idx + 1];
+    if (p.node.t === 'frac' && cur.row === p.node.a) enter(p.node.b);
+    else if (p.node.t === 'grp' && nx && nx.t === 'pow') { if (nx.a.length) cur = { row: p.prow, i: p.idx + 2 }; else enter(nx.a); }
+    else cur = { row: p.prow, i: p.idx + 1 };
   }
   function vert(up) { const p = parentOf(cur.row); if (p && p.node.t === 'frac') enter(up ? p.node.a : p.node.b, true); }
   function back() {
@@ -810,7 +863,8 @@ function mathEditor(onChange, saved, placeholder) {
     if (p.node.t === 'frac' && cur.row === p.node.b && p.node.b.length) { enter(p.node.a, true); return; }
     if (p.node.t === 'frac' && p.node.b.length) { cur = { row: p.prow, i: p.idx }; return; }
     const items = p.node.a;
-    p.prow.splice(p.idx, 1, ...items);
+    const nx = p.prow[p.idx + 1];
+    p.prow.splice(p.idx, p.node.t === 'grp' && !items.length && nx && nx.t === 'pow' ? 2 : 1, ...items);
     cur = { row: p.prow, i: p.idx };
   }
   const changed = () => { paint(); onChange(); };
@@ -831,7 +885,7 @@ function mathEditor(onChange, saved, placeholder) {
   ta.addEventListener('blur', () => { focused = false; field.classList.remove('focus'); paint(); });
   field.addEventListener('mousedown', e => {
     e.preventDefault();
-    const el = e.target.closest('.me-c,.me-sqrt,.me-sup,.me-frac,.me-row');
+    const el = e.target.closest('.me-c:not(.me-par),.me-sqrt,.me-sup,.me-frac,.me-grp,.me-row');
     const r = el && el.getBoundingClientRect(), after = el && e.clientX > r.left + r.width / 2;
     if (el && el._i !== undefined) cur = { row: el._row, i: el._i + (el.classList.contains('me-sqrt') && !after ? 0 : el.classList.contains('me-c') ? (after ? 1 : 0) : 1) };
     else if (el && el._row) cur = { row: el._row, i: after ? el._row.length : 0 };
@@ -839,7 +893,13 @@ function mathEditor(onChange, saved, placeholder) {
     opened = null; ta.focus(); paint();
   });
   paint();
-  const actions = { sqrt: () => typeChar('√'), pow: () => typeChar('^'), sq: () => typeChar('²'), frac, left, right, back, clear: () => { root.length = 0; cur = { row: root, i: 0 }; } };
+  const noBase = () => { const n = cur.row[cur.i - 1]; return !n || (n.t === 'c' && '(+-*/='.includes(n.v)); };
+  const withBase = (ch) => {
+    if (!noBase()) { typeChar(ch); return; }
+    const g = node('grp'), p = ch === '²' ? node('pow', [{ t: 'c', v: '2' }]) : node('pow');
+    insert(g); insert(p); enter(g.a);
+  };
+  const actions = { sqrt: () => typeChar('√'), pow: () => withBase('^'), sq: () => withBase('²'), frac, left, right, back, clear: () => { root.length = 0; cur = { row: root, i: 0 }; } };
   return {
     field, data: root,
     serialize: () => ser(root),
@@ -1144,7 +1204,10 @@ function renderWidget(b) {
   const el = h('div', 'w-body');
   d.append(el);
   const cap = h('figcaption', 'w-cap');
-  const lab = b.figs ? `<span class="w-lab">${t('figure')} ${b.figs.map(x => x.slice(1)).join(', ')}</span>` : '';
+  const nums = (b.figs || []).map(x => x.slice(1));
+  const run = nums.length > 2 && nums.every((n, i) => i === 0 || +n === +nums[i - 1] + 1);
+  const figText = n => `${t('figure')} ${n}`;
+  const lab = nums.length ? `<span class="w-lab">${figText(run ? `${nums[0]}–${nums[nums.length - 1]}` : nums.join(', '))}</span>` : '';
   cap.append(h('div', 'w-text', `${lab}${b.title ? `<span class="w-title">${rich(b.title, paint)}${b.caption && !/[.?!:]$/.test(L(b.title).trim()) ? '.' : ''}</span>` : ''}${b.caption ? ` ${rich(b.caption, paint)}` : ''}`));
   const bReset = h('button', 'w-reset', t('reset'));
   bReset.type = 'button'; bReset.title = t('resetTitle');
@@ -1154,7 +1217,13 @@ function renderWidget(b) {
   const stopMine = () => { mine.forEach(fn => { try { fn(); } catch (e) {} }); mine = []; };
   onDispose(stopMine);
   const start = () => {
-    try { b.setup(el, widgetAPI(el, fn => mine.push(fn), paint)); }
+    try {
+      const api = widgetAPI(el, fn => mine.push(fn), paint);
+      api.showFig = n => { const x = cap.querySelector('.w-lab'); if (x) x.textContent = figText(n); };
+      api.onFig = fn => { d.figGo = fn; };
+      d.figGo = null;
+      b.setup(el, api);
+    }
     catch (e) { console.error(e); el.append(h('div', 'cl bad', t('failed') + esc(e.message))); }
   };
   bReset.onclick = () => {
@@ -1175,10 +1244,10 @@ pop.hidden = true;
 let popFor = null;
 function showPop(btn) {
   const k = btn.dataset.k, def = glossary[k];
-  pop.innerHTML = `<b>${btn.innerHTML}</b>${def ? rich(def) : `<i>${t('noDef')}</i>`}<a href="${GLOSSARY_HREF()}">${t('allTerms')}</a>`;
+  pop.innerHTML = btn.dataset.tip ? rich(tipDefs.get(btn.dataset.tip) || '') : `<b>${btn.innerHTML}</b>${def ? rich(def) : `<i>${t('noDef')}</i>`}<a href="${GLOSSARY_HREF()}">${t('allTerms')}</a>`;
   pop.hidden = false;
   popFor = btn;
-  const r = btn.getBoundingClientRect(), pw = Math.min(340, innerWidth - 24);
+  const r = btn.getBoundingClientRect(), pw = Math.min(btn.dataset.tip ? 400 : 340, innerWidth - 24);
   pop.style.width = pw + 'px';
   let x = r.left + r.width / 2 - pw / 2 + scrollX;
   x = Math.max(12 + scrollX, Math.min(x, scrollX + innerWidth - pw - 12));
@@ -1198,6 +1267,7 @@ document.addEventListener('click', e => {
   if (!r) return;
   const f = document.querySelector(`[data-fig~="${r.dataset.fig}"]:not(.figref)`);
   if (!f) return;
+  if (f.figGo) f.figGo(+r.dataset.fig.slice(1));
   f.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' });
   f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash');
 });
@@ -1782,7 +1852,13 @@ Course.lesson({
       },
     },
     { type: 'orig', to: 'b10', notes: { b10: { en: 'Thompson\'s “billion” is the old British one, a million millions, $10^{12}$. Today a billion means $10^9$, and $10^{12}$ is a trillion.', ru: '«Биллион» у Томпсона — старый британский, миллион миллионов, $10^{12}$. По-русски $10^{12}$ — это триллион, а биллион (миллиард) сегодня означает $10^9$.' } } },
-    { type: 'orig', to: 'b15' },
+    { type: 'orig', to: 'b15', tips: { b15: [{
+      text: { en: 'The second term', ru: 'Вторым членом' },
+      html: { en: 'A term is one of the pieces being added. Count them from the left: \\[\\underbrace{x^2}_{\\text{first}} + \\underbrace{2x·dx}_{\\text{second}} + \\underbrace{(dx)^2}_{\\text{third}}\\] The second term is $2x·dx$, the two strips in the picture. It holds $dx$ once, so it is a quantity of the first order.', ru: 'Член — одно из складываемых слагаемых. Считаем слева: \\[\\underbrace{x^2}_{\\text{первый}} + \\underbrace{2x·dx}_{\\text{второй}} + \\underbrace{(dx)^2}_{\\text{третий}}\\] Второй член — $2x·dx$, две полосы на рисунке. В нём $dx$ стоит один раз, поэтому это величина первого порядка.' },
+    }, {
+      text: { en: 'the third term', ru: 'третий член' },
+      html: { en: '\\[\\underbrace{x^2}_{\\text{first}} + \\underbrace{2x·dx}_{\\text{second}} + \\underbrace{(dx)^2}_{\\text{third}}\\] The third term is $(dx)^2$, the small square in the corner. It holds $dx$ times $dx$, so it is of the second order of smallness.', ru: '\\[\\underbrace{x^2}_{\\text{первый}} + \\underbrace{2x·dx}_{\\text{второй}} + \\underbrace{(dx)^2}_{\\text{третий}}\\] Третий член — $(dx)^2$, малый квадрат в углу. В нём $dx$ умножено на $dx$, поэтому это второй порядок малости.' },
+    }, { tex: 'x^2 + 2x · dx + (dx)^2', html: { en: 'Where the square comes from: multiply each term of the first bracket by each term of the second. \\begin{align*} (x + dx)^2 &= (x + dx)(x + dx) \\\\ &= x·x + x·dx + dx·x + dx·dx \\\\ &= x^2 + 2x·dx + (dx)^2 \\end{align*}', ru: 'Откуда этот квадрат: умножим каждое слагаемое первой скобки на каждое слагаемое второй. \\begin{align*} (x + dx)^2 &= (x + dx)(x + dx) \\\\ &= x·x + x·dx + dx·x + dx·dx \\\\ &= x^2 + 2x·dx + (dx)^2 \\end{align*}' } }] } },
     {
       type: 'widget',
       figs: ['f1', 'f2', 'f3'],
@@ -1790,7 +1866,7 @@ Course.lesson({
       caption: { en: 'The square $x^2$ grows by two strips of $x \\cdot dx$ and one corner of $(dx)^2$. Make $dx$ smaller and the strips shrink like $dx$, but the corner shrinks like $dx$ times $dx$. Point at a piece to see its area.', ru: 'Квадрат $x^2$ прирастает двумя полосами $x \\cdot dx$ и одним малым квадратом $(dx)^2$. Уменьшайте $dx$: полосы уменьшаются как $dx$, а малый квадрат — как $dx$, умноженное на $dx$. Наведите на кусок, чтобы увидеть его площадь.' },
       setup(el, api) {
         let r = 1 / 5;
-        const T = api.L({ en: { of: 'of', strips: 'strips', corner: 'corner', mag: 'corner, magnified' }, ru: { of: 'от', strips: 'полосы', corner: 'малый квадрат', mag: 'малый квадрат, увеличение' } });
+        const T = api.L({ en: { of: 'of', strips: 'strips', corner: 'corner', mag: 'corner, magnified', none: 'the square has not grown yet' }, ru: { of: 'от', strips: 'полосы', corner: 'малый квадрат', mag: 'малый квадрат, увеличение', none: 'квадрат ещё не вырос' } });
         const f = api.fig(el, (g, W, H, f) => {
           const wide = W > 560;
           const side = Math.min(wide ? W * 0.55 : W - 60, H - 50);
@@ -1835,10 +1911,10 @@ Course.lesson({
           api.span(g, [ox, oy + x], [ox + x, oy + x], api.css('--mute'), 'x', 8);
           api.span(g, [ox, oy + x], [ox, oy], api.css('--mute'), 'x', 8, -1);
           if (d > 10) { api.label(g, 'x·dx', ox + x / 2 + off('top', 0), oy - d / 2 + off('top', 1), api.css('--ink'), 'center', 14); }
-          api.span(g, [ox + x, oy + x], [ox + x + d, oy + x], api.css('--dx'), 'dx', 8);
+          if (r > 0) api.span(g, [ox + x, oy + x], [ox + x + d, oy + x], api.css('--dx'), 'dx', 8);
           const area = { sq: ['x^2', 1], top: ['x \\cdot dx', r], right: ['x \\cdot dx', r], corner: ['(dx)^2', r * r] };
           const info = which ? area[which] : null;
-          if (lens) {
+          if (lens && r > 0) {
             const { cx, cy, R, z, wx, wy } = lens;
             g.save(); g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fillStyle = api.css('--card'); g.fill(); g.clip();
             g.translate(cx, cy); g.scale(z, z); g.translate(-wx, -wy);
@@ -1849,14 +1925,20 @@ Course.lesson({
             api.text(g, `${T.mag} × ${Math.round(z)}`, cx, cy + R + 14, api.css('--mute'), 'center', 12);
             api.circle(g, [wx, wy], Math.max(6, d * 0.9), api.alpha(api.css('--y'), 0.6), null, 1);
           }
+          if (r === 0) { readout.innerHTML = `${api.tex('dx = 0')}: ${T.none}`; return; }
           readout.innerHTML = (info ? `${api.tex(info[0])} &nbsp;=&nbsp; <b>${info[1] < 0.001 ? info[1].toExponential(2) : +info[1].toFixed(5)}</b> ${T.of} ${api.tex('x^2')}<br>` : '') +
             `${api.tex('dx = \\tfrac{1}{' + Math.round(1 / r) + '}\\,x')}: &nbsp; ${T.strips} ${api.tex('2x\\cdot dx')} = ${+(2 * r).toFixed(5)} ${T.of} ${api.tex('x^2')}, &nbsp; ${T.corner} ${api.tex('(dx)^2')} = 1/${Math.round(1 / (r * r)).toLocaleString('en')} ${T.of} ${api.tex('x^2')}`;
         }, { height: 340 });
         const readout = api.readout(el);
         const c = api.controls(el);
-        const toS = v => Math.log10(1 / v), fromS = s => 1 / Math.pow(10, s);
-        const sl = c.slider({ label: { en: '$dx$ as a fraction of $x$', ru: '$dx$ как доля $x$' }, min: toS(1 / 2), max: 3, step: 0.01, value: toS(r), format: v => `1/${Math.round(1 / fromS(v))}`, onInput: v => { r = fromS(v); f.redraw(); } });
-        c.seg({ options: [[5, { en: 'Figure 2: 1/5', ru: 'Рис. 2: 1/5' }], [100, { en: 'Figure 3: 1/100', ru: 'Рис. 3: 1/100' }], [1000, '1/1000']], value: 5, onChange: v => { r = 1 / v; sl.set(toS(r)); f.redraw(); } });
+        const ZERO = 3.15, toS = v => v === 0 ? 3.3 : Math.log10(1 / v), fromS = s => s >= ZERO ? 0 : 1 / Math.pow(10, s);
+        const FIG = { 1: 0, 2: 1 / 5, 3: 1 / 100 };
+        const sync = () => { const n = r === 0 ? 1 : r > 1 / 30 ? 2 : 3; api.showFig(n); sg.set(FIG[n] === r ? n : 0); };
+        const go = n => { r = FIG[n]; sl.set(toS(r)); sync(); f.redraw(); };
+        const sl = c.slider({ label: { en: '$dx$ as a fraction of $x$', ru: '$dx$ как доля $x$' }, min: toS(1 / 2), max: 3.3, step: 0.01, value: toS(r), format: v => fromS(v) === 0 ? '0' : `1/${Math.round(1 / fromS(v))}`, onInput: v => { r = fromS(v); sync(); f.redraw(); } });
+        const sg = c.seg({ options: [[1, { en: 'Figure 1: 0', ru: 'Рис. 1: 0' }], [2, { en: 'Figure 2: 1/5', ru: 'Рис. 2: 1/5' }], [3, { en: 'Figure 3: 1/100', ru: 'Рис. 3: 1/100' }]], value: 2, onChange: go });
+        api.onFig(go);
+        sync();
       },
     },
     { type: 'orig', to: 'b18', skip: ['b16', 'b17'] },
@@ -1903,7 +1985,7 @@ Course.lesson({
     ru: 'Когда $x$ вырастает на $dx$, $y$ вырастает на $dy$. Вся охота анализа — за отношением $\\dfrac{dy}{dx}$.',
   },
   blocks: [
-    { type: 'orig', to: 'b7', skip: ['b5'] },
+    { type: 'orig', to: 'b7', skip: ['b5'], tips: { b7: { tex: '\\[ \\frac{dy}{dx} = \\frac{1}{1.73}. \\]', html: { en: 'Why $1.73$: in a right-angled triangle with a $30°$ angle, the side opposite that angle is half the long side. Take the long side $2$ and the height $1$; then the base is $\\sqrt{2^2 - 1^2} = \\sqrt{3} = 1.73$. So $\\dfrac{y}{x} = \\dfrac{1}{1.73}$, and $\\dfrac{dy}{dx}$ is the same.', ru: 'Откуда $1.73$: в прямоугольном треугольнике с углом $30°$ катет против этого угла равен половине гипотенузы. Возьмём гипотенузу $2$ и высоту $1$; тогда основание равно $\\sqrt{2^2 - 1^2} = \\sqrt{3} = 1.73$. Значит, $\\dfrac{y}{x} = \\dfrac{1}{1.73}$, и $\\dfrac{dy}{dx}$ такое же.' } } } },
     {
       type: 'widget',
       figs: ['f4'],
@@ -2049,7 +2131,7 @@ Course.lesson({
         ru: 'Около $0.67$ дюйма — вшестеро больше, чем при $19$ дюймах. Одно и то же $dx$ даёт разное $dy$ в зависимости от того, где вы находитесь.',
       },
     },
-    { type: 'orig', to: 'b19' },
+    { type: 'orig', to: 'b19', tips: { b18: { tex: 'y = \\dfrac{x^2 + 10}{2}', html: { en: 'Solve for $y$: add $7$ to both sides, then divide by $2$. \\begin{align*} x^2 + 3 &= 2y - 7 \\\\ x^2 + 10 &= 2y \\\\ y &= \\dfrac{x^2 + 10}{2} \\end{align*}', ru: 'Выразим $y$: прибавим $7$ к обеим частям, а потом разделим на $2$. \\begin{align*} x^2 + 3 &= 2y - 7 \\\\ x^2 + 10 &= 2y \\\\ y &= \\dfrac{x^2 + 10}{2} \\end{align*}' } } } },
     { type: 'orig', to: 'end', notes: { b20: {
       en: 'Thompson\'s <i>differential coefficient</i> is what is now called the <b>derivative</b>. Its modern definition is the “limiting case” he describes in the next paragraph: \\[\\frac{dy}{dx} = \\lim_{dx\\to 0}\\frac{y(x+dx) - y(x)}{dx}.\\]',
       ru: '<i>Дифференциальный коэффициент</i> Томпсона сейчас называют <b>производной</b>. Её современное определение — тот самый «предельный случай», который он описывает в следующем абзаце: \\[\\frac{dy}{dx} = \\lim_{dx\\to 0}\\frac{y(x+dx) - y(x)}{dx}.\\]',
@@ -2126,7 +2208,7 @@ Course.lesson({
         c.seg({ label: '$x$', options: [[100, '100'], [7, '7'], [0.5, '0.5']], value: 100, onChange: v => { x = v; paint(); } });
       },
     },
-    { type: 'orig', to: 'b19' },
+    { type: 'orig', to: 'b19', tips: { b19: { tex: '\\[ y + dy = x^3 + 3x^2 · dx + 3x(dx)^2+(dx)^3. \\]', html: { en: 'Where the cube comes from: multiply the square by one more $(x + dx)$. \\begin{align*} (x + dx)^3 &= \\bigl(x^2 + 2x·dx + (dx)^2\\bigr)(x + dx) \\\\ &= x^3 + 2x^2·dx + x(dx)^2 \\\\ &\\quad + x^2·dx + 2x(dx)^2 + (dx)^3 \\\\ &= x^3 + 3x^2·dx + 3x(dx)^2 + (dx)^3 \\end{align*}', ru: 'Откуда этот куб: умножим квадрат на ещё одну скобку $(x + dx)$. \\begin{align*} (x + dx)^3 &= \\bigl(x^2 + 2x·dx + (dx)^2\\bigr)(x + dx) \\\\ &= x^3 + 2x^2·dx + x(dx)^2 \\\\ &\\quad + x^2·dx + 2x(dx)^2 + (dx)^3 \\\\ &= x^3 + 3x^2·dx + 3x(dx)^2 + (dx)^3 \\end{align*}' } } } },
     {
       type: 'widget',
       colors: false,
@@ -2220,9 +2302,9 @@ Course.lesson({
       q: { en: 'Let $y = x^3$ with $x = 10$ and $dx = 0.1$. Throw away the small quantities of the second and third orders. What is $dy$?', ru: 'Пусть $y = x^3$, $x = 10$ и $dx = 0.1$. Отбросьте малые величины второго и третьего порядка. Чему равно $dy$?' },
       answer: 30,
       hint: { en: 'What is left is $dy = 3x^2\\cdot dx$.', ru: 'Остаётся $dy = 3x^2\\cdot dx$.' },
-      explain: { en: '$3 \\times 100 \\times 0.1 = 30$. The exact growth is $10.1^3 - 1000 = 30.301$; the $0.301$ is the rods and the tiny cube.', ru: '$3 \\times 100 \\times 0.1 = 30$. Точное приращение равно $10.1^3 - 1000 = 30.301$; эти $0.301$ — бруски и крошечный кубик.' },
+      explain: { en: '$3 \\times 100 \\times 0.1 = 30$. The exact growth is $10.1^3 - 1000 = 30.301$; the $0.301$ is the rods and the tiny cube.', ru: '$3 \\times 100 \\times 0.1 = 30$. Точное приращение равно $10.1^3 - 1000 = 30.301$; эти $0.301$ — бруски и маленький куб.' },
     },
-    { type: 'orig', to: 'b24' },
+    { type: 'orig', to: 'b24', tips: { b23: { tex: '\\begin{align*} y + dy &amp;= x^4 + 4x^3\\, dx + 6x^2(dx)^2 + 4x(dx)^3+(dx)^4. \\\\ \\end{align*}', html: { en: 'Multiply the cube by one more $(x + dx)$, or use the pattern in the numbers in front of the terms: for the square $1, 2, 1$; for the cube $1, 3, 3, 1$; for the fourth power $1, 4, 6, 4, 1$. Each number is the sum of the two above it (Pascal\'s triangle): $1 + 3 = 4$, $3 + 3 = 6$.', ru: 'Умножьте куб на ещё одну скобку $(x + dx)$ или воспользуйтесь закономерностью в числах перед членами: у квадрата $1, 2, 1$, у куба $1, 3, 3, 1$, у четвёртой степени $1, 4, 6, 4, 1$. Каждое число — сумма двух чисел над ним (треугольник Паскаля): $1 + 3 = 4$, $3 + 3 = 6$.' } } } },
     {
       type: 'widget',
       title: { en: '$(x + dx)^n$, term by term', ru: '$(x + dx)^n$ по членам' },
@@ -2261,7 +2343,10 @@ Course.lesson({
         c.slider({ label: '$dx$', min: 0, max: 3, step: 0.01, value: 1, format: v => `${+Math.pow(10, -v).toPrecision(2)}`, onInput: v => { r = Math.pow(10, -v); f.redraw(); } });
       },
     },
-    { type: 'orig', to: 'b40', key: { b32: { en: 'The rule', ru: 'Правило' } } },
+    { type: 'orig', to: 'b40', key: { b32: { en: 'The rule', ru: 'Правило' } }, tips: {
+      b36: { tex: '\\begin{align*} y+dy &amp;= (x+dx)^{-2} \\\\ &amp;= x^{-2} \\left(1 + \\frac{dx}{x}\\right)^{-2}. \\end{align*}', html: { en: 'Take $x$ out of the bracket: $x + dx = x\\left(1 + \\frac{dx}{x}\\right)$, and the power of a product is the product of the powers. The binomial theorem then gives $(1 + h)^{-2} = 1 - 2h + 3h^2 - \\dots$ with $h = \\frac{dx}{x}$, and multiplying by $x^{-2}$ turns the second term into \\[x^{-2} · \\frac{2\\,dx}{x} = 2x^{-3}\\,dx.\\]', ru: 'Вынесем $x$ за скобку: $x + dx = x\\left(1 + \\frac{dx}{x}\\right)$, а степень произведения равна произведению степеней. Дальше бином Ньютона даёт $(1 + h)^{-2} = 1 - 2h + 3h^2 - \\dots$ при $h = \\frac{dx}{x}$, и после умножения на $x^{-2}$ второй член становится \\[x^{-2} · \\frac{2\\,dx}{x} = 2x^{-3}\\,dx.\\]' } },
+      b39: { tex: '\\[ dy = \\frac{1}{2} \\frac{dx}{\\sqrt{x}} = \\frac{1}{2} x^{-\\frac{1}{2}} · dx, \\]', html: { en: 'The binomial theorem with the power $\\frac{1}{2}$ gives $(1 + h)^{\\frac{1}{2}} = 1 + \\frac{1}{2}h - \\frac{1}{8}h^2 + \\dots$ with $h = \\frac{dx}{x}$. Multiplied by $x^{\\frac{1}{2}}$, the second term is $\\sqrt{x} · \\frac{1}{2}\\frac{dx}{x} = \\frac{1}{2}\\frac{dx}{\\sqrt{x}}$, because $\\frac{\\sqrt{x}}{x} = \\frac{1}{\\sqrt{x}} = x^{-\\frac{1}{2}}$.', ru: 'Бином Ньютона со степенью $\\frac{1}{2}$ даёт $(1 + h)^{\\frac{1}{2}} = 1 + \\frac{1}{2}h - \\frac{1}{8}h^2 + \\dots$ при $h = \\frac{dx}{x}$. После умножения на $x^{\\frac{1}{2}}$ второй член равен $\\sqrt{x} · \\frac{1}{2}\\frac{dx}{x} = \\frac{1}{2}\\frac{dx}{\\sqrt{x}}$, ведь $\\frac{\\sqrt{x}}{x} = \\frac{1}{\\sqrt{x}} = x^{-\\frac{1}{2}}$.' } },
+    } },
     {
       type: 'widget',
       title: { en: 'The rule on a graph', ru: 'Правило на графике' },
@@ -2468,7 +2553,7 @@ Course.lesson({
       answer: 0,
       explain: { en: 'The added constant vanishes: both give $\\dfrac{dy}{dx} = 2x = 6$.', ru: 'Прибавленная постоянная исчезает: обе дают $\\dfrac{dy}{dx} = 2x = 6$.' },
     },
-    { type: 'orig', to: 'b33', notes: { b32: { en: 'Thompson takes $\\pi = 3.14$. With a more exact $\\pi$ the three numbers are $691.2$, $1570.8$ and $2261.9$; the figure below uses the exact value.', ru: 'Томпсон берёт $\\pi = 3.14$. С более точным $\\pi$ эти три числа равны $691.2$, $1570.8$ и $2261.9$; рисунок ниже считает с точным значением.' } } },
+    { type: 'orig', to: 'b33', tips: { b29: { tex: '\\[ (a-b)^2 y^2 + (a + b)^2 x^2 + 2(a+b)(a-b)xy = (x^2+y^2+2xy)(a^2-b^2), \\]', html: { en: 'Since $(a+b)(a-b) = a^2 - b^2$, the $xy$ terms on both sides are the same, $2(a^2 - b^2)xy$, and cancel. Then gather $y^2$ on the left and $x^2$ on the right: \\begin{align*} (a-b)^2 - (a^2 - b^2) &= -2ab + 2b^2 = 2b(b-a), \\\\ (a^2 - b^2) - (a+b)^2 &= -2ab - 2b^2 = -2b(b+a). \\end{align*} Dividing by $2b(b-a)$ gives $y^2 = \\dfrac{a+b}{a-b}\\,x^2$.', ru: 'Так как $(a+b)(a-b) = a^2 - b^2$, члены с $xy$ в обеих частях одинаковы, $2(a^2 - b^2)xy$, и взаимно уничтожаются. Соберём $y^2$ слева, а $x^2$ справа: \\begin{align*} (a-b)^2 - (a^2 - b^2) &= -2ab + 2b^2 = 2b(b-a), \\\\ (a^2 - b^2) - (a+b)^2 &= -2ab - 2b^2 = -2b(b+a). \\end{align*} Разделив на $2b(b-a)$, получим $y^2 = \\dfrac{a+b}{a-b}\\,x^2$.' } } }, notes: { b32: { en: 'Thompson takes $\\pi = 3.14$. With a more exact $\\pi$ the three numbers are $691.2$, $1570.8$ and $2261.9$; the figure below uses the exact value.', ru: 'Томпсон берёт $\\pi = 3.14$. С более точным $\\pi$ эти три числа равны $691.2$, $1570.8$ и $2261.9$; рисунок ниже считает с точным значением.' } } },
     {
       type: 'widget',
       colors: false,
@@ -2527,7 +2612,7 @@ Course.lesson({
         c.slider({ label: '$dr$', min: 0.05, max: 2, step: 0.05, value: dr, format: v => `${+v.toFixed(2)} ${IN}`, onInput: v => { dr = v; f.redraw(); } });
       },
     },
-    { type: 'orig', to: 'end' },
+    { type: 'orig', to: 'end', tips: { b36: { tex: '\\[ \\dfrac{d\\theta}{dt} = \\dfrac{100t^3}{1000^4} = \\dfrac{t^3}{10,000,000,000}. \\]', html: { en: 'Differentiating $25t^4$ gives $4 × 25t^3 = 100t^3$. And $1000^4 = 10^{12}$; divided by $100$ it leaves $10^{10}$, that is $10,000,000,000$.', ru: 'Дифференцируя $25t^4$, получаем $4 × 25t^3 = 100t^3$. А $1000^4 = 10^{12}$; после деления на $100$ остаётся $10^{10}$, то есть $10,000,000,000$.' } } } },
     {
       type: 'check', id: 'pyro1100',
       q: { en: 'The same pyrometer, $\\dfrac{d\\theta}{dt} = \\dfrac{t^3}{10^{10}}$. How sensitive is it at $1100°$C?', ru: 'Тот же пирометр, $\\dfrac{d\\theta}{dt} = \\dfrac{t^3}{10^{10}}$. Какова его чувствительность при $1100°$C?' },
@@ -2702,7 +2787,7 @@ Course.lesson({
       answer: 0,
       explain: { en: 'The rule gives $u\\cdot 1 + v \\cdot 1 = 2x$. In the rectangle, the growth is the two strips, not the little corner $du\\cdot dv$.', ru: 'Правило даёт $u\\cdot 1 + v \\cdot 1 = 2x$. На прямоугольнике прирост — это две полосы, а не маленький прямоугольник $du\\cdot dv$.' },
     },
-    { type: 'orig', to: 'b39', key: { b37: { en: 'Quotients', ru: 'Частные' } } },
+    { type: 'orig', to: 'b39', key: { b37: { en: 'Quotients', ru: 'Частные' } }, tips: { b39: { tex: { en: '\\begin{align*} \\frac{dy}{dx} &amp;= \\frac{(x^2 + a)\\, \\dfrac{d(bx^5 + c)}{dx} - (bx^5 + c)\\, \\dfrac{d(x^2 + a)}{dx}}{(x^2 + a)^2} \\\\ &amp;= \\frac{(x^2 + a)(5bx^4) - (bx^5 + c)(2x)}{(x^2 + a)^2}, \\\\ \\frac{dy}{dx} &amp;= \\frac{3bx^6 + 5abx^4 - 2cx}{(x^2 + a)^2}.\\quad\\text{(Answer.)} \\end{align*}', ru: '\\begin{align*} \\frac{dy}{dx} &amp;= \\frac{(x^2 + a)\\, \\dfrac{d(bx^5 + c)}{dx} - (bx^5 + c)\\, \\dfrac{d(x^2 + a)}{dx}}{(x^2 + a)^2} \\\\ &amp;= \\frac{(x^2 + a)(5bx^4) - (bx^5 + c)(2x)}{(x^2 + a)^2}, \\\\ \\frac{dy}{dx} &amp;= \\frac{3bx^6 + 5abx^4 - 2cx}{(x^2 + a)^2}.\\quad\\text{(Ответ.)} \\end{align*}' }, html: { en: 'Multiply out the top: \\begin{align*} (x^2 + a)(5bx^4) &= 5bx^6 + 5abx^4, \\\\ (bx^5 + c)(2x) &= 2bx^6 + 2cx. \\end{align*} Subtracting, $5bx^6 - 2bx^6 = 3bx^6$, which leaves $3bx^6 + 5abx^4 - 2cx$.', ru: 'Раскроем скобки в числителе: \\begin{align*} (x^2 + a)(5bx^4) &= 5bx^6 + 5abx^4, \\\\ (bx^5 + c)(2x) &= 2bx^6 + 2cx. \\end{align*} Вычитаем: $5bx^6 - 2bx^6 = 3bx^6$, и остаётся $3bx^6 + 5abx^4 - 2cx$.' } }, b36: { tex: '\\begin{align*} &amp;= \\dfrac{u}{v} + \\dfrac{v· du - u· dv}{v^2}. \\\\ \\end{align*}', html: { en: 'Put the two small fractions over the same denominator $v^2$ by multiplying the top and bottom of $\\dfrac{du}{v}$ by $v$: \\[\\frac{du}{v} - \\frac{u·dv}{v^2} = \\frac{v·du}{v^2} - \\frac{u·dv}{v^2} = \\frac{v·du - u·dv}{v^2}.\\]', ru: 'Приведём две малые дроби к общему знаменателю $v^2$: умножим числитель и знаменатель $\\dfrac{du}{v}$ на $v$. \\[\\frac{du}{v} - \\frac{u·dv}{v^2} = \\frac{v·du}{v^2} - \\frac{u·dv}{v^2} = \\frac{v·du - u·dv}{v^2}.\\]' } } } },
     {
       type: 'check', id: 'quotHalf',
       q: { en: 'Let $y = \\dfrac{x}{x + 1}$. What is $\\dfrac{dy}{dx}$ at $x = 1$?', ru: 'Пусть $y = \\dfrac{x}{x + 1}$. Чему равно $\\dfrac{dy}{dx}$ при $x = 1$?' },
@@ -2710,7 +2795,7 @@ Course.lesson({
       hint: { en: 'Here $u = x$, $v = x + 1$, and both differential coefficients are $1$.', ru: 'Здесь $u = x$, $v = x + 1$, и оба дифференциальных коэффициента равны $1$.' },
       explain: { en: '$\\dfrac{(x+1)\\cdot 1 - x \\cdot 1}{(x+1)^2} = \\dfrac{1}{(x+1)^2} = \\dfrac{1}{4}$.', ru: '$\\dfrac{(x+1)\\cdot 1 - x \\cdot 1}{(x+1)^2} = \\dfrac{1}{(x+1)^2} = \\dfrac{1}{4}$.' },
     },
-    { type: 'orig', to: 'b61' },
+    { type: 'orig', to: 'b61', tips: { b61: { tex: '\\[ \\dfrac{dy}{dx} = \\dfrac{(x^2 + 1)\\, 2x - x^2 × 2x}{(x^2 + 1)^2} = \\dfrac{2x}{(x^2 + 1)^2}. \\]', html: { en: 'Multiply out the top: $(x^2 + 1)\\,2x = 2x^3 + 2x$, and $x^2 × 2x = 2x^3$. The two $2x^3$ cancel, leaving $2x$.', ru: 'Раскроем скобки в числителе: $(x^2 + 1)\\,2x = 2x^3 + 2x$, а $x^2 × 2x = 2x^3$. Два $2x^3$ взаимно уничтожаются, остаётся $2x$.' } } } },
     {
       type: 'widget',
       title: { en: 'The quotient rule draws the slope', ru: 'Правило частного рисует наклон' },
@@ -2760,7 +2845,7 @@ Course.lesson({
         c.seg({ label: '$y$', options: [['a', '$\\frac{x^2}{x^2+1}$'], ['b', '$\\frac{2x+3}{3x+2}$'], ['c', '$\\frac{x^5+1}{x^2+1}$']], value: key, onChange: v => { key = v; f.redraw(); } });
       },
     },
-    { type: 'orig', to: 'end' },
+    { type: 'orig', to: 'end', tips: { b67: { tex: '\\[ \\dfrac{h}{3} [200^2 + (200 + 2h)^2 + 200(200 + 2h)] = 40,000h + 400h^2 + \\dfrac{4h^3}{3}. \\]', html: { en: 'Here $a = 200^2$, $A = (200 + 2h)^2$ and $\\sqrt{Aa} = 200(200 + 2h)$. Inside the bracket: \\begin{align*} &40,000 + (40,000 + 800h + 4h^2) + (40,000 + 400h) \\\\ &= 120,000 + 1200h + 4h^2. \\end{align*} Multiplying by $\\dfrac{h}{3}$ gives $40,000h + 400h^2 + \\dfrac{4h^3}{3}$.', ru: 'Здесь $a = 200^2$, $A = (200 + 2h)^2$ и $\\sqrt{Aa} = 200(200 + 2h)$. В скобках: \\begin{align*} &40,000 + (40,000 + 800h + 4h^2) + (40,000 + 400h) \\\\ &= 120,000 + 1200h + 4h^2. \\end{align*} Умножив на $\\dfrac{h}{3}$, получим $40,000h + 400h^2 + \\dfrac{4h^3}{3}$.' } } } },
     {
       type: 'check', id: 'revenue',
       q: { en: 'A shop sells $q$ mugs a month at a price of $p$ pounds, so its takings are $R = p\\cdot q$. Right now $p = 30$ and $q = 1000$. The price is rising by $2$ pounds a year, and sales are falling by $50$ mugs a month each year. How fast are the monthly takings changing, in pounds per year?', ru: 'Лавка продаёт $q$ кружек в месяц по цене $p$ фунтов, так что её выручка $R = p\\cdot q$. Сейчас $p = 30$, $q = 1000$. Цена растёт на $2$ фунта в год, а продажи каждый год падают на $50$ кружек в месяц. Как быстро меняется месячная выручка, в фунтах за год?' },
@@ -2871,7 +2956,7 @@ Course.lesson({
       explain: { en: 'Seven differentiations give the constant $7 \\times 6 \\times 5 \\times 4 \\times 3 \\times 2 \\times 1 = 5040$; the eighth gives $0$.', ru: 'Семь дифференцирований дают постоянную $7 \\times 6 \\times 5 \\times 4 \\times 3 \\times 2 \\times 1 = 5040$; восьмое даёт $0$.' },
     },
     { type: 'orig', to: 'b8', key: { b8: { en: 'Two ways to write it', ru: 'Две записи' } } },
-    { type: 'orig', to: 'b9' },
+    { type: 'orig', to: 'b9', tips: { b9: { tex: "\\begin{align*} \\phi'(x) &amp;= \\frac{dy}{dx} = 3\\bigl[x × 2x + (x^2 - 4) × 1\\bigr] = 3(3x^2 - 4), \\\\ \\phi''(x) &amp;= \\frac{d^2y}{dx^2} = 3 × 6x = 18x, \\\\ \\phi'''(x) &amp;= \\frac{d^3y}{dx^3} = 18, \\\\ \\phi''''(x) &amp;= \\frac{d^4y}{dx^4} = 0. \\end{align*}", html: { en: 'The first line keeps the constant $3$ aside and uses the product rule on $x$ and $x^2 - 4$: each times the differential coefficient of the other. Then $x × 2x + x^2 - 4 = 3x^2 - 4$. Multiplying out first gives the same: $3x^3 - 12x$ differentiates to $9x^2 - 12$.', ru: 'В первой строке постоянная $3$ отложена в сторону, а к $x$ и $x^2 - 4$ применено правило для произведения: каждый множитель умножаем на дифференциальный коэффициент другого. Затем $x × 2x + x^2 - 4 = 3x^2 - 4$. Если сначала раскрыть скобки, выйдет то же: из $3x^3 - 12x$ получается $9x^2 - 12$.' } } } },
     {
       type: 'widget',
       title: { en: 'Each graph is the slope of the one above', ru: 'Каждый график — наклон графика над ним' },
@@ -3094,7 +3179,10 @@ Course.lesson({
       key: { b10: { en: 'Acceleration', ru: 'Ускорение' }, b12: { en: 'Force', ru: 'Сила' } },
       notes: { b16: { en: 'Newton\'s dots did not die out: physicists and engineers still write $\\dot{x}$ and $\\ddot{x}$ for rates with respect to time, just as Thompson suggests.', ru: 'Точки Ньютона не вымерли: физики и инженеры до сих пор пишут $\\dot{x}$ и $\\ddot{x}$ для производных по времени — ровно так, как предлагает Томпсон.' } },
     },
-    { type: 'orig', to: 'b40' },
+    { type: 'orig', to: 'b40', tips: {
+      b22: { tex: 't^2 = 448', html: { en: 'Take $10.4$ from both sides, then divide by $0.2$: \\begin{align*} 0.2t^2 &= 100 - 10.4 = 89.6 \\\\ t^2 &= 89.6 / 0.2 = 448 \\\\ t &= \\sqrt{448} = 21.17 \\end{align*}', ru: 'Вычтем $10.4$ из обеих частей и разделим на $0.2$: \\begin{align*} 0.2t^2 &= 100 - 10.4 = 89.6 \\\\ t^2 &= 89.6 / 0.2 = 448 \\\\ t &= \\sqrt{448} = 21.17 \\end{align*}' } },
+      b27: { tex: 't = 14.95', html: { en: 'Take $100$ from both sides and multiply by $5$ to clear the $0.2$: $t^2 + 15t - 448 = 0$. The usual formula for a quadratic gives \\[ t = \\frac{-15 ± \\sqrt{15^2 + 4 × 448}}{2} = \\frac{-15 ± 44.91}{2}, \\] that is $14.95$ or $-29.95$. Only the positive one fits here.', ru: 'Вычтем $100$ из обеих частей и умножим на $5$, чтобы избавиться от $0.2$: $t^2 + 15t - 448 = 0$. Обычная формула корней квадратного уравнения даёт \\[ t = \\frac{-15 ± \\sqrt{15^2 + 4 × 448}}{2} = \\frac{-15 ± 44.91}{2}, \\] то есть $14.95$ или $-29.95$. Здесь подходит только положительный корень.' } },
+    } },
     {
       type: 'widget',
       title: { en: 'Thompson\'s five bodies', ru: 'Пять тел Томпсона' },
@@ -3439,7 +3527,12 @@ Course.lesson({
         });
       },
     },
-    { type: 'orig', to: 'b35' },
+    { type: 'orig', to: 'b35', tips: {
+      b18: { tex: { en: '\\begin{align*} \\frac{dy}{dx} &amp;= - \\frac{(1 + x)^{\\frac{1}{2}}}{2(1 + x)\\sqrt{1-x}} - \\frac{(1 - x)^{\\frac{1}{2}}}{2(1 + x)\\sqrt{1+x}} \\\\ &amp;= - \\frac{1}{2\\sqrt{1+x}\\sqrt{1-x}} - \\frac{\\sqrt{1-x}}{2 \\sqrt{(1+x)^3}};\\\\ \\text{or } \\frac{dy}{dx} &amp;= - \\frac{1}{(1+x)\\sqrt{1-x^2}}. \\end{align*}', ru: '\\begin{align*} \\frac{dy}{dx} &amp;= - \\frac{(1 + x)^{\\frac{1}{2}}}{2(1 + x)\\sqrt{1-x}} - \\frac{(1 - x)^{\\frac{1}{2}}}{2(1 + x)\\sqrt{1+x}} \\\\ &amp;= - \\frac{1}{2\\sqrt{1+x}\\sqrt{1-x}} - \\frac{\\sqrt{1-x}}{2 \\sqrt{(1+x)^3}};\\\\ \\text{или } \\frac{dy}{dx} &amp;= - \\frac{1}{(1+x)\\sqrt{1-x^2}}. \\end{align*}' }, html: { en: 'Since $\\frac{(1+x)^{\\frac{1}{2}}}{1+x} = \\frac{1}{\\sqrt{1+x}}$, the first line becomes the second. For the last step, bring both fractions to the denominator $2(1+x)\\sqrt{1+x}\\sqrt{1-x}$: multiply the first top and bottom by $1+x$, the second by $\\sqrt{1-x}$. \\[ -\\frac{(1+x) + (1-x)}{2(1+x)\\sqrt{1+x}\\sqrt{1-x}} = -\\frac{2}{2(1+x)\\sqrt{1-x^2}}, \\] because $\\sqrt{1+x}\\sqrt{1-x} = \\sqrt{(1+x)(1-x)} = \\sqrt{1-x^2}$.', ru: 'Так как $\\frac{(1+x)^{\\frac{1}{2}}}{1+x} = \\frac{1}{\\sqrt{1+x}}$, первая строка превращается во вторую. Для последнего шага приведём обе дроби к знаменателю $2(1+x)\\sqrt{1+x}\\sqrt{1-x}$: первую умножим сверху и снизу на $1+x$, вторую на $\\sqrt{1-x}$. \\[ -\\frac{(1+x) + (1-x)}{2(1+x)\\sqrt{1+x}\\sqrt{1-x}} = -\\frac{2}{2(1+x)\\sqrt{1-x^2}}, \\] потому что $\\sqrt{1+x}\\sqrt{1-x} = \\sqrt{(1+x)(1-x)} = \\sqrt{1-x^2}$.' } },
+      b21: { tex: '\\[ \\frac{dy}{dx} = \\frac{3\\sqrt{x}}{2\\sqrt{1+x^2}} - \\frac{\\sqrt{x^5}}{\\sqrt{(1+x^2)^3}} = \\frac{\\sqrt{x}(3+x^2)}{2\\sqrt{(1+x^2)^3}}. \\]', html: { en: 'Bring both fractions to the denominator $2\\sqrt{(1+x^2)^3}$: multiply the first one top and bottom by $1+x^2$, the second by $2$, and write $\\sqrt{x^5} = x^2\\sqrt{x}$. \\[ \\frac{3\\sqrt{x}\\,(1+x^2) - 2x^2\\sqrt{x}}{2\\sqrt{(1+x^2)^3}} = \\frac{\\sqrt{x}\\,(3 + 3x^2 - 2x^2)}{2\\sqrt{(1+x^2)^3}} \\]', ru: 'Приведём обе дроби к знаменателю $2\\sqrt{(1+x^2)^3}$: первую умножим сверху и снизу на $1+x^2$, вторую на $2$, а $\\sqrt{x^5}$ запишем как $x^2\\sqrt{x}$. \\[ \\frac{3\\sqrt{x}\\,(1+x^2) - 2x^2\\sqrt{x}}{2\\sqrt{(1+x^2)^3}} = \\frac{\\sqrt{x}\\,(3 + 3x^2 - 2x^2)}{2\\sqrt{(1+x^2)^3}} \\]' } },
+      b26: { tex: '\\begin{align*} y &amp;= \\frac{(a^2+x^2)^{\\frac{1}{2}} (a^2-x^2)^{\\frac{1}{3}}} {(a^2-x^2)^{\\frac{1}{2}} (a^2+x^2)^{\\frac{1}{3}}} = (a^2+x^2)^{\\frac{1}{6}} (a^2-x^2)^{-\\frac{1}{6}}. \\\\ \\frac{dy}{dx} &amp;= (a^2+x^2)^{\\frac{1}{6}} \\frac{d\\bigl[(a^2-x^2)^{-\\frac{1}{6}}\\bigr]}{dx} + \\frac{d\\bigl[(a^2+x^2)^{\\frac{1}{6}}\\bigr]}{(a^2-x^2)^{\\frac{1}{6}}\\, dx}. \\end{align*}', html: { en: 'A square root is the power $\\frac{1}{2}$, a cube root the power $\\frac{1}{3}$. Dividing powers of the same thing subtracts the indices: \\begin{align*} \\frac{(a^2+x^2)^{\\frac{1}{2}}}{(a^2+x^2)^{\\frac{1}{3}}} &= (a^2+x^2)^{\\frac{1}{2} - \\frac{1}{3}} = (a^2+x^2)^{\\frac{1}{6}} \\\\ \\frac{(a^2-x^2)^{\\frac{1}{3}}}{(a^2-x^2)^{\\frac{1}{2}}} &= (a^2-x^2)^{\\frac{1}{3} - \\frac{1}{2}} = (a^2-x^2)^{-\\frac{1}{6}} \\end{align*} The second line is then the product rule.', ru: 'Квадратный корень — это степень $\\frac{1}{2}$, кубический — степень $\\frac{1}{3}$. При делении степеней одного и того же основания показатели вычитаются: \\begin{align*} \\frac{(a^2+x^2)^{\\frac{1}{2}}}{(a^2+x^2)^{\\frac{1}{3}}} &= (a^2+x^2)^{\\frac{1}{2} - \\frac{1}{3}} = (a^2+x^2)^{\\frac{1}{6}} \\\\ \\frac{(a^2-x^2)^{\\frac{1}{3}}}{(a^2-x^2)^{\\frac{1}{2}}} &= (a^2-x^2)^{\\frac{1}{3} - \\frac{1}{2}} = (a^2-x^2)^{-\\frac{1}{6}} \\end{align*} Вторая строка — это уже правило для произведения.' } },
+      b33: { tex: '\\[ \\frac{dy}{dx} = \\frac{x(a-2x)}{2b\\sqrt{(a-x)x}} + \\frac{\\sqrt{(a-x)x}}{b} = \\frac{x(3a-4x)}{2b\\sqrt{(a-x)x}}. \\]', html: { en: 'To add the fractions, multiply the second one top and bottom by $2\\sqrt{(a-x)x}$; since $\\sqrt{w} × \\sqrt{w} = w$, its top becomes $2(a-x)x$. Then \\[ x(a-2x) + 2x(a-x) = ax - 2x^2 + 2ax - 2x^2 = x(3a-4x). \\]', ru: 'Чтобы сложить дроби, умножим вторую сверху и снизу на $2\\sqrt{(a-x)x}$; так как $\\sqrt{w} × \\sqrt{w} = w$, её числитель станет $2(a-x)x$. Тогда \\[ x(a-2x) + 2x(a-x) = ax - 2x^2 + 2ax - 2x^2 = x(3a-4x). \\]' } },
+    } },
     {
       type: 'exercises', set: 'VI',
       items: {
@@ -3806,7 +3899,10 @@ Course.lesson({
         c.slider({ label: '$b$', min: 0, max: 4, step: 0.25, value: b, format: v => geoFmt(v), onInput: v => { b = v; f.redraw(); } });
       },
     },
-    { type: 'orig', to: 'end', skip: ['b51', 'b52'], notes: { b61: { en: '$26° 34\'$ is $26$ degrees $34$ minutes of arc (a minute is $\\frac{1}{60}$ of a degree), about $26.57°$. Today one would find it with the $\\tan^{-1}$ key: $\\tan^{-1} 0.5 \\approx 26.57°$.', ru: '$26° 34\'$ — это $26$ градусов $34$ угловые минуты (минута — $\\frac{1}{60}$ градуса), около $26.57°$. Сегодня его нашли бы клавишей $\\tan^{-1}$: $\\tan^{-1} 0.5 \\approx 26.57°$.' } } },
+    { type: 'orig', to: 'end', skip: ['b51', 'b52'], notes: { b61: { en: '$26° 34\'$ is $26$ degrees $34$ minutes of arc (a minute is $\\frac{1}{60}$ of a degree), about $26.57°$. Today one would find it with the $\\tan^{-1}$ key: $\\tan^{-1} 0.5 \\approx 26.57°$.', ru: '$26° 34\'$ — это $26$ градусов $34$ угловые минуты (минута — $\\frac{1}{60}$ градуса), около $26.57°$. Сегодня его нашли бы клавишей $\\tan^{-1}$: $\\tan^{-1} 0.5 \\approx 26.57°$.' } }, tips: {
+      b58: { tex: '\\[ x(2x + \\tfrac{1}{2}) = 0. \\]', html: { en: 'Take $2$ from both sides and bring everything to the left: $2x^2 + \\tfrac{1}{2}x = 0$. Both terms contain $x$, so take it outside a bracket. A product is zero only when one of its factors is zero: $x = 0$, or $2x + \\tfrac{1}{2} = 0$, that is $x = -\\tfrac{1}{4}$.', ru: 'Вычтем $2$ из обеих частей и перенесём всё влево: $2x^2 + \\tfrac{1}{2}x = 0$. В обоих членах есть $x$, вынесем его за скобку. Произведение равно нулю, только когда равен нулю один из множителей: $x = 0$ или $2x + \\tfrac{1}{2} = 0$, то есть $x = -\\tfrac{1}{4}$.' } },
+      b68: { tex: 'x^2 - 4x + 3 = 0', html: { en: 'Here $a = 2x - 5$ from (iv) and $b = -1 - 2a$ from (iii). Open the brackets on the right: \\[ (2x-5)x - 1 - 2(2x-5) = 2x^2 - 5x - 1 - 4x + 10 = 2x^2 - 9x + 9. \\] So $x^2 - 5x + 6 = 2x^2 - 9x + 9$; move everything to the right: $0 = x^2 - 4x + 3 = (x-1)(x-3)$.', ru: 'Здесь $a = 2x - 5$ из (iv) и $b = -1 - 2a$ из (iii). Раскроем скобки справа: \\[ (2x-5)x - 1 - 2(2x-5) = 2x^2 - 5x - 1 - 4x + 10 = 2x^2 - 9x + 9. \\] Значит, $x^2 - 5x + 6 = 2x^2 - 9x + 9$; перенесём всё вправо: $0 = x^2 - 4x + 3 = (x-1)(x-3)$.' } },
+    } },
     {
       type: 'build', id: 'tangent3',
       q: { en: 'Write the equation of the tangent to $y = x^2 - 4x + 1$ at the point where $x = 3$, in the form $y = ax + b$.', ru: 'Запишите уравнение касательной к $y = x^2 - 4x + 1$ в точке, где $x = 3$, в виде $y = ax + b$.' },
@@ -4011,7 +4107,9 @@ Course.lesson({
       hint: { en: 'Thompson\'s rule: the parts must be equal.', ru: 'Правило Томпсона: части должны быть равны.' },
       explain: { en: '$10 \\times 10 \\times 10 = 1000$. Try $9 \\times 10 \\times 11 = 990$: a little less.', ru: '$10 \\times 10 \\times 10 = 1000$. Попробуйте $9 \\times 10 \\times 11 = 990$ — чуть меньше.' },
     },
-    { type: 'orig', to: 'b39', skip: ['b35'] },
+    { type: 'orig', to: 'b39', skip: ['b35'], tips: {
+      b36: { tex: '\\[ \\left\\{ \\begin{aligned} x &amp;= 3 \\\\ x &amp;= 1. \\end{aligned} \\right. \\]', html: { en: 'Look for two numbers whose product is $3$ and whose sum is $-4$: they are $-1$ and $-3$. So \\[ x^2 - 4x + 3 = (x-1)(x-3), \\] and this is zero when $x = 1$ or $x = 3$. (The quadratic formula gives the same: $x = \\frac{4 ± \\sqrt{16 - 12}}{2} = 2 ± 1$.)', ru: 'Ищем два числа, произведение которых $3$, а сумма $-4$: это $-1$ и $-3$. Значит, \\[ x^2 - 4x + 3 = (x-1)(x-3), \\] и это равно нулю при $x = 1$ или $x = 3$. (Формула корней даёт то же: $x = \\frac{4 ± \\sqrt{16 - 12}}{2} = 2 ± 1$.)' } },
+    } },
     {
       type: 'widget',
       figs: ['f28'],
@@ -4053,7 +4151,9 @@ Course.lesson({
         ctl.slider({ label: { en: 'Number in front of $x$', ru: 'Число перед $x$' }, min: 2, max: 5, step: 0.1, value: 3, format: v => v.toFixed(1), onInput: v => { c = Math.round(v * 10) / 10; f.redraw(); } });
       },
     },
-    { type: 'orig', to: 'b47', skip: ['b42'] },
+    { type: 'orig', to: 'b47', skip: ['b42'], tips: {
+      b44: { tex: { en: '\\begin{align*} \\frac{dy}{dx} &amp;= \\frac{1}{2} \\frac{1}{\\sqrt{r^2-(x-a)^2}} × (2a-2x), \\\\ \\text{which reduces to}\\; \\frac{dy}{dx} &amp;= \\frac{a-x}{\\sqrt{r^2-(x-a)^2}}. \\end{align*}', ru: '\\begin{align*} \\frac{dy}{dx} &amp;= \\frac{1}{2} \\frac{1}{\\sqrt{r^2-(x-a)^2}} × (2a-2x), \\\\ \\text{что сводится к}\\; \\frac{dy}{dx} &amp;= \\frac{a-x}{\\sqrt{r^2-(x-a)^2}}. \\end{align*}' }, html: { en: 'The dodge of Chapter IX: put $w = r^2 - (x-a)^2$, so $y = w^{\\frac{1}{2}} + b$. \\begin{align*} \\frac{dy}{dw} &= \\frac{1}{2\\sqrt{w}} \\\\ \\frac{dw}{dx} &= -2(x-a) = 2a - 2x \\end{align*} Multiply them; the $\\frac{1}{2}$ halves $2a - 2x$ into $a - x$.', ru: 'Уловка из главы IX: положим $w = r^2 - (x-a)^2$, тогда $y = w^{\\frac{1}{2}} + b$. \\begin{align*} \\frac{dy}{dw} &= \\frac{1}{2\\sqrt{w}} \\\\ \\frac{dw}{dx} &= -2(x-a) = 2a - 2x \\end{align*} Перемножим их; $\\frac{1}{2}$ делит $2a - 2x$ пополам, получается $a - x$.' } },
+    } },
     {
       type: 'widget',
       figs: ['f29'],
@@ -4110,7 +4210,9 @@ Course.lesson({
         ctl.slider({ label: { en: 'Radius $r$', ru: 'Радиус $r$' }, min: 0.8, max: 3, step: 0.1, value: r, format: v => v.toFixed(1), onInput: v => { r = v; b = Math.max(r, Math.min(7 - r, b)); f.redraw(); } });
       },
     },
-    { type: 'orig', to: 'b57' },
+    { type: 'orig', to: 'b57', tips: {
+      b55: { tex: '\\[ \\dfrac{dS}{dx} = x × -\\dfrac{x}{\\sqrt{4R^2 - x^2}} + \\sqrt{4R^2 - x^2} = \\dfrac{4R^2 - 2x^2}{\\sqrt{4R^2 - x^2}}. \\]', html: { en: 'Write the second term as a fraction with the same bottom: since $\\sqrt{w} × \\sqrt{w} = w$, \\[ \\sqrt{4R^2 - x^2} = \\frac{4R^2 - x^2}{\\sqrt{4R^2 - x^2}}. \\] Then the tops add: $-x^2 + 4R^2 - x^2 = 4R^2 - 2x^2$.', ru: 'Запишем второй член дробью с тем же знаменателем: так как $\\sqrt{w} × \\sqrt{w} = w$, \\[ \\sqrt{4R^2 - x^2} = \\frac{4R^2 - x^2}{\\sqrt{4R^2 - x^2}}. \\] Тогда числители складываются: $-x^2 + 4R^2 - x^2 = 4R^2 - 2x^2$.' } },
+    } },
     {
       type: 'widget',
       title: { en: 'The largest rectangle in a circle', ru: 'Наибольший прямоугольник в круге' },
@@ -4180,7 +4282,9 @@ Course.lesson({
       hint: { en: 'If the two sides that meet the wall are $x$ each, the side along the wall is $36 - 2x$. Maximise $x(36 - 2x)$.', ru: 'Если две стороны, упирающиеся в стену, равны $x$ каждая, то сторона вдоль стены равна $36 - 2x$. Найдите наибольшее $x(36 - 2x)$.' },
       explain: { en: '$36 - 4x = 0$ gives $x = 9$, so the bed is $9 \\times 18$ m and its area is $162$ m². The wall side is twice the others.', ru: '$36 - 4x = 0$ даёт $x = 9$, так что грядка $9 \\times 18$ м, площадь $162$ м². Сторона вдоль стены вдвое длиннее остальных.' },
     },
-    { type: 'orig', to: 'b79', skip: ['b77'] },
+    { type: 'orig', to: 'b79', skip: ['b77'], notes: { b71: { en: 'A slip in the original: $x^2 - 4x + 5 = 0$ gives $x = 2 \\pm \\sqrt{-1}$, not $\\tfrac{5}{2} \\pm \\sqrt{-1}$. The conclusion stands: the roots are imaginary, so there is no maximum or minimum.', ru: 'Описка в оригинале: $x^2 - 4x + 5 = 0$ даёт $x = 2 \\pm \\sqrt{-1}$, а не $\\tfrac{5}{2} \\pm \\sqrt{-1}$. Вывод верен: корни мнимые, так что ни максимума, ни минимума нет.' } }, tips: {
+      b63: { tex: '\\[ \\dfrac{dy}{dx} = \\dfrac{(4-x)-(-x)}{(4-x)^2} + \\dfrac{-x - (4-x)}{x^2} = 0 \\]', html: { en: 'Each fraction by the quotient rule: \\begin{align*} \\frac{d}{dx}\\,\\frac{x}{4-x} &= \\frac{(4-x) × 1 - x × (-1)}{(4-x)^2} = \\frac{4}{(4-x)^2} \\\\ \\frac{d}{dx}\\,\\frac{4-x}{x} &= \\frac{x × (-1) - (4-x) × 1}{x^2} = -\\frac{4}{x^2} \\end{align*} So $(4-x)^2 = x^2$, which means $4 - x = x$ (the other choice, $4 - x = -x$, is impossible), and $x = 2$.', ru: 'Каждую дробь — по правилу для частного: \\begin{align*} \\frac{d}{dx}\\,\\frac{x}{4-x} &= \\frac{(4-x) × 1 - x × (-1)}{(4-x)^2} = \\frac{4}{(4-x)^2} \\\\ \\frac{d}{dx}\\,\\frac{4-x}{x} &= \\frac{x × (-1) - (4-x) × 1}{x^2} = -\\frac{4}{x^2} \\end{align*} Значит, $(4-x)^2 = x^2$, то есть $4 - x = x$ (другой вариант, $4 - x = -x$, невозможен), и $x = 2$.' } },
+    } },
     {
       type: 'widget',
       figs: ['f30'],
@@ -4415,7 +4519,9 @@ Course.lesson({
         });
       },
     },
-    { type: 'orig', to: 'b20' },
+    { type: 'orig', to: 'b20', tips: {
+      b17: { tex: 'x =+2.73', html: { en: 'The top must be zero: $2x - x^2 + 2 = 0$, or, changing all signs, $x^2 - 2x - 2 = 0$. The quadratic formula gives \\[ x = \\frac{2 ± \\sqrt{4 + 8}}{2} = 1 ± \\sqrt{3} = 1 ± 1.732, \\] that is $2.73$ and $-0.73$.', ru: 'Числитель должен быть равен нулю: $2x - x^2 + 2 = 0$, или, если сменить все знаки, $x^2 - 2x - 2 = 0$. Формула корней даёт \\[ x = \\frac{2 ± \\sqrt{4 + 8}}{2} = 1 ± \\sqrt{3} = 1 ± 1.732, \\] то есть $2.73$ и $-0.73$.' } },
+    } },
     {
       type: 'widget',
       title: { en: 'Where the curve bends up and where it bends down', ru: 'Где кривая загибается вверх, а где вниз' },
@@ -4489,7 +4595,9 @@ Course.lesson({
       hint: { en: 'First $\\dfrac{dy}{dx} = 4x^3 - 12x^2$.', ru: 'Сначала $\\dfrac{dy}{dx} = 4x^3 - 12x^2$.' },
       explain: { en: '$\\dfrac{dy}{dx} = 4x^3 - 12x^2$ is zero at $x = 0$ and $x = 3$. At $x = 3$, $\\dfrac{d^2y}{dx^2} = 36$: a minimum, $y = -27$. At $x = 0$ it is $0$ and the rule says nothing; trying values on either side shows the curve just pauses there on its way down.', ru: '$\\dfrac{dy}{dx} = 4x^3 - 12x^2$ обращается в нуль при $x = 0$ и $x = 3$. При $x = 3$ $\\dfrac{d^2y}{dx^2} = 36$: минимум, $y = -27$. При $x = 0$ оно равно $0$, и правило молчит; пробные значения с обеих сторон показывают, что кривая там лишь замирает по пути вниз.' },
     },
-    { type: 'orig', to: 'end', notes: { b23: { en: 'Prices here are in old pence, 240 to the pound.', ru: 'Цены здесь в старых пенсах, 240 пенсов в фунте.' } } },
+    { type: 'orig', to: 'end', notes: { b23: { en: 'Prices here are in old pence, 240 to the pound.', ru: 'Цены здесь в старых пенсах, 240 пенсов в фунте.' } }, tips: {
+      b21: { tex: 'P = ±\\sqrt{\\dfrac{b}{a}} - c', html: { en: 'Turn the equation round step by step: \\begin{align*} a &= \\frac{b}{(c+P)^2} \\\\ (c+P)^2 &= \\frac{b}{a} \\\\ c + P &= ±\\sqrt{\\frac{b}{a}} \\end{align*} A square root may be taken with either sign; then take $c$ from both sides.', ru: 'Преобразуем равенство шаг за шагом: \\begin{align*} a &= \\frac{b}{(c+P)^2} \\\\ (c+P)^2 &= \\frac{b}{a} \\\\ c + P &= ±\\sqrt{\\frac{b}{a}} \\end{align*} Квадратный корень можно взять с любым знаком; остаётся вычесть $c$ из обеих частей.' } },
+    } },
     {
       type: 'widget',
       title: { en: 'The cheapest way to run a lamp', ru: 'Самый дешёвый режим лампы' },
@@ -4593,7 +4701,9 @@ Course.lesson({
     ru: 'Разбейте трудную дробь на лёгкие, прежде чем дифференцировать, а если $y$ неудобен — продифференцируйте $x$ по $y$ и переверните результат.',
   },
   blocks: [
-    { type: 'orig', to: 'b7' },
+    { type: 'orig', to: 'b7', tips: {
+      b3: { tex: '\\dfrac{3x+1}{x^2-1}', html: { en: 'Give both fractions the common denominator $(x+1)(x-1)$, which is $x^2 - 1$: \\[ \\frac{1}{x+1} + \\frac{2}{x-1} = \\frac{(x-1) + 2(x+1)}{(x+1)(x-1)} = \\frac{3x+1}{x^2-1}. \\]', ru: 'Приведём обе дроби к общему знаменателю $(x+1)(x-1)$, а это $x^2 - 1$: \\[ \\frac{1}{x+1} + \\frac{2}{x-1} = \\frac{(x-1) + 2(x+1)}{(x+1)(x-1)} = \\frac{3x+1}{x^2-1}. \\]' } },
+    } },
     {
       type: 'widget',
       title: { en: 'Finding $A$ and $B$ by putting $x = \\pm 1$', ru: 'Находим $A$ и $B$, полагая $x = \\pm 1$' },
@@ -4639,7 +4749,9 @@ Course.lesson({
         f.canvas.addEventListener('pointercancel', () => { f.active = null; f.redraw(); });
       },
     },
-    { type: 'orig', to: 'b13' },
+    { type: 'orig', to: 'b13', tips: {
+      b8: { tex: 'x^2 + 4x + 3', html: { en: 'Divide $x^3 + 3x^2 - x - 3$ by $x - 1$, or simply check by multiplying out: \\[ (x-1)(x^2 + 4x + 3) = x^3 + 4x^2 + 3x - x^2 - 4x - 3 = x^3 + 3x^2 - x - 3. \\] And $x^2 + 4x + 3 = (x+1)(x+3)$, since $1 × 3 = 3$ and $1 + 3 = 4$.', ru: 'Разделите $x^3 + 3x^2 - x - 3$ на $x - 1$ или просто проверьте, перемножив: \\[ (x-1)(x^2 + 4x + 3) = x^3 + 4x^2 + 3x - x^2 - 4x - 3 = x^3 + 3x^2 - x - 3. \\] А $x^2 + 4x + 3 = (x+1)(x+3)$, потому что $1 × 3 = 3$ и $1 + 3 = 4$.' } },
+    } },
     {
       type: 'widget',
       title: { en: 'The pieces add up to the whole', ru: 'Кусочки складываются в целое' },
@@ -4706,7 +4818,9 @@ Course.lesson({
       hint: { en: 'Clear the denominators: $2x + 8 = A(x+3) + B(x+1)$. Which value of $x$ makes the $B$ term vanish?', ru: 'Избавьтесь от знаменателей: $2x + 8 = A(x+3) + B(x+1)$. При каком $x$ пропадает член с $B$?' },
       explain: { en: 'Put $x = -1$: $6 = 2A$, so $A = 3$. Putting $x = -3$ gives $2 = -2B$, so $B = -1$: the fraction is $\\dfrac{3}{x+1} - \\dfrac{1}{x+3}$.', ru: 'Положите $x = -1$: $6 = 2A$, значит $A = 3$. При $x = -3$ получится $2 = -2B$, то есть $B = -1$: дробь равна $\\dfrac{3}{x+1} - \\dfrac{1}{x+3}$.' },
     },
-    { type: 'orig', to: 'b25', key: { b19: { en: 'Equal coefficients', ru: 'Равные коэффициенты' } } },
+    { type: 'orig', to: 'b25', key: { b19: { en: 'Equal coefficients', ru: 'Равные коэффициенты' } }, tips: {
+      b23: { tex: '-2x= A+B(x+1)', html: { en: 'With $C = 1$, move $(x+1)^2$ to the left: \\[ 3x^2 - 2x + 1 - (x^2 + 2x + 1) = 2x^2 - 4x = 2x(x-2). \\] The right side is $A(x-2) + B(x+1)(x-2)$; divide both by $x - 2$: $2x = A + B(x+1)$. (The original prints $-2x$ here, a slip; the next line has $2x$.) At $x = -1$ this gives $A = -2$.', ru: 'При $C = 1$ перенесём $(x+1)^2$ влево: \\[ 3x^2 - 2x + 1 - (x^2 + 2x + 1) = 2x^2 - 4x = 2x(x-2). \\] Справа стоит $A(x-2) + B(x+1)(x-2)$; разделим обе части на $x - 2$: $2x = A + B(x+1)$. (В оригинале здесь напечатано $-2x$ — опечатка; строкой ниже стоит $2x$.) При $x = -1$ получаем $A = -2$.' } },
+    } },
     {
       type: 'quiz',
       q: { en: 'Which partial fractions must you allow for in $\\dfrac{5x+1}{(x^2+2)(x-3)^2}$?', ru: 'Какие простейшие дроби надо допустить для $\\dfrac{5x+1}{(x^2+2)(x-3)^2}$?' },
@@ -4718,7 +4832,9 @@ Course.lesson({
       answer: 0,
       explain: { en: 'A factor with $x^2$ gets $Ax + B$ on top (Case II); a squared factor gets one fraction for each power, each with a plain number on top (Case III). That makes four unknowns, and the numerator after clearing has four coefficients to match.', ru: 'Множитель с $x^2$ получает сверху $Ax + B$ (случай II); квадрат множителя даёт по дроби на каждую степень, с простым числом сверху (случай III). Всего четыре неизвестных — и как раз четыре коэффициента, которые надо сравнить.' },
     },
-    { type: 'orig', to: 'b35' },
+    { type: 'orig', to: 'b35', tips: {
+      b34: { tex: '\\begin{align*} \\frac{dy}{dx} &amp;= -\\frac{(6x^2+7x-3) × 4 + (5 - 4x)(12x + 7)}{(6x^2 + 7x - 3)^2}\\\\ &amp;= \\frac{24x^2 - 60x - 23}{(6x^2 + 7x - 3)^2}. \\end{align*}', html: { en: 'Open the brackets in the top: \\begin{align*} (6x^2+7x-3) × 4 &= 24x^2 + 28x - 12 \\\\ (5-4x)(12x+7) &= 60x + 35 - 48x^2 - 28x = -48x^2 + 32x + 35 \\end{align*} Their sum is $-24x^2 + 60x + 23$, and the minus sign in front turns it into $24x^2 - 60x - 23$.', ru: 'Раскроем скобки в числителе: \\begin{align*} (6x^2+7x-3) × 4 &= 24x^2 + 28x - 12 \\\\ (5-4x)(12x+7) &= 60x + 35 - 48x^2 - 28x = -48x^2 + 32x + 35 \\end{align*} Их сумма $-24x^2 + 60x + 23$, а минус перед дробью превращает её в $24x^2 - 60x - 23$.' } },
+    } },
     {
       type: 'build', id: 'pf-diff',
       q: { en: 'First split $y = \\dfrac{x+5}{(x-1)(x+2)}$ into partial fractions, then differentiate each piece. What is $\\dfrac{dy}{dx}$?', ru: 'Сначала разложите $y = \\dfrac{x+5}{(x-1)(x+2)}$ на простейшие дроби, затем продифференцируйте каждую. Чему равно $\\dfrac{dy}{dx}$?' },
@@ -4981,7 +5097,16 @@ Course.lesson({
       hint: { en: 'Organic growth multiplies by the same factor in equal times. What did three hours multiply the colony by?', ru: 'Органический рост за равные промежутки времени умножает на один и тот же множитель. Во сколько раз колония выросла за три часа?' },
       explain: { en: 'Three hours multiply it by $3$, so the next three hours do the same: $1200 \\times 3 = 3600$. Not $2000$: that would be growth by equal steps, like simple interest.', ru: 'За три часа колония утроилась, значит, следующие три часа снова её утроят: $1200 \\times 3 = 3600$. Не $2000$ — так рос бы капитал равными шагами, как при простых процентах.' },
     },
-    { type: 'orig', to: 'b31' },
+    { type: 'orig', to: 'b31', tips: {
+      b23: { tex: 'b = \\dfrac{1}{n}', html: {
+        en: 'How each term simplifies: with $a = 1$ every power of $a$ is just $1$, and each power of $b$ puts one more $n$ underneath. The third term, for instance: \\[ n(n-1) \\cdot \\frac{1}{2!} \\cdot \\frac{1}{n^2} = \\frac{1}{2!} \\cdot \\frac{n(n-1)}{n \\cdot n} = \\frac{1}{2!}\\left(\\frac{n-1}{n}\\right). \\] The second term is $n \\cdot \\frac{1}{n} = 1$, and the fourth is $\\frac{1}{3!} \\cdot \\frac{n(n-1)(n-2)}{n^3} = \\frac{1}{3!} \\cdot \\frac{(n-1)(n-2)}{n^2}$.',
+        ru: 'Как упрощается каждый член: при $a = 1$ любая степень $a$ равна $1$, а каждая степень $b$ добавляет в знаменатель ещё одно $n$. Например, третий член: \\[ n(n-1) \\cdot \\frac{1}{2!} \\cdot \\frac{1}{n^2} = \\frac{1}{2!} \\cdot \\frac{n(n-1)}{n \\cdot n} = \\frac{1}{2!}\\left(\\frac{n-1}{n}\\right). \\] Второй член равен $n \\cdot \\frac{1}{n} = 1$, а четвёртый — $\\frac{1}{3!} \\cdot \\frac{n(n-1)(n-2)}{n^3} = \\frac{1}{3!} \\cdot \\frac{(n-1)(n-2)}{n^2}$.',
+      } },
+      b29: { tex: '\\left(1 + \\dfrac{1}{n}\\right)^{nx}', html: {
+        en: 'In the expansion below every power of $1$ is $1$. Multiply out the brackets: $nx(nx-1) = n^2x^2 - nx$ and $nx(nx-1)(nx-2) = n^3x^3 - 3n^2x^2 + 2nx$. Then divide each term by the power of $n$ underneath: \\[ \\frac{n^2x^2 - nx}{n^2} = x^2 - \\frac{x}{n}. \\] When $n$ is made enormous, every piece that still has $n$ underneath dwindles to nothing.',
+        ru: 'В разложении ниже любая степень $1$ равна $1$. Раскройте скобки: $nx(nx-1) = n^2x^2 - nx$ и $nx(nx-1)(nx-2) = n^3x^3 - 3n^2x^2 + 2nx$. Затем разделите каждое слагаемое на степень $n$ в знаменателе: \\[ \\frac{n^2x^2 - nx}{n^2} = x^2 - \\frac{x}{n}. \\] Когда $n$ становится огромным, каждый член, у которого в знаменателе осталось $n$, исчезает.',
+      } },
+    } },
     {
       type: 'widget',
       title: { en: 'The exponential series, term by term', ru: 'Показательный ряд по членам' },
@@ -5144,6 +5269,16 @@ Course.lesson({
     },
     {
       type: 'orig', to: 'b86',
+      tips: {
+        b79: { tex: "\\begin{align*} \\frac{dy}{dz} &amp;= \\frac{1}{z};\\quad \\frac{dz}{dx} = 6x + \\frac{x}{\\sqrt{x^2+a}}; \\\\ \\frac{dy}{dx} &amp;= \\frac{6x + \\dfrac{x}{\\sqrt{x^2+a}}}{3x^2 + \\sqrt{a+x^2}} = \\frac{x(1 + 6\\sqrt{x^2+a})}{(3x^2 + \\sqrt{x^2+a}) \\sqrt{x^2+a}}. \\end{align*}", html: {
+          en: 'The last step multiplies the top and the bottom of the fraction by $\\sqrt{x^2+a}$ (and $\\sqrt{a+x^2}$ is the same thing): \\begin{align*} \\Bigl(6x + \\frac{x}{\\sqrt{x^2+a}}\\Bigr)\\sqrt{x^2+a} &= 6x\\sqrt{x^2+a} + x \\\\ &= x(1 + 6\\sqrt{x^2+a}). \\end{align*} The bottom becomes $(3x^2 + \\sqrt{x^2+a})\\sqrt{x^2+a}$.',
+          ru: 'Последний шаг — умножить числитель и знаменатель дроби на $\\sqrt{x^2+a}$ (а $\\sqrt{a+x^2}$ — то же самое): \\begin{align*} \\Bigl(6x + \\frac{x}{\\sqrt{x^2+a}}\\Bigr)\\sqrt{x^2+a} &= 6x\\sqrt{x^2+a} + x \\\\ &= x(1 + 6\\sqrt{x^2+a}). \\end{align*} Знаменатель становится $(3x^2 + \\sqrt{x^2+a})\\sqrt{x^2+a}$.',
+        } },
+        b85: { tex: "\\begin{align*} \\log y &amp;= -ax \\log a^{x} = -ax^{2} \\cdot \\log a.\\\\ \\frac{1}{y} \\frac{dy}{dx} &amp;= -2ax \\cdot \\log a\\\\ \\frac{dy}{dx} &amp;= -2ax\\left(\\frac{1}{a^{x}}\\right)^{ax} \\cdot \\log a = -2x a^{1-ax^{2}} \\cdot \\log a. \\end{align*}", html: {
+          en: 'Two rules for logarithms do the work: $\\log \\frac{1}{q} = -\\log q$ and $\\log q^k = k\\log q$. So \\[ \\log\\Bigl(\\frac{1}{a^x}\\Bigr)^{ax} = ax \\cdot \\log\\frac{1}{a^x} = -ax \\cdot \\log a^x = -ax \\cdot x\\log a. \\] At the end, $\\bigl(\\frac{1}{a^x}\\bigr)^{ax} = a^{-ax^2}$, and $a \\cdot a^{-ax^2} = a^{1-ax^2}$.',
+          ru: 'Всю работу делают два правила логарифмов: $\\log \\frac{1}{q} = -\\log q$ и $\\log q^k = k\\log q$. Поэтому \\[ \\log\\Bigl(\\frac{1}{a^x}\\Bigr)^{ax} = ax \\cdot \\log\\frac{1}{a^x} = -ax \\cdot \\log a^x = -ax \\cdot x\\log a. \\] В конце $\\bigl(\\frac{1}{a^x}\\bigr)^{ax} = a^{-ax^2}$, а $a \\cdot a^{-ax^2} = a^{1-ax^2}$.',
+        } },
+      },
       notes: {
         b78: {
           en: 'Here and in example (12) Thompson writes plain $\\log$; he means $\\log_\\epsilon$.',
@@ -5262,7 +5397,12 @@ Course.lesson({
     ru: 'Когда что-то убывает со скоростью, пропорциональной тому, что осталось, оно следует закону $y = b\\epsilon^{-t/T}$, а постоянная времени $T$ говорит, как быстро.',
   },
   blocks: [
-    { type: 'orig', to: 'b3', skip: ['b2'], key: { b3: { en: 'The die-away curve', ru: 'Кривая затухания' } } },
+    { type: 'orig', to: 'b3', skip: ['b2'], key: { b3: { en: 'The die-away curve', ru: 'Кривая затухания' } }, tips: {
+      b3: { tex: 'p=\\epsilon^{-a}', html: {
+        en: '$\\log_\\epsilon p = -a$ says just this: $\\epsilon$ raised to the power $-a$ gives $p$. Then \\[ bp^x = b\\bigl(\\epsilon^{-a}\\bigr)^x = b\\epsilon^{-ax}, \\] because a power of a power multiplies the indices.',
+        ru: '$\\log_\\epsilon p = -a$ означает ровно это: $\\epsilon$ в степени $-a$ даёт $p$. Тогда \\[ bp^x = b\\bigl(\\epsilon^{-a}\\bigr)^x = b\\epsilon^{-ax}, \\] потому что при возведении степени в степень показатели перемножаются.',
+      } },
+    } },
     {
       type: 'widget',
       figs: ['f42'],
@@ -5730,7 +5870,19 @@ Course.lesson({
       answer: 0,
       explain: { en: 'The slope is $\\cos\\theta$, largest ($\\pm 1$) where the sine itself is zero. The sine changes fastest as it passes through zero and slowest at its peaks.', ru: 'Наклон равен $\\cos\\theta$ и наибольший ($\\pm 1$) там, где сам синус равен нулю. Синус меняется быстрее всего, проходя через ноль, и медленнее всего на вершинах.' },
     },
-    { type: 'orig', to: 'b22', key: { b14: { en: 'The cosine', ru: 'Косинус' } }, notes: {
+    { type: 'orig', to: 'b22', key: { b14: { en: 'The cosine', ru: 'Косинус' } }, tips: {
+      b14: { tex: "\\begin{align*} &amp;\\frac{dy}{d\\theta} = -\\sin \\theta. \\end{align*}", html: {
+        en: 'Why $\\cos\\bigl(\\frac{\\pi}{2} - \\theta\\bigr) = \\sin\\theta$: in a right-angled triangle the two other angles add up to $\\frac{\\pi}{2}$, that is $90°$. The side opposite one of them is the side next to the other, so the cosine of one angle is the sine of the other.',
+        ru: 'Почему $\\cos\\bigl(\\frac{\\pi}{2} - \\theta\\bigr) = \\sin\\theta$: в прямоугольном треугольнике два других угла в сумме дают $\\frac{\\pi}{2}$, то есть $90°$. Катет, противолежащий одному из них, прилежит к другому, поэтому косинус одного угла равен синусу другого.',
+      } },
+      b15: { tex: {
+        en: "\\begin{align*} \\tan(\\theta + d\\theta) &amp;= \\frac{\\tan\\theta + \\tan d\\theta} {1 - \\tan\\theta·\\tan d\\theta}; \\\\ \\text{whence}\\; dy &amp;= \\frac{\\tan\\theta + \\tan d\\theta} {1-\\tan\\theta·\\tan d\\theta} - \\tan\\theta \\\\ &amp;= \\frac{(1 + \\tan^2\\theta)\\tan d\\theta} {1-\\tan\\theta·\\tan d\\theta}. \\end{align*}",
+        ru: "\\begin{align*} \\tan(\\theta + d\\theta) &amp;= \\frac{\\tan\\theta + \\tan d\\theta} {1 - \\tan\\theta·\\tan d\\theta}; \\\\ \\text{откуда}\\; dy &amp;= \\frac{\\tan\\theta + \\tan d\\theta} {1-\\tan\\theta·\\tan d\\theta} - \\tan\\theta \\\\ &amp;= \\frac{(1 + \\tan^2\\theta)\\tan d\\theta} {1-\\tan\\theta·\\tan d\\theta}. \\end{align*}",
+      }, html: {
+        en: 'How the last line is reached: put $\\tan\\theta$ over the same denominator and subtract. \\begin{align*} dy &= \\frac{\\tan\\theta + \\tan d\\theta - \\tan\\theta\\,(1 - \\tan\\theta\\tan d\\theta)}{1 - \\tan\\theta\\tan d\\theta} \\\\ &= \\frac{\\tan d\\theta + \\tan^2\\theta\\tan d\\theta}{1 - \\tan\\theta\\tan d\\theta} \\\\ &= \\frac{(1 + \\tan^2\\theta)\\tan d\\theta}{1 - \\tan\\theta\\tan d\\theta}. \\end{align*}',
+        ru: 'Как получается последняя строка: приведите $\\tan\\theta$ к тому же знаменателю и вычтите. \\begin{align*} dy &= \\frac{\\tan\\theta + \\tan d\\theta - \\tan\\theta\\,(1 - \\tan\\theta\\tan d\\theta)}{1 - \\tan\\theta\\tan d\\theta} \\\\ &= \\frac{\\tan d\\theta + \\tan^2\\theta\\tan d\\theta}{1 - \\tan\\theta\\tan d\\theta} \\\\ &= \\frac{(1 + \\tan^2\\theta)\\tan d\\theta}{1 - \\tan\\theta\\tan d\\theta}. \\end{align*}',
+      } },
+    }, notes: {
       b16: {
         en: '$\\sec\\theta$, the secant, means $\\dfrac{1}{\\cos\\theta}$, so $\\sec^2\\theta = \\dfrac{1}{\\cos^2\\theta}$. Likewise “cosec” (now often written csc) is $\\dfrac{1}{\\sin\\theta}$, and “cotan” or $\\cot$ is $\\dfrac{1}{\\tan\\theta}$.',
         ru: '$\\sec\\theta$, секанс, означает $\\dfrac{1}{\\cos\\theta}$, так что $\\sec^2\\theta = \\dfrac{1}{\\cos^2\\theta}$. Точно так же «cosec», косеканс, — это $\\dfrac{1}{\\sin\\theta}$, а «cotan», или $\\cot$, котангенс, — это $\\dfrac{1}{\\tan\\theta}$. В русских книгах тангенс и котангенс пишут $\\operatorname{tg}$ и $\\operatorname{ctg}$.',
@@ -5856,7 +6008,12 @@ Course.lesson({
       answer: 0,
       explain: { en: '$\\sin \\to \\cos \\to -\\sin \\to -\\cos \\to \\sin$: four quarter-period slides make a whole period.', ru: '$\\sin \\to \\cos \\to -\\sin \\to -\\cos \\to \\sin$: четыре сдвига на четверть периода дают целый период.' },
     },
-    { type: 'orig', to: 'end' },
+    { type: 'orig', to: 'end', tips: {
+      b39: { tex: "\\begin{align*} \\frac{dy}{d\\theta} &amp;= \\frac{-\\sin^2\\theta - \\cos^2 \\theta}{\\sin^2 \\theta}\\\\ &amp;= -(1+\\cot^2 \\theta) = -\\text{cosec}^2 \\theta. \\end{align*}", html: {
+        en: 'Differentiate the fraction by the rule for quotients, with $\\cos\\theta$ giving $-\\sin\\theta$ and $\\sin\\theta$ giving $\\cos\\theta$: \\[ \\frac{\\sin\\theta\\,(-\\sin\\theta) - \\cos\\theta \\cdot \\cos\\theta}{\\sin^2\\theta}. \\] Splitting it, $-\\frac{\\sin^2\\theta}{\\sin^2\\theta} - \\frac{\\cos^2\\theta}{\\sin^2\\theta} = -1 - \\cot^2\\theta$. And $1 + \\cot^2\\theta = \\frac{\\sin^2\\theta + \\cos^2\\theta}{\\sin^2\\theta} = \\frac{1}{\\sin^2\\theta} = \\text{cosec}^2\\theta$.',
+        ru: 'Дифференцируем дробь по правилу для частного; $\\cos\\theta$ даёт $-\\sin\\theta$, а $\\sin\\theta$ даёт $\\cos\\theta$: \\[ \\frac{\\sin\\theta\\,(-\\sin\\theta) - \\cos\\theta \\cdot \\cos\\theta}{\\sin^2\\theta}. \\] Разбив дробь, получаем $-\\frac{\\sin^2\\theta}{\\sin^2\\theta} - \\frac{\\cos^2\\theta}{\\sin^2\\theta} = -1 - \\cot^2\\theta$. А $1 + \\cot^2\\theta = \\frac{\\sin^2\\theta + \\cos^2\\theta}{\\sin^2\\theta} = \\frac{1}{\\sin^2\\theta} = \\text{cosec}^2\\theta$.',
+      } },
+    } },
     {
       type: 'exercises', set: 'XIV',
       items: {
@@ -6065,7 +6222,16 @@ Course.lesson({
         c.slider({ label: { en: 'Speed $a$', ru: 'Скорость $a$' }, min: 0.5, max: 1.5, step: 0.05, value: a, format: v => v.toFixed(2), onInput: v => { a = v; f.redraw(); } });
       },
     },
-    { type: 'orig', to: 'b20', key: { b17: { en: 'Both slopes zero', ru: 'Оба наклона равны нулю' } } },
+    { type: 'orig', to: 'b20', key: { b17: { en: 'Both slopes zero', ru: 'Оба наклона равны нулю' } }, tips: {
+      b16: { tex: "\\begin{align*} P &amp;= (15-x)(15-y)(x+y-15) \\\\ &amp;= xy^2 + x^2y - 15x^2 - 15y^2 - 45xy + 450x + 450y - 3375. \\end{align*}", html: {
+        en: 'Multiply out step by step. First $(15-x)(15-y) = 225 - 15x - 15y + xy$. Then multiply each of these four terms by $(x + y - 15)$: \\begin{align*} 225(x+y-15) &= 225x + 225y - 3375 \\\\ -15x(x+y-15) &= -15x^2 - 15xy + 225x \\\\ -15y(x+y-15) &= -15xy - 15y^2 + 225y \\\\ xy(x+y-15) &= x^2y + xy^2 - 15xy \\end{align*} Adding up: $-15xy$ three times makes $-45xy$, and $225x$ twice makes $450x$ (likewise $450y$).',
+        ru: 'Раскрываем скобки по шагам. Сначала $(15-x)(15-y) = 225 - 15x - 15y + xy$. Затем умножаем каждое из этих четырёх слагаемых на $(x + y - 15)$: \\begin{align*} 225(x+y-15) &= 225x + 225y - 3375 \\\\ -15x(x+y-15) &= -15x^2 - 15xy + 225x \\\\ -15y(x+y-15) &= -15xy - 15y^2 + 225y \\\\ xy(x+y-15) &= x^2y + xy^2 - 15xy \\end{align*} Складываем: трижды $-15xy$ дают $-45xy$, а дважды $225x$ — $450x$ (так же и $450y$).',
+      } },
+      b19: { tex: "\\[ P = (15-x)^2 (2x-15) = 2x^3 - 75x^2 + 900x - 3375. \\]", html: {
+        en: 'With $y = x$: $(15-x)(15-y)$ becomes $(15-x)^2$, and $x + y - 15$ becomes $2x - 15$. Multiplying out: \\begin{align*} (15-x)^2 &= 225 - 30x + x^2, \\\\ (225 - 30x + x^2)(2x - 15) &= 450x - 3375 - 60x^2 + 450x + 2x^3 - 15x^2 \\\\ &= 2x^3 - 75x^2 + 900x - 3375. \\end{align*} And $6x^2 - 150x + 900 = 6(x^2 - 25x + 150) = 6(x - 10)(x - 15)$, which is zero at $x = 10$ and at $x = 15$.',
+        ru: 'При $y = x$ произведение $(15-x)(15-y)$ становится $(15-x)^2$, а $x + y - 15$ — это $2x - 15$. Раскрываем скобки: \\begin{align*} (15-x)^2 &= 225 - 30x + x^2, \\\\ (225 - 30x + x^2)(2x - 15) &= 450x - 3375 - 60x^2 + 450x + 2x^3 - 15x^2 \\\\ &= 2x^3 - 75x^2 + 900x - 3375. \\end{align*} А $6x^2 - 150x + 900 = 6(x^2 - 25x + 150) = 6(x - 10)(x - 15)$, что обращается в нуль при $x = 10$ и при $x = 15$.',
+      } },
+    } },
     {
       type: 'widget',
       title: { en: 'The string triangle on a map', ru: 'Треугольник из бечёвки на карте' },
@@ -6151,7 +6317,12 @@ Course.lesson({
       answer: 0,
       explain: { en: 'At the top the ground is level in every direction, so both slices are flat at once. That is the condition Thompson writes as $\\dfrac{\\partial P}{\\partial x} = 0$ and $\\dfrac{\\partial P}{\\partial y} = 0$.', ru: 'На вершине земля горизонтальна во все стороны, поэтому оба среза плоские одновременно. Это и есть условие, которое Томпсон пишет как $\\dfrac{\\partial P}{\\partial x} = 0$ и $\\dfrac{\\partial P}{\\partial y} = 0$.' },
     },
-    { type: 'orig', to: 'b23' },
+    { type: 'orig', to: 'b23', tips: {
+      b23: { tex: "\\[ x = \\sqrt[3]{2V}. \\]", html: {
+        en: 'Where the cube root comes from: with $y = x$ the depth is $\\frac{V}{x^2}$, so $S = x^2 + \\frac{2V}{x} + \\frac{2V}{x} = x^2 + \\frac{4V}{x}$. Setting $2x - \\frac{4V}{x^2} = 0$ and multiplying by $\\frac{x^2}{2}$ gives $x^3 = 2V$, so $x = \\sqrt[3]{2V}$.',
+        ru: 'Откуда кубический корень: при $y = x$ глубина равна $\\frac{V}{x^2}$, так что $S = x^2 + \\frac{2V}{x} + \\frac{2V}{x} = x^2 + \\frac{4V}{x}$. Приравняв $2x - \\frac{4V}{x^2}$ нулю и умножив на $\\frac{x^2}{2}$, получаем $x^3 = 2V$, то есть $x = \\sqrt[3]{2V}$.',
+      } },
+    } },
     {
       type: 'check', id: 'box32',
       q: { en: 'An open steel tank (no lid) with a rectangular base must hold $32$ cubic metres. Using the result above, how long should it be, in metres, to use the least steel?', ru: 'Открытый стальной бак (без крышки) с прямоугольным дном должен вмещать $32$ кубических метра. Какой длины, по полученному выше результату, он должен быть, чтобы стали ушло меньше всего?' },
@@ -6274,7 +6445,7 @@ Course.lesson({
     {
       type: 'widget', figs: ['f47', 'f48'],
       title: { en: 'A line rebuilt from its slope', ru: 'Прямая, восстановленная по наклону' },
-      caption: { en: 'Little triangles, each with the same slope $\\dfrac{dy}{dx} = a$, are put end to end. They always make a straight line of slope $a$, but the slope says nothing about where to start: drag the red point up and down the $y$ axis to choose the height $C$. The grey dashed line is the same line started at $O$. Point at a triangle to see its $dx$ and $dy$.', ru: 'Маленькие треугольнички, у каждого одинаковый наклон $\\dfrac{dy}{dx} = a$, приставлены друг к другу. Они всегда складываются в прямую с наклоном $a$, но наклон ничего не говорит о том, откуда начать: тащите красную точку вверх и вниз по оси $y$, чтобы выбрать высоту $C$. Серая пунктирная прямая — та же прямая, начатая в $O$. Наведите на треугольничек, чтобы увидеть его $dx$ и $dy$.' },
+      caption: { en: 'Little triangles, each with the same slope $\\dfrac{dy}{dx} = a$, are put end to end. They always make a straight line of slope $a$, but the slope says nothing about where to start: drag the red point up and down the $y$ axis to choose the height $C$. The grey dashed line is the same line started at $O$. Point at a triangle to see its $dx$ and $dy$.', ru: 'Маленькие треугольники, у каждого одинаковый наклон $\\dfrac{dy}{dx} = a$, приставлены друг к другу. Они всегда складываются в прямую с наклоном $a$, но наклон ничего не говорит о том, откуда начать: тащите красную точку вверх и вниз по оси $y$, чтобы выбрать высоту $C$. Серая пунктирная прямая — та же прямая, начатая в $O$. Наведите на треугольник, чтобы увидеть его $dx$ и $dy$.' },
       setup(el, api) {
         let a = 0.5, C = 2, n = 10;
         const f = api.fig(el, (g, W, H, f) => {
@@ -6310,7 +6481,7 @@ Course.lesson({
           api.knob(g, K, api.css('--hot'), f.anim('kn', f.dragging || (api.near(f.ptr, K[0], K[1], 20)) ? 1 : 0));
           f.P = P; f.K = K;
           const tri = hov >= 0 ? api.L({ en: `this triangle: ${api.tex('dx = ' + +h.toFixed(2))}, ${api.tex('dy = ' + +(a * h).toFixed(3))}<br>`, ru: `этот треугольничек: ${api.tex('dx = ' + +h.toFixed(2))}, ${api.tex('dy = ' + +(a * h).toFixed(3))}<br>` }) : '';
-          readout.innerHTML = tri + `${api.tex(`y = ${+a.toFixed(2)}x + ${+C.toFixed(2)}`)} &nbsp; ${api.L({ en: 'every triangle', ru: 'у каждого треугольничка' })} ${api.tex('\\dfrac{dy}{dx}')} = <b>${+a.toFixed(2)}</b>, &nbsp; ${api.L({ en: 'at', ru: 'при' })} ${api.tex('x = 0')}: ${api.tex('y = C')} = <b>${+C.toFixed(2)}</b>`;
+          readout.innerHTML = tri + `${api.tex(`y = ${+a.toFixed(2)}x + ${+C.toFixed(2)}`)} &nbsp; ${api.L({ en: 'every triangle', ru: 'у каждого треугольника' })} ${api.tex('\\dfrac{dy}{dx}')} = <b>${+a.toFixed(2)}</b>, &nbsp; ${api.L({ en: 'at', ru: 'при' })} ${api.tex('x = 0')}: ${api.tex('y = C')} = <b>${+C.toFixed(2)}</b>`;
         }, { height: 330 });
         const readout = api.readout(el);
         api.drag(f, () => f.P ? [{ x: f.K[0], y: f.K[1], set: (px, py) => { C = Math.round(Math.max(0, Math.min(4, f.P.iY(py))) * 20) / 20; } }] : [], { radius: 22 });
@@ -6323,7 +6494,7 @@ Course.lesson({
     {
       type: 'widget', figs: ['f49', 'f50', 'f51'],
       title: { en: 'A curve rebuilt from its slopes', ru: 'Кривая, восстановленная по наклонам' },
-      caption: { en: 'Each triangle has the slope $\\dfrac{dy}{dx} = \\tfrac15 x$ taken at the middle of its base, and the black pieces are fitted corner to corner. Take more, smaller pieces and they hug the blue curve $y = \\tfrac1{10}x^2 + C$ ever closer; their corners lie exactly on it. Drag the red point to change the starting height $C$, and point at a triangle to see its slope.', ru: 'У каждого треугольничка наклон $\\dfrac{dy}{dx} = \\tfrac15 x$ взят в середине его основания, а чёрные кусочки приставлены угол к углу. Берите больше кусочков помельче — и они всё теснее прилегают к синей кривой $y = \\tfrac1{10}x^2 + C$; их углы лежат точно на ней. Тащите красную точку, чтобы менять начальную высоту $C$, и наводите на треугольничек, чтобы увидеть его наклон.' },
+      caption: { en: 'Each triangle has the slope $\\dfrac{dy}{dx} = \\tfrac15 x$ taken at the middle of its base, and the black pieces are fitted corner to corner. Take more, smaller pieces and they hug the blue curve $y = \\tfrac1{10}x^2 + C$ ever closer; their corners lie exactly on it. Drag the red point to change the starting height $C$, and point at a triangle to see its slope.', ru: 'У каждого треугольника наклон $\\dfrac{dy}{dx} = \\tfrac15 x$ взят в середине его основания, а чёрные кусочки приставлены угол к углу. Берите больше кусочков помельче — и они всё теснее прилегают к синей кривой $y = \\tfrac1{10}x^2 + C$; их углы лежат точно на ней. Тащите красную точку, чтобы менять начальную высоту $C$, и наводите на треугольник, чтобы увидеть его наклон.' },
       setup(el, api) {
         let n = 5, C = 0.5, smooth = true;
         const Y = x => x * x / 10 + C;
@@ -6512,6 +6683,12 @@ Course.lesson({
     },
     {
       type: 'orig', to: 'b51',
+      tips: {
+        b51: { tex: "\\[ \\int (x^2 + 3x + 2)\\, dx. \\]", html: {
+          en: 'Multiply each term of the first bracket by each term of the second: \\[ (x+1)(x+2) = x^2 + 2x + x + 2 = x^2 + 3x + 2. \\]',
+          ru: 'Умножьте каждое слагаемое первой скобки на каждое слагаемое второй: \\[ (x+1)(x+2) = x^2 + 2x + x + 2 = x^2 + 3x + 2. \\]',
+        } },
+      },
       notes: {
         b46: { en: 'Thompson writes $\\epsilon$ for the number $e = 2.718\\ldots$ and $\\log_\\epsilon x$ for the natural logarithm, today written $\\ln x$. A plain $\\log$ in his answers below means the same.', ru: 'Томпсон пишет $\\epsilon$ вместо числа $e = 2.718\\ldots$, а $\\log_\\epsilon x$ — вместо натурального логарифма, который сегодня пишут $\\ln x$. Просто $\\log$ в его ответах ниже означает то же самое.' },
         b48: { en: 'Today we know more than “no one has yet found it”: it has been proved that no combination of powers, roots, logarithms, exponentials and sines has $a^{-x^2}$ as its differential coefficient. The integral is needed so often, in probability above all, that it was given a name of its own, the error function.', ru: 'Сегодня мы знаем больше, чем «никто пока не нашёл»: доказано, что никакая комбинация степеней, корней, логарифмов, показательных функций и синусов не имеет $a^{-x^2}$ своим дифференциальным коэффициентом. Этот интеграл нужен так часто, прежде всего в теории вероятностей, что получил собственное имя — функция ошибок.' },
@@ -6568,7 +6745,12 @@ Course.lesson({
       answer: 0,
       explain: { en: 'Raising $-1$ by one gives $0$, and dividing by $0$ is meaningless. As Thompson says, $x^0$ is a constant, so nothing differentiates into $x^{-1}$ by the power rule; the logarithm does.', ru: 'Увеличив $-1$ на единицу, получим $0$, а делить на $0$ бессмысленно. Как говорит Томпсон, $x^0$ — постоянная, поэтому по правилу степеней ничто не даёт при дифференцировании $x^{-1}$; это делает логарифм.' },
     },
-    { type: 'orig', to: 'b56', notes: { b53: { en: 'Here $\\log_{10} x = 0.4343\\,\\log_\\epsilon x$: logarithms to base $10$ were the ones in printed tables. Calculators made the tables unnecessary, but the factor still converts one logarithm into the other.', ru: 'Здесь $\\log_{10} x = 0.4343\\,\\log_\\epsilon x$: в печатных таблицах были логарифмы по основанию $10$. Калькуляторы сделали таблицы ненужными, но этот множитель по-прежнему переводит один логарифм в другой.' } } },
+    { type: 'orig', to: 'b56', tips: {
+      b54: { tex: "\\[ \\cos 2\\theta = \\cos^2\\theta - \\sin^2\\theta = 2\\cos^2 \\theta - 1; \\\\ \\]", html: {
+        en: 'The second step uses $\\sin^2\\theta + \\cos^2\\theta = 1$, that is $\\sin^2\\theta = 1 - \\cos^2\\theta$: \\[ \\cos^2\\theta - (1 - \\cos^2\\theta) = 2\\cos^2\\theta - 1. \\] Further on, $\\int \\cos 2\\theta\\, d\\theta = \\frac{\\sin 2\\theta}{2}$, because differentiating $\\sin 2\\theta$ gives $2\\cos 2\\theta$.',
+        ru: 'Второй шаг опирается на $\\sin^2\\theta + \\cos^2\\theta = 1$, то есть $\\sin^2\\theta = 1 - \\cos^2\\theta$: \\[ \\cos^2\\theta - (1 - \\cos^2\\theta) = 2\\cos^2\\theta - 1. \\] Дальше $\\int \\cos 2\\theta\\, d\\theta = \\frac{\\sin 2\\theta}{2}$, потому что производная $\\sin 2\\theta$ равна $2\\cos 2\\theta$.',
+      } },
+    }, notes: { b53: { en: 'Here $\\log_{10} x = 0.4343\\,\\log_\\epsilon x$: logarithms to base $10$ were the ones in printed tables. Calculators made the tables unnecessary, but the factor still converts one logarithm into the other.', ru: 'Здесь $\\log_{10} x = 0.4343\\,\\log_\\epsilon x$: в печатных таблицах были логарифмы по основанию $10$. Калькуляторы сделали таблицы ненужными, но этот множитель по-прежнему переводит один логарифм в другой.' } } },
     {
       type: 'build', id: 'cos3x',
       q: { en: 'Build $\\int \\cos 3x\\,dx$. Leave out the $+\\,C$ here, and put the angle in brackets: sin(3x).', ru: 'Соберите $\\int \\cos 3x\\,dx$. Здесь $+\\,C$ не пишите, а угол заключите в скобки: sin(3x).' },
@@ -6892,7 +7074,15 @@ Course.lesson({
       hint: { en: 'First find where they cross: $4 - x^2 = x + 2$ gives $x = -2$ and $x = 1$. Between these limits the parabola is on top, so each strip is $\\left[(4 - x^2) - (x + 2)\\right]dx$.', ru: 'Сначала найдите точки пересечения: $4 - x^2 = x + 2$ даёт $x = -2$ и $x = 1$. Между этими пределами парабола выше, так что каждая полоса равна $\\left[(4 - x^2) - (x + 2)\\right]dx$.' },
       explain: { en: '$\\left[2x - \\tfrac{x^2}{2} - \\tfrac{x^3}{3}\\right]_{-2}^{1} = \\tfrac{7}{6} - \\left(-\\tfrac{10}{3}\\right) = 4.5$. Upper curve less lower curve, strip by strip: the same subtraction Thompson uses for the ring.', ru: '$\\left[2x - \\tfrac{x^2}{2} - \\tfrac{x^3}{3}\\right]_{-2}^{1} = \\tfrac{7}{6} - \\left(-\\tfrac{10}{3}\\right) = 4.5$. Верхняя кривая минус нижняя, полоса за полосой: то же вычитание, что у Томпсона для кольца.' },
     },
-    { type: 'orig', to: 'b52', skip: ['b48'] },
+    { type: 'orig', to: 'b52', skip: ['b48'], tips: {
+      b45: { tex: {
+        en: "\\begin{align*} \\text{area} &amp;= \\int^{v=v_2}_{v=v_1} cv^{-n} · dv \\\\ &amp;= c\\left[\\frac{1}{1-n} v^{1-n} \\right]^{v_2} _{v_1} \\\\ &amp;= c \\frac{1}{1-n} (v_2^{1-n} - v_1^{1-n}) \\\\ &amp;= \\frac{-c}{0.42}\\left(\\frac{1}{v_2^{0.42}} - \\frac{1}{v_1^{0.42}}\\right). \\end{align*}",
+        ru: "\\begin{align*} \\text{площадь} &amp;= \\int^{v=v_2}_{v=v_1} cv^{-n} · dv \\\\ &amp;= c\\left[\\frac{1}{1-n} v^{1-n} \\right]^{v_2} _{v_1} \\\\ &amp;= c \\frac{1}{1-n} (v_2^{1-n} - v_1^{1-n}) \\\\ &amp;= \\frac{-c}{0.42}\\left(\\frac{1}{v_2^{0.42}} - \\frac{1}{v_1^{0.42}}\\right). \\end{align*}",
+      }, html: {
+        en: 'From $pv^n = c$ the curve is $p = cv^{-n}$. The last line puts in $n = 1.42$: then $1 - n = -0.42$, so $\\frac{c}{1-n} = \\frac{-c}{0.42}$, and $v^{-0.42} = \\frac{1}{v^{0.42}}$, because a negative power means one over the positive power.',
+        ru: 'Из $pv^n = c$ кривая записывается как $p = cv^{-n}$. В последней строке подставлено $n = 1.42$: тогда $1 - n = -0.42$, так что $\\frac{c}{1-n} = \\frac{-c}{0.42}$, а $v^{-0.42} = \\frac{1}{v^{0.42}}$, ведь отрицательная степень означает единицу, делённую на положительную.',
+      } },
+    } },
     {
       type: 'widget',
       figs: ['f59'],
@@ -7035,9 +7225,18 @@ Course.lesson({
       hint: { en: 'Set $\\dfrac{dy}{dx} = 1 - 2x = 0$.', ru: 'Приравняйте $\\dfrac{dy}{dx} = 1 - 2x$ нулю.' },
       explain: { en: 'At $x = \\tfrac12$, $y = \\tfrac12 - \\tfrac14 = \\tfrac14$: one and a half times the mean ordinate $\\tfrac16$.', ru: 'При $x = \\tfrac12$ получаем $y = \\tfrac12 - \\tfrac14 = \\tfrac14$ — в полтора раза больше средней ординаты $\\tfrac16$.' },
     },
-    { type: 'orig', to: 'b78', skip: ['b75'], notes: { b63: {
+    { type: 'orig', to: 'b78', skip: ['b75'], tips: {
+      b63: { tex: "\\begin{align*} 2\\pi \\int^{x=6}_{x=0} y\\, dx &amp;= 2\\pi \\int^{x=6}_{x=0} (x^2-5)\\, dx = 2\\pi \\left[\\frac{x^3}{3} - 5x\\right]^6_0 \\\\ &amp;= 6.28 × 42=263.76. \\end{align*}", html: {
+        en: 'Putting in the limits: at $x = 6$ the bracket is $\\frac{216}{3} - 30 = 72 - 30 = 42$; at $x = 0$ it is $0$. And $2\\pi$ is about $6.28$.',
+        ru: 'Подставляем пределы: при $x = 6$ скобка равна $\\frac{216}{3} - 30 = 72 - 30 = 42$, при $x = 0$ она равна $0$. А $2\\pi$ — это примерно $6.28$.',
+      } },
+      b70: { tex: 'r=a(1+\\cos \\theta)', html: {
+        en: 'In the working below: $(1+\\cos\\theta)^2 = 1 + 2\\cos\\theta + \\cos^2\\theta$, and $\\cos^2\\theta$ is integrated by the dodge of Chapter XVIII: $\\int \\cos^2\\theta\\, d\\theta = \\frac{\\theta}{2} + \\frac{\\sin 2\\theta}{4}$. At $\\theta = \\frac{\\pi}{2}$ the bracket is $\\frac{\\pi}{2} + 2 + \\frac{\\pi}{4} + 0 = \\frac{3\\pi + 8}{4}$, at $\\theta = 0$ it is $0$, and $\\frac{a^2}{2} \\cdot \\frac{3\\pi + 8}{4} = \\frac{a^2(3\\pi + 8)}{8}$.',
+        ru: 'В выкладке ниже $(1+\\cos\\theta)^2 = 1 + 2\\cos\\theta + \\cos^2\\theta$, а $\\cos^2\\theta$ интегрируется уловкой из главы XVIII: $\\int \\cos^2\\theta\\, d\\theta = \\frac{\\theta}{2} + \\frac{\\sin 2\\theta}{4}$. При $\\theta = \\frac{\\pi}{2}$ скобка равна $\\frac{\\pi}{2} + 2 + \\frac{\\pi}{4} + 0 = \\frac{3\\pi + 8}{4}$, при $\\theta = 0$ — нулю, и $\\frac{a^2}{2} \\cdot \\frac{3\\pi + 8}{4} = \\frac{a^2(3\\pi + 8)}{8}$.',
+      } },
+    }, notes: { b63: {
       en: 'This belt formula treats each belt as if it were $dx$ wide, but where the curve slopes the belt is wider, about $dx\\sqrt{1 + (dy/dx)^2}$. Also, between $x = 0$ and $x = \\sqrt5$ the curve is below the axis, so $y$ is negative there and the formula subtracts that part. The true surface area is $2\\pi\\int |y|\\sqrt{1 + (dy/dx)^2}\\,dx$, which here is much larger than $263.76$.',
-      ru: 'Эта формула поясков считает каждый поясок шириной $dx$, но там, где кривая наклонна, поясок шире — примерно $dx\\sqrt{1 + (dy/dx)^2}$. Кроме того, между $x = 0$ и $x = \\sqrt5$ кривая лежит ниже оси, $y$ там отрицательна, и формула эту часть вычитает. Истинная площадь поверхности равна $2\\pi\\int |y|\\sqrt{1 + (dy/dx)^2}\\,dx$, и здесь она гораздо больше $263.76$.',
+      ru: 'Эта формула считает каждый пояс шириной $dx$, но там, где кривая наклонна, пояс шире — примерно $dx\\sqrt{1 + (dy/dx)^2}$. Кроме того, между $x = 0$ и $x = \\sqrt5$ кривая лежит ниже оси, $y$ там отрицательна, и формула эту часть вычитает. Истинная площадь поверхности равна $2\\pi\\int |y|\\sqrt{1 + (dy/dx)^2}\\,dx$, и здесь она гораздо больше $263.76$.',
     } } },
     {
       type: 'widget',
@@ -7225,7 +7424,12 @@ Course.lesson({
         f.canvas.addEventListener('pointercancel', () => { f.active = null; f.redraw(); });
       },
     },
-    { type: 'orig', to: 'b10' },
+    { type: 'orig', to: 'b10', tips: {
+      b7: { tex: "\\begin{align*} \\int \\cos^2 \\theta\\, d\\theta &amp;= \\cos \\theta \\sin \\theta+ \\int \\sin^2 \\theta\\, d\\theta \\\\ &amp;= \\frac{2 \\cos\\theta \\sin\\theta}{2} +\\int(1-\\cos^2 \\theta)\\, d\\theta \\\\ &amp;= \\frac{\\sin 2\\theta}{2} + \\int d\\theta - \\int \\cos^2 \\theta\\, d\\theta. \\end{align*}", html: {
+        en: 'Two school identities do the work: $\\sin^2\\theta = 1 - \\cos^2\\theta$ (from $\\sin^2\\theta + \\cos^2\\theta = 1$) and $2\\sin\\theta\\cos\\theta = \\sin 2\\theta$. The integral we are after then turns up on both sides, so it can be moved over to the left.',
+        ru: 'Всю работу делают два школьных тождества: $\\sin^2\\theta = 1 - \\cos^2\\theta$ (из $\\sin^2\\theta + \\cos^2\\theta = 1$) и $2\\sin\\theta\\cos\\theta = \\sin 2\\theta$. Искомый интеграл тогда оказывается в обеих частях, и его можно перенести влево.',
+      } },
+    } },
     {
       type: 'widget',
       title: { en: 'Check an integral by differentiating it', ru: 'Проверка интеграла дифференцированием' },
@@ -7341,7 +7545,12 @@ Course.lesson({
       answer: 0,
       explain: { en: 'Differentiating $x$ makes it simpler ($du = dx$) and integrating $\\epsilon^x$ leaves it unchanged, so what is left is just $\\int \\epsilon^x\\,dx$. Pick as $u$ the factor that differentiation simplifies.', ru: 'Дифференцирование упрощает $x$ ($du = dx$), а интегрирование не меняет $\\epsilon^x$, так что остаётся всего лишь $\\int \\epsilon^x\\,dx$. В качестве $u$ берите множитель, который упрощается при дифференцировании.' },
     },
-    { type: 'orig', to: 'b23' },
+    { type: 'orig', to: 'b23', tips: {
+      b18: { tex: "\\[ \\int \\frac{dx}{\\epsilon^x+\\epsilon^{-x}} = \\int \\frac{du}{\\epsilon^x(\\epsilon^x+\\epsilon^{-x})} = \\int \\frac{du}{u\\left(u + \\dfrac{1}{u}\\right)} = \\int \\frac{du}{u^2+1}. \\]", html: {
+        en: 'Since $dx = \\frac{du}{\\epsilon^x}$, the bottom gains a factor $\\epsilon^x$. With $\\epsilon^x = u$ and $\\epsilon^{-x} = \\frac{1}{\\epsilon^x} = \\frac{1}{u}$ it multiplies out to \\[ u\\Bigl(u + \\frac{1}{u}\\Bigr) = u^2 + 1. \\]',
+        ru: 'Раз $dx = \\frac{du}{\\epsilon^x}$, в знаменателе появляется множитель $\\epsilon^x$. При $\\epsilon^x = u$ и $\\epsilon^{-x} = \\frac{1}{\\epsilon^x} = \\frac{1}{u}$ он раскрывается так: \\[ u\\Bigl(u + \\frac{1}{u}\\Bigr) = u^2 + 1. \\]',
+      } },
+    } },
     {
       type: 'widget',
       title: { en: 'Substitution moves the strips but keeps their areas', ru: 'Подстановка двигает полосы, но сохраняет их площади' },
@@ -7446,7 +7655,12 @@ Course.lesson({
       answer: 0,
       explain: { en: 'A factor equal to zero in the denominator: exactly the pitfall Thompson means. The way round it is $\\int x^{-1}\\,dx = \\log_\\epsilon x + C$.', ru: 'Множитель, равный нулю, в знаменателе — именно та ловушка, о которой говорит Томпсон. Обойти её позволяет $\\int x^{-1}\\,dx = \\log_\\epsilon x + C$.' },
     },
-    { type: 'orig', to: 'end' },
+    { type: 'orig', to: 'end', tips: {
+      b32: { tex: "\\begin{align*} \\frac{1}{a^2-x^2} &amp;= \\frac{1}{2a(a+x)} + \\frac{1}{2a(a-x)}, \\\\ dy &amp;= \\frac {dx}{2a(a+x)}+ \\frac{dx}{2a(a-x)}, \\\\ y &amp;= \\frac{1}{2a} \\left( \\int \\frac{dx}{a+x} + \\int \\frac{dx}{a-x} \\right) \\\\ &amp;= \\frac{1}{2a} \\left(\\log_\\epsilon (a+x) - \\log_\\epsilon (a-x) \\right) \\\\ &amp;= \\frac{1}{2a} \\log_\\epsilon \\frac{a+x}{a-x} + C. \\end{align*}", html: {
+        en: 'Check the split by putting it back over one denominator: \\[ \\frac{(a-x) + (a+x)}{2a(a+x)(a-x)} = \\frac{2a}{2a(a^2-x^2)} = \\frac{1}{a^2-x^2}. \\] Mind the sign: $\\int \\frac{dx}{a-x} = -\\log_\\epsilon(a-x)$, because differentiating $\\log_\\epsilon(a-x)$ gives $\\frac{-1}{a-x}$. Last, $\\log_\\epsilon p - \\log_\\epsilon q = \\log_\\epsilon \\frac{p}{q}$.',
+        ru: 'Проверим разложение, снова приведя его к общему знаменателю: \\[ \\frac{(a-x) + (a+x)}{2a(a+x)(a-x)} = \\frac{2a}{2a(a^2-x^2)} = \\frac{1}{a^2-x^2}. \\] Следите за знаком: $\\int \\frac{dx}{a-x} = -\\log_\\epsilon(a-x)$, потому что производная $\\log_\\epsilon(a-x)$ равна $\\frac{-1}{a-x}$. И наконец, $\\log_\\epsilon p - \\log_\\epsilon q = \\log_\\epsilon \\frac{p}{q}$.',
+      } },
+    } },
     {
       type: 'exercises', set: 'XIX',
       items: {
@@ -7494,7 +7708,16 @@ Course.lesson({
   title: { en: 'Finding some Solutions', ru: 'Находим решения' },
   summary: { en: 'Separate the $dy$ from the $dx$ and integrate: die-away curves, growth to a limit, alternating currents, swinging springs and travelling waves.', ru: 'Разлучите $dy$ и $dx$ и проинтегрируйте: кривые затухания, рост до предела, переменный ток, колебания пружины и бегущие волны.' },
   blocks: [
-    { type: 'orig', to: 'b17', key: { b9: { en: 'Die-away solution', ru: 'Решение-затухание' }, b16: { en: 'Growth to a limit', ru: 'Рост до предела' } } },
+    { type: 'orig', to: 'b17', key: { b9: { en: 'Die-away solution', ru: 'Решение-затухание' }, b16: { en: 'Growth to a limit', ru: 'Рост до предела' } }, tips: {
+      b7: { tex: "\\[ y = C \\epsilon^{-\\frac{a}{b} x}, \\]", html: {
+        en: '“Delogarizing” means undoing the logarithm. Move $\\log_\\epsilon C$ to the left: $\\log_\\epsilon y - \\log_\\epsilon C = \\log_\\epsilon \\frac{y}{C} = -\\frac{a}{b}x$. A logarithm to base $\\epsilon$ equal to $-\\frac{a}{b}x$ means $\\frac{y}{C} = \\epsilon^{-\\frac{a}{b}x}$.',
+        ru: '«Снять логарифм» значит проделать обратное действие. Перенесём $\\log_\\epsilon C$ влево: $\\log_\\epsilon y - \\log_\\epsilon C = \\log_\\epsilon \\frac{y}{C} = -\\frac{a}{b}x$. А если логарифм по основанию $\\epsilon$ равен $-\\frac{a}{b}x$, то $\\frac{y}{C} = \\epsilon^{-\\frac{a}{b}x}$.',
+      } },
+      b12: { tex: "\\begin{align*} b\\frac{dy}{dx} &amp;= g -ay; \\\\ \\frac{dy}{dx} &amp;= \\frac{a}{b}\\left(\\frac{g}{a}-y\\right); \\\\ \\frac{dy}{y-\\dfrac{g}{a}} &amp;= -\\frac{a}{b}\\, dx. \\end{align*}", html: {
+        en: 'Step by step: divide by $b$ and take $\\frac{a}{b}$ outside, \\[ \\frac{g - ay}{b} = \\frac{a}{b}\\Bigl(\\frac{g}{a} - y\\Bigr); \\] then turn the bracket round, $\\frac{g}{a} - y = -\\bigl(y - \\frac{g}{a}\\bigr)$, divide both sides by $y - \\frac{g}{a}$ and multiply by $dx$.',
+        ru: 'По шагам: делим на $b$ и выносим $\\frac{a}{b}$ за скобку, \\[ \\frac{g - ay}{b} = \\frac{a}{b}\\Bigl(\\frac{g}{a} - y\\Bigr); \\] затем переворачиваем скобку, $\\frac{g}{a} - y = -\\bigl(y - \\frac{g}{a}\\bigr)$, делим обе части на $y - \\frac{g}{a}$ и умножаем на $dx$.',
+      } },
+    } },
     {
       type: 'widget',
       title: { en: 'Every starting value, one law', ru: 'Любое начальное значение, один закон' },
@@ -7555,7 +7778,12 @@ Course.lesson({
       hint: { en: 'By the solution above, $y = 3\\left(1 - \\epsilon^{-2t}\\right)$. Half means $\\epsilon^{-2t} = \\tfrac12$. Type $\\log_\\epsilon$ as <code>ln</code>.', ru: 'По решению выше $y = 3\\left(1 - \\epsilon^{-2t}\\right)$. Половина — значит $\\epsilon^{-2t} = \\tfrac12$. Набирайте $\\log_\\epsilon$ как <code>ln</code>.' },
       explain: { en: '$2t = \\log_\\epsilon 2$, so $t = \\tfrac12\\log_\\epsilon 2 \\approx 0.35$ second.', ru: '$2t = \\log_\\epsilon 2$, так что $t = \\tfrac12\\log_\\epsilon 2 \\approx 0.35$ секунды.' },
     },
-    { type: 'orig', to: 'b29' },
+    { type: 'orig', to: 'b29', tips: {
+      b28: { tex: "\\[ y = g \\frac{\\sin(2 \\pi nt - \\phi)}{\\sqrt{a^2 + 4 \\pi^2 n^2 b^2}}, \\]", html: {
+        en: 'Two steps. Draw a right-angled triangle with the side $a$ next to the angle $\\phi$ and the side $2\\pi nb$ opposite it: then $\\tan\\phi = \\frac{2\\pi nb}{a}$, and the long side is $\\sqrt{a^2 + 4\\pi^2n^2b^2}$, which gives $\\sin\\phi$ and $\\cos\\phi$. Dividing the top and bottom of $y$ by that long side brings them in. Then the school formula $\\sin(A - B) = \\sin A\\cos B - \\cos A\\sin B$, with $A = 2\\pi nt$ and $B = \\phi$, folds the top into $\\sin(2\\pi nt - \\phi)$.',
+        ru: 'Два шага. Нарисуйте прямоугольный треугольник: катет $a$ прилежит к углу $\\phi$, катет $2\\pi nb$ лежит против него. Тогда $\\tan\\phi = \\frac{2\\pi nb}{a}$, а гипотенуза равна $\\sqrt{a^2 + 4\\pi^2n^2b^2}$; отсюда и $\\sin\\phi$, и $\\cos\\phi$. Разделив числитель и знаменатель $y$ на эту гипотенузу, мы их и вводим. Затем школьная формула $\\sin(A - B) = \\sin A\\cos B - \\cos A\\sin B$ при $A = 2\\pi nt$ и $B = \\phi$ сворачивает числитель в $\\sin(2\\pi nt - \\phi)$.',
+      } },
+    } },
     {
       type: 'widget',
       title: { en: 'The current lags behind the voltage', ru: 'Ток отстаёт от напряжения' },
@@ -7625,7 +7853,15 @@ Course.lesson({
       answer: 0,
       explain: { en: '$\\dfrac{\\partial}{\\partial y}(2xy + 1) = 2x = \\dfrac{\\partial}{\\partial x}(x^2)$. It is the growth of $U = x^2y + x$.', ru: '$\\dfrac{\\partial}{\\partial y}(2xy + 1) = 2x = \\dfrac{\\partial}{\\partial x}(x^2)$. Это приращение функции $U = x^2y + x$.' },
     },
-    { type: 'orig', to: 'b52', notes: {
+    { type: 'orig', to: 'b52', tips: {
+      b48: { tex: {
+        en: "\\[ \\text{Now}\\; \\qquad ( y + \\sqrt{y^2 + c^2} ) × ( -y + \\sqrt{y^2 + c^2} ) = c^2 ; \\\\ \\text{whence}\\; \\qquad -y + \\sqrt{y^2 + c^2} = \\dfrac{c^2}{C} \\epsilon^{-nx}. \\tag*{(2)} \\]",
+        ru: "\\[ \\text{Далее}\\; \\qquad ( y + \\sqrt{y^2 + c^2} ) × ( -y + \\sqrt{y^2 + c^2} ) = c^2 ; \\\\ \\text{откуда}\\; \\qquad -y + \\sqrt{y^2 + c^2} = \\dfrac{c^2}{C} \\epsilon^{-nx}. \\tag*{(2)} \\]",
+      }, html: {
+        en: 'This is the difference of two squares, $(p + q)(q - p) = q^2 - p^2$: \\[ \\bigl(\\sqrt{y^2 + c^2}\\bigr)^2 - y^2 = y^2 + c^2 - y^2 = c^2. \\] So the second bracket is $c^2$ divided by the first, and the first is $C\\epsilon^{nx}$ by (1): $\\frac{c^2}{C\\epsilon^{nx}} = \\frac{c^2}{C}\\epsilon^{-nx}$.',
+        ru: 'Это разность квадратов, $(p + q)(q - p) = q^2 - p^2$: \\[ \\bigl(\\sqrt{y^2 + c^2}\\bigr)^2 - y^2 = y^2 + c^2 - y^2 = c^2. \\] Значит, вторая скобка равна $c^2$, делённому на первую, а первая по (1) равна $C\\epsilon^{nx}$: $\\frac{c^2}{C\\epsilon^{nx}} = \\frac{c^2}{C}\\epsilon^{-nx}$.',
+      } },
+    }, notes: {
       b41: { en: 'Two misprints here: $2x^2y\\dfrac{dy}{dt}$ should read $2n^2y\\dfrac{dy}{dt}$, and the first square root should be $\\dfrac{dy}{dt} = n\\sqrt{C^2 - y^2}$, as the formula after it uses.', ru: 'Здесь две опечатки: вместо $2x^2y\\dfrac{dy}{dt}$ должно быть $2n^2y\\dfrac{dy}{dt}$, а первый корень должен быть $\\dfrac{dy}{dt} = n\\sqrt{C^2 - y^2}$, как и в следующей за ним формуле.' },
       b46: { en: 'As in Example 5, $2x^2y\\dfrac{dy}{dx}$ is a misprint for $2n^2y\\dfrac{dy}{dx}$.', ru: 'Как и в примере 5, $2x^2y\\dfrac{dy}{dx}$ — опечатка, должно быть $2n^2y\\dfrac{dy}{dx}$.' },
       b49: { en: '“Grows logarithmically” should be “grows exponentially”: $\\epsilon^{nx}$ grows faster and faster.', ru: '«Растёт логарифмически» следует читать «растёт экспоненциально»: $\\epsilon^{nx}$ растёт всё быстрее и быстрее.' },

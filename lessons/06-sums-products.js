@@ -137,7 +137,7 @@ Course.lesson({
       answer: 0,
       explain: { en: 'The rule gives $u\\cdot 1 + v \\cdot 1 = 2x$. In the rectangle, the growth is the two strips, not the little corner $du\\cdot dv$.', ru: 'Правило даёт $u\\cdot 1 + v \\cdot 1 = 2x$. На прямоугольнике прирост — это две полосы, а не маленький прямоугольник $du\\cdot dv$.' },
     },
-    { type: 'orig', to: 'b39', key: { b37: { en: 'Quotients', ru: 'Частные' } } },
+    { type: 'orig', to: 'b39', key: { b37: { en: 'Quotients', ru: 'Частные' } }, tips: { b39: { tex: { en: '\\begin{align*} \\frac{dy}{dx} &amp;= \\frac{(x^2 + a)\\, \\dfrac{d(bx^5 + c)}{dx} - (bx^5 + c)\\, \\dfrac{d(x^2 + a)}{dx}}{(x^2 + a)^2} \\\\ &amp;= \\frac{(x^2 + a)(5bx^4) - (bx^5 + c)(2x)}{(x^2 + a)^2}, \\\\ \\frac{dy}{dx} &amp;= \\frac{3bx^6 + 5abx^4 - 2cx}{(x^2 + a)^2}.\\quad\\text{(Answer.)} \\end{align*}', ru: '\\begin{align*} \\frac{dy}{dx} &amp;= \\frac{(x^2 + a)\\, \\dfrac{d(bx^5 + c)}{dx} - (bx^5 + c)\\, \\dfrac{d(x^2 + a)}{dx}}{(x^2 + a)^2} \\\\ &amp;= \\frac{(x^2 + a)(5bx^4) - (bx^5 + c)(2x)}{(x^2 + a)^2}, \\\\ \\frac{dy}{dx} &amp;= \\frac{3bx^6 + 5abx^4 - 2cx}{(x^2 + a)^2}.\\quad\\text{(Ответ.)} \\end{align*}' }, html: { en: 'Multiply out the top: \\begin{align*} (x^2 + a)(5bx^4) &= 5bx^6 + 5abx^4, \\\\ (bx^5 + c)(2x) &= 2bx^6 + 2cx. \\end{align*} Subtracting, $5bx^6 - 2bx^6 = 3bx^6$, which leaves $3bx^6 + 5abx^4 - 2cx$.', ru: 'Раскроем скобки в числителе: \\begin{align*} (x^2 + a)(5bx^4) &= 5bx^6 + 5abx^4, \\\\ (bx^5 + c)(2x) &= 2bx^6 + 2cx. \\end{align*} Вычитаем: $5bx^6 - 2bx^6 = 3bx^6$, и остаётся $3bx^6 + 5abx^4 - 2cx$.' } }, b36: { tex: '\\begin{align*} &amp;= \\dfrac{u}{v} + \\dfrac{v· du - u· dv}{v^2}. \\\\ \\end{align*}', html: { en: 'Put the two small fractions over the same denominator $v^2$ by multiplying the top and bottom of $\\dfrac{du}{v}$ by $v$: \\[\\frac{du}{v} - \\frac{u·dv}{v^2} = \\frac{v·du}{v^2} - \\frac{u·dv}{v^2} = \\frac{v·du - u·dv}{v^2}.\\]', ru: 'Приведём две малые дроби к общему знаменателю $v^2$: умножим числитель и знаменатель $\\dfrac{du}{v}$ на $v$. \\[\\frac{du}{v} - \\frac{u·dv}{v^2} = \\frac{v·du}{v^2} - \\frac{u·dv}{v^2} = \\frac{v·du - u·dv}{v^2}.\\]' } } } },
     {
       type: 'check', id: 'quotHalf',
       q: { en: 'Let $y = \\dfrac{x}{x + 1}$. What is $\\dfrac{dy}{dx}$ at $x = 1$?', ru: 'Пусть $y = \\dfrac{x}{x + 1}$. Чему равно $\\dfrac{dy}{dx}$ при $x = 1$?' },
@@ -145,7 +145,7 @@ Course.lesson({
       hint: { en: 'Here $u = x$, $v = x + 1$, and both differential coefficients are $1$.', ru: 'Здесь $u = x$, $v = x + 1$, и оба дифференциальных коэффициента равны $1$.' },
       explain: { en: '$\\dfrac{(x+1)\\cdot 1 - x \\cdot 1}{(x+1)^2} = \\dfrac{1}{(x+1)^2} = \\dfrac{1}{4}$.', ru: '$\\dfrac{(x+1)\\cdot 1 - x \\cdot 1}{(x+1)^2} = \\dfrac{1}{(x+1)^2} = \\dfrac{1}{4}$.' },
     },
-    { type: 'orig', to: 'b61' },
+    { type: 'orig', to: 'b61', tips: { b61: { tex: '\\[ \\dfrac{dy}{dx} = \\dfrac{(x^2 + 1)\\, 2x - x^2 × 2x}{(x^2 + 1)^2} = \\dfrac{2x}{(x^2 + 1)^2}. \\]', html: { en: 'Multiply out the top: $(x^2 + 1)\\,2x = 2x^3 + 2x$, and $x^2 × 2x = 2x^3$. The two $2x^3$ cancel, leaving $2x$.', ru: 'Раскроем скобки в числителе: $(x^2 + 1)\\,2x = 2x^3 + 2x$, а $x^2 × 2x = 2x^3$. Два $2x^3$ взаимно уничтожаются, остаётся $2x$.' } } } },
     {
       type: 'widget',
       title: { en: 'The quotient rule draws the slope', ru: 'Правило частного рисует наклон' },
@@ -195,7 +195,7 @@ Course.lesson({
         c.seg({ label: '$y$', options: [['a', '$\\frac{x^2}{x^2+1}$'], ['b', '$\\frac{2x+3}{3x+2}$'], ['c', '$\\frac{x^5+1}{x^2+1}$']], value: key, onChange: v => { key = v; f.redraw(); } });
       },
     },
-    { type: 'orig', to: 'end' },
+    { type: 'orig', to: 'end', tips: { b67: { tex: '\\[ \\dfrac{h}{3} [200^2 + (200 + 2h)^2 + 200(200 + 2h)] = 40,000h + 400h^2 + \\dfrac{4h^3}{3}. \\]', html: { en: 'Here $a = 200^2$, $A = (200 + 2h)^2$ and $\\sqrt{Aa} = 200(200 + 2h)$. Inside the bracket: \\begin{align*} &40,000 + (40,000 + 800h + 4h^2) + (40,000 + 400h) \\\\ &= 120,000 + 1200h + 4h^2. \\end{align*} Multiplying by $\\dfrac{h}{3}$ gives $40,000h + 400h^2 + \\dfrac{4h^3}{3}$.', ru: 'Здесь $a = 200^2$, $A = (200 + 2h)^2$ и $\\sqrt{Aa} = 200(200 + 2h)$. В скобках: \\begin{align*} &40,000 + (40,000 + 800h + 4h^2) + (40,000 + 400h) \\\\ &= 120,000 + 1200h + 4h^2. \\end{align*} Умножив на $\\dfrac{h}{3}$, получим $40,000h + 400h^2 + \\dfrac{4h^3}{3}$.' } } } },
     {
       type: 'check', id: 'revenue',
       q: { en: 'A shop sells $q$ mugs a month at a price of $p$ pounds, so its takings are $R = p\\cdot q$. Right now $p = 30$ and $q = 1000$. The price is rising by $2$ pounds a year, and sales are falling by $50$ mugs a month each year. How fast are the monthly takings changing, in pounds per year?', ru: 'Лавка продаёт $q$ кружек в месяц по цене $p$ фунтов, так что её выручка $R = p\\cdot q$. Сейчас $p = 30$, $q = 1000$. Цена растёт на $2$ фунта в год, а продажи каждый год падают на $50$ кружек в месяц. Как быстро меняется месячная выручка, в фунтах за год?' },

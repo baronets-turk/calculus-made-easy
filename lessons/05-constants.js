@@ -119,7 +119,7 @@ Course.lesson({
       answer: 0,
       explain: { en: 'The added constant vanishes: both give $\\dfrac{dy}{dx} = 2x = 6$.', ru: 'Прибавленная постоянная исчезает: обе дают $\\dfrac{dy}{dx} = 2x = 6$.' },
     },
-    { type: 'orig', to: 'b33', notes: { b32: { en: 'Thompson takes $\\pi = 3.14$. With a more exact $\\pi$ the three numbers are $691.2$, $1570.8$ and $2261.9$; the figure below uses the exact value.', ru: 'Томпсон берёт $\\pi = 3.14$. С более точным $\\pi$ эти три числа равны $691.2$, $1570.8$ и $2261.9$; рисунок ниже считает с точным значением.' } } },
+    { type: 'orig', to: 'b33', tips: { b29: { tex: '\\[ (a-b)^2 y^2 + (a + b)^2 x^2 + 2(a+b)(a-b)xy = (x^2+y^2+2xy)(a^2-b^2), \\]', html: { en: 'Since $(a+b)(a-b) = a^2 - b^2$, the $xy$ terms on both sides are the same, $2(a^2 - b^2)xy$, and cancel. Then gather $y^2$ on the left and $x^2$ on the right: \\begin{align*} (a-b)^2 - (a^2 - b^2) &= -2ab + 2b^2 = 2b(b-a), \\\\ (a^2 - b^2) - (a+b)^2 &= -2ab - 2b^2 = -2b(b+a). \\end{align*} Dividing by $2b(b-a)$ gives $y^2 = \\dfrac{a+b}{a-b}\\,x^2$.', ru: 'Так как $(a+b)(a-b) = a^2 - b^2$, члены с $xy$ в обеих частях одинаковы, $2(a^2 - b^2)xy$, и взаимно уничтожаются. Соберём $y^2$ слева, а $x^2$ справа: \\begin{align*} (a-b)^2 - (a^2 - b^2) &= -2ab + 2b^2 = 2b(b-a), \\\\ (a^2 - b^2) - (a+b)^2 &= -2ab - 2b^2 = -2b(b+a). \\end{align*} Разделив на $2b(b-a)$, получим $y^2 = \\dfrac{a+b}{a-b}\\,x^2$.' } } }, notes: { b32: { en: 'Thompson takes $\\pi = 3.14$. With a more exact $\\pi$ the three numbers are $691.2$, $1570.8$ and $2261.9$; the figure below uses the exact value.', ru: 'Томпсон берёт $\\pi = 3.14$. С более точным $\\pi$ эти три числа равны $691.2$, $1570.8$ и $2261.9$; рисунок ниже считает с точным значением.' } } },
     {
       type: 'widget',
       colors: false,
@@ -178,7 +178,7 @@ Course.lesson({
         c.slider({ label: '$dr$', min: 0.05, max: 2, step: 0.05, value: dr, format: v => `${+v.toFixed(2)} ${IN}`, onInput: v => { dr = v; f.redraw(); } });
       },
     },
-    { type: 'orig', to: 'end' },
+    { type: 'orig', to: 'end', tips: { b36: { tex: '\\[ \\dfrac{d\\theta}{dt} = \\dfrac{100t^3}{1000^4} = \\dfrac{t^3}{10,000,000,000}. \\]', html: { en: 'Differentiating $25t^4$ gives $4 × 25t^3 = 100t^3$. And $1000^4 = 10^{12}$; divided by $100$ it leaves $10^{10}$, that is $10,000,000,000$.', ru: 'Дифференцируя $25t^4$, получаем $4 × 25t^3 = 100t^3$. А $1000^4 = 10^{12}$; после деления на $100$ остаётся $10^{10}$, то есть $10,000,000,000$.' } } } },
     {
       type: 'check', id: 'pyro1100',
       q: { en: 'The same pyrometer, $\\dfrac{d\\theta}{dt} = \\dfrac{t^3}{10^{10}}$. How sensitive is it at $1100°$C?', ru: 'Тот же пирометр, $\\dfrac{d\\theta}{dt} = \\dfrac{t^3}{10^{10}}$. Какова его чувствительность при $1100°$C?' },

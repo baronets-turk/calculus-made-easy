@@ -41,7 +41,7 @@ const UI = {
     start: 'Начать читать', cont: 'Продолжить', printBook: 'Книга в PDF',
     checkYourself: 'Проверьте себя', correct: 'Верно.', notQuite: 'Не совсем.', thinkAgain: 'Подумайте ещё и выберите другой вариант.', solved: 'Решено.',
     check: 'Проверить', showAnswer: 'Показать ответ', hideAnswer: 'Скрыть ответ', hint: 'Подсказка', answer: 'Ответ', thompsonAnswer: 'Ответ Томпсона',
-    right: 'Правильно!', exercises: 'Упражнения', try: 'Попробуйте',
+    right: 'Правильно!', exercises: 'Упражнения', try: 'Проверь себя',
     keyNames: { sqrt: 'Квадратный корень', sq: 'Квадрат', pow: 'Степень', frac: 'Дробь', '(': 'Открыть скобку', ')': 'Закрыть скобку', '+': 'Плюс', '-': 'Минус', '*': 'Умножить', left: 'Влево', right: 'Вправо', back: 'Удалить', kbd: 'Клавиатура телефона (для букв)', '.': 'Десятичная точка' },
     build: 'Соберите', buildEmpty: 'Ответ', clear: 'Очистить', typeHelp: [['sqrt', '√'], ['^', 'степень'], ['/', 'дробь']],
     reset: '↺ Сначала', resetTitle: 'Вернуть всё как было в начале', failed: 'Рисунок не запустился: ',
@@ -225,6 +225,7 @@ function figureImg(b) {
   if (b.fig) f.append(h('figcaption', '', `${t('figure')} ${b.fig.slice(1)}`));
   return f;
 }
+const tipDefs = new Map();
 function renderOrig(b, ctx) {
   const tx = chapterText(ctx.lesson.chapter);
   const all = tx.blocks;
@@ -236,12 +237,20 @@ function renderOrig(b, ctx) {
   const d = h('div', 'o-text');
   const notes = b.notes || {};
   const key = b.key || {};
+  const tips = b.tips || {};
   for (let i = start; i <= end; i++) {
     const x = all[i];
     if (skip.has(x.id) || x.mode === 'ex' || x.mode === 'ans' || (x.kind === 'h' && (x.set || x.answers))) continue;
     if (notes[x.id]) d.append(renderNote({ html: notes[x.id] }));
     let el;
-    const html = applyAutoTerms(L(x.html), ctx.seenTerms);
+    let html = applyAutoTerms(L(x.html), ctx.seenTerms);
+    [].concat(tips[x.id] || []).forEach((tp, j) => {
+      const k = `${ctx.lesson.id}:${x.id}:${j}`;
+      tipDefs.set(k, tp.html);
+      const tex = L(tp.text || tp.tex), inline = !!tp.text || html.includes('$' + tex + '$');
+      const find = tp.text || !inline ? tex : '$' + tex + '$';
+      html = html.replace(find, m => inline ? `<button type="button" class="term tip" data-tip="${k}">${m}</button>` : `<span class="term tip tip-d" role="button" tabindex="0" data-tip="${k}">${m}</span>`);
+    });
     switch (x.kind) {
       case 'h': el = h('h3', 'o-h', rich(html)); break;
       case 'fn': el = h('p', 'o-fn', rich(html)); break;
@@ -379,7 +388,13 @@ function answerRow(opt) {
   let saved = null;
   try { saved = JSON.parse(store.typed[mkey] || 'null'); } catch (e) {}
   const val = h('div', 'bd-val'), msg = h('div', 'ans-msg');
-  const paintVal = () => { const v = exprValue(ed.serialize()); val.innerHTML = v === null ? '' : `= <b>${String(+v.toPrecision(6)).replace('-', '−')}</b>`; };
+  const paintVal = () => {
+    const s = ed.serialize(), v = exprValue(s);
+    if (v === null) { val.innerHTML = ''; return; }
+    const dec = `<b>${String(+v.toPrecision(6)).replace('-', '−')}</b>`, fr = exprFraction(s);
+    const exact = fr && fr[1] !== 1n && fr[1] < 10n ** 9n ? `<b>${rich(`$${fr[0] < 0n ? '-' : ''}\\dfrac{${fr[0] < 0n ? -fr[0] : fr[0]}}{${fr[1]}}$`)}</b> = ` : '';
+    val.innerHTML = `= ${exact}${dec}`;
+  };
   const ed = mathEditor(() => { store.typed[mkey] = JSON.stringify(ed.data); save(); row.classList.remove('miss'); msg.innerHTML = ''; paintVal(); }, saved, L(opt.placeholder));
   const activate = () => { if (activeAnswer && activeAnswer !== row) activeAnswer.classList.remove('active'); activeAnswer = row; row.classList.add('active'); };
   ed.field.addEventListener('focusin', activate);
@@ -462,6 +477,34 @@ function renderCheck(b, ctx, i) {
   if (b.answerText) d.append(revealer(t('showAnswer'), t('hideAnswer'), rich(b.answerText)));
   return d;
 }
+/** The exact value of a typed number expression as a reduced fraction [p, q] of BigInts, or null when it is not rational. */
+function exprFraction(s) {
+  const gcd = (a, b) => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a; };
+  const mk = (p, q) => { if (!q) throw 0; if (q < 0n) { p = -p; q = -q; } const g = gcd(p, q) || 1n; return [p / g, q / g]; };
+  const ev = n => {
+    if ('num' in n) {
+      const m = /^(\d+)(?:\.(\d+))?$/.exec(String(n.num));
+      if (!m) throw 0;
+      return mk(BigInt(m[1] + (m[2] || '')), 10n ** BigInt((m[2] || '').length));
+    }
+    if (n.v || n.c || n.fn) throw 0;
+    const [p, q] = ev(n.a);
+    if (n.op === 'neg') return [-p, q];
+    if (n.op === '^') {
+      const [ep, eq] = ev(n.b);
+      if (eq !== 1n || ep > 64n || ep < -64n) throw 0;
+      const e = ep < 0n ? -ep : ep;
+      return ep < 0n ? mk(q ** e, p ** e) : mk(p ** e, q ** e);
+    }
+    const [r, t] = ev(n.b);
+    if (n.op === '+') return mk(p * t + r * q, q * t);
+    if (n.op === '-') return mk(p * t - r * q, q * t);
+    if (n.op === '*') return mk(p * r, q * t);
+    if (n.op === '/') return mk(p * t, q * r);
+    throw 0;
+  };
+  try { return ev(window.Expr.parse(s)); } catch (e) { return null; }
+}
 function exprValue(s) {
   try { const n = window.Expr.parse(s); if (window.Expr.vars(n).size) return null; const v = window.Expr.evaluate(n, {}); return Number.isFinite(v) ? v : null; } catch (e) { return null; }
 }
@@ -480,7 +523,7 @@ function mathEditor(onChange, saved, placeholder) {
     return null;
   };
   const isEmpty = n => rowsOf(n).every(r => !r.length);
-  const ser = row => row.map(n => n.t === 'c' ? n.v : n.t === 'sqrt' ? `sqrt(${ser(n.a)})` : n.t === 'pow' ? `^(${ser(n.a)})` : `((${ser(n.a)})/(${ser(n.b)}))`).join('');
+  const ser = row => row.map(n => n.t === 'c' ? n.v : n.t === 'sqrt' ? `sqrt(${ser(n.a)})` : n.t === 'pow' ? `^(${ser(n.a)})` : n.t === 'grp' ? `(${ser(n.a)})` : `((${ser(n.a)})/(${ser(n.b)}))`).join('');
   const OPS = { '+': '+', '-': '−', '*': '·', '/': '/', '=': '=' };
   const charHTML = v => OPS[v] ? `<span class="me-op">${OPS[v]}</span>` : /[a-zA-Zα-ω]/.test(v) ? `<i>${esc(v)}</i>` : esc(v);
   function rowEl(row, cls = '') {
@@ -493,6 +536,13 @@ function mathEditor(onChange, saved, placeholder) {
       if (n.t === 'c') c = h('span', 'me-c', charHTML(n.v));
       else if (n.t === 'sqrt') { c = h('span', 'me-sqrt', ME_RAD); c.append(rowEl(n.a, ' me-under')); }
       else if (n.t === 'pow') { c = h('span', 'me-sup'); c.append(rowEl(n.a)); }
+      else if (n.t === 'grp') {
+        const bare = !n.a.length || (n.a.length === 1 && n.a[0].t === 'c' && !(focused && n.a === cur.row));
+        c = h('span', 'me-grp');
+        if (!bare) c.append(h('span', 'me-c me-par', '('));
+        c.append(rowEl(n.a));
+        if (!bare) c.append(h('span', 'me-c me-par', ')'));
+      }
       else { c = h('span', 'me-frac'); c.append(rowEl(n.a, ' me-num'), rowEl(n.b, ' me-den')); }
       c._row = row; c._i = k;
       e.append(c);
@@ -555,7 +605,10 @@ function mathEditor(onChange, saved, placeholder) {
     if (cur.i < cur.row.length) { const n = cur.row[cur.i]; if (n.t === 'c') cur.i++; else enter(rowsOf(n)[0]); return; }
     const p = parentOf(cur.row);
     if (!p) return;
-    if (p.node.t === 'frac' && cur.row === p.node.a) enter(p.node.b); else cur = { row: p.prow, i: p.idx + 1 };
+    const nx = p.prow[p.idx + 1];
+    if (p.node.t === 'frac' && cur.row === p.node.a) enter(p.node.b);
+    else if (p.node.t === 'grp' && nx && nx.t === 'pow') { if (nx.a.length) cur = { row: p.prow, i: p.idx + 2 }; else enter(nx.a); }
+    else cur = { row: p.prow, i: p.idx + 1 };
   }
   function vert(up) { const p = parentOf(cur.row); if (p && p.node.t === 'frac') enter(up ? p.node.a : p.node.b, true); }
   function back() {
@@ -570,7 +623,8 @@ function mathEditor(onChange, saved, placeholder) {
     if (p.node.t === 'frac' && cur.row === p.node.b && p.node.b.length) { enter(p.node.a, true); return; }
     if (p.node.t === 'frac' && p.node.b.length) { cur = { row: p.prow, i: p.idx }; return; }
     const items = p.node.a;
-    p.prow.splice(p.idx, 1, ...items);
+    const nx = p.prow[p.idx + 1];
+    p.prow.splice(p.idx, p.node.t === 'grp' && !items.length && nx && nx.t === 'pow' ? 2 : 1, ...items);
     cur = { row: p.prow, i: p.idx };
   }
   const changed = () => { paint(); onChange(); };
@@ -591,7 +645,7 @@ function mathEditor(onChange, saved, placeholder) {
   ta.addEventListener('blur', () => { focused = false; field.classList.remove('focus'); paint(); });
   field.addEventListener('mousedown', e => {
     e.preventDefault();
-    const el = e.target.closest('.me-c,.me-sqrt,.me-sup,.me-frac,.me-row');
+    const el = e.target.closest('.me-c:not(.me-par),.me-sqrt,.me-sup,.me-frac,.me-grp,.me-row');
     const r = el && el.getBoundingClientRect(), after = el && e.clientX > r.left + r.width / 2;
     if (el && el._i !== undefined) cur = { row: el._row, i: el._i + (el.classList.contains('me-sqrt') && !after ? 0 : el.classList.contains('me-c') ? (after ? 1 : 0) : 1) };
     else if (el && el._row) cur = { row: el._row, i: after ? el._row.length : 0 };
@@ -599,7 +653,13 @@ function mathEditor(onChange, saved, placeholder) {
     opened = null; ta.focus(); paint();
   });
   paint();
-  const actions = { sqrt: () => typeChar('√'), pow: () => typeChar('^'), sq: () => typeChar('²'), frac, left, right, back, clear: () => { root.length = 0; cur = { row: root, i: 0 }; } };
+  const noBase = () => { const n = cur.row[cur.i - 1]; return !n || (n.t === 'c' && '(+-*/='.includes(n.v)); };
+  const withBase = (ch) => {
+    if (!noBase()) { typeChar(ch); return; }
+    const g = node('grp'), p = ch === '²' ? node('pow', [{ t: 'c', v: '2' }]) : node('pow');
+    insert(g); insert(p); enter(g.a);
+  };
+  const actions = { sqrt: () => typeChar('√'), pow: () => withBase('^'), sq: () => withBase('²'), frac, left, right, back, clear: () => { root.length = 0; cur = { row: root, i: 0 }; } };
   return {
     field, data: root,
     serialize: () => ser(root),
@@ -904,7 +964,10 @@ function renderWidget(b) {
   const el = h('div', 'w-body');
   d.append(el);
   const cap = h('figcaption', 'w-cap');
-  const lab = b.figs ? `<span class="w-lab">${t('figure')} ${b.figs.map(x => x.slice(1)).join(', ')}</span>` : '';
+  const nums = (b.figs || []).map(x => x.slice(1));
+  const run = nums.length > 2 && nums.every((n, i) => i === 0 || +n === +nums[i - 1] + 1);
+  const figText = n => `${t('figure')} ${n}`;
+  const lab = nums.length ? `<span class="w-lab">${figText(run ? `${nums[0]}–${nums[nums.length - 1]}` : nums.join(', '))}</span>` : '';
   cap.append(h('div', 'w-text', `${lab}${b.title ? `<span class="w-title">${rich(b.title, paint)}${b.caption && !/[.?!:]$/.test(L(b.title).trim()) ? '.' : ''}</span>` : ''}${b.caption ? ` ${rich(b.caption, paint)}` : ''}`));
   const bReset = h('button', 'w-reset', t('reset'));
   bReset.type = 'button'; bReset.title = t('resetTitle');
@@ -914,7 +977,13 @@ function renderWidget(b) {
   const stopMine = () => { mine.forEach(fn => { try { fn(); } catch (e) {} }); mine = []; };
   onDispose(stopMine);
   const start = () => {
-    try { b.setup(el, widgetAPI(el, fn => mine.push(fn), paint)); }
+    try {
+      const api = widgetAPI(el, fn => mine.push(fn), paint);
+      api.showFig = n => { const x = cap.querySelector('.w-lab'); if (x) x.textContent = figText(n); };
+      api.onFig = fn => { d.figGo = fn; };
+      d.figGo = null;
+      b.setup(el, api);
+    }
     catch (e) { console.error(e); el.append(h('div', 'cl bad', t('failed') + esc(e.message))); }
   };
   bReset.onclick = () => {
@@ -935,10 +1004,10 @@ pop.hidden = true;
 let popFor = null;
 function showPop(btn) {
   const k = btn.dataset.k, def = glossary[k];
-  pop.innerHTML = `<b>${btn.innerHTML}</b>${def ? rich(def) : `<i>${t('noDef')}</i>`}<a href="${GLOSSARY_HREF()}">${t('allTerms')}</a>`;
+  pop.innerHTML = btn.dataset.tip ? rich(tipDefs.get(btn.dataset.tip) || '') : `<b>${btn.innerHTML}</b>${def ? rich(def) : `<i>${t('noDef')}</i>`}<a href="${GLOSSARY_HREF()}">${t('allTerms')}</a>`;
   pop.hidden = false;
   popFor = btn;
-  const r = btn.getBoundingClientRect(), pw = Math.min(340, innerWidth - 24);
+  const r = btn.getBoundingClientRect(), pw = Math.min(btn.dataset.tip ? 400 : 340, innerWidth - 24);
   pop.style.width = pw + 'px';
   let x = r.left + r.width / 2 - pw / 2 + scrollX;
   x = Math.max(12 + scrollX, Math.min(x, scrollX + innerWidth - pw - 12));
@@ -958,6 +1027,7 @@ document.addEventListener('click', e => {
   if (!r) return;
   const f = document.querySelector(`[data-fig~="${r.dataset.fig}"]:not(.figref)`);
   if (!f) return;
+  if (f.figGo) f.figGo(+r.dataset.fig.slice(1));
   f.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' });
   f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash');
 });

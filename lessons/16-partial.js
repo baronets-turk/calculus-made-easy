@@ -180,7 +180,16 @@ Course.lesson({
         c.slider({ label: { en: 'Speed $a$', ru: 'Скорость $a$' }, min: 0.5, max: 1.5, step: 0.05, value: a, format: v => v.toFixed(2), onInput: v => { a = v; f.redraw(); } });
       },
     },
-    { type: 'orig', to: 'b20', key: { b17: { en: 'Both slopes zero', ru: 'Оба наклона равны нулю' } } },
+    { type: 'orig', to: 'b20', key: { b17: { en: 'Both slopes zero', ru: 'Оба наклона равны нулю' } }, tips: {
+      b16: { tex: "\\begin{align*} P &amp;= (15-x)(15-y)(x+y-15) \\\\ &amp;= xy^2 + x^2y - 15x^2 - 15y^2 - 45xy + 450x + 450y - 3375. \\end{align*}", html: {
+        en: 'Multiply out step by step. First $(15-x)(15-y) = 225 - 15x - 15y + xy$. Then multiply each of these four terms by $(x + y - 15)$: \\begin{align*} 225(x+y-15) &= 225x + 225y - 3375 \\\\ -15x(x+y-15) &= -15x^2 - 15xy + 225x \\\\ -15y(x+y-15) &= -15xy - 15y^2 + 225y \\\\ xy(x+y-15) &= x^2y + xy^2 - 15xy \\end{align*} Adding up: $-15xy$ three times makes $-45xy$, and $225x$ twice makes $450x$ (likewise $450y$).',
+        ru: 'Раскрываем скобки по шагам. Сначала $(15-x)(15-y) = 225 - 15x - 15y + xy$. Затем умножаем каждое из этих четырёх слагаемых на $(x + y - 15)$: \\begin{align*} 225(x+y-15) &= 225x + 225y - 3375 \\\\ -15x(x+y-15) &= -15x^2 - 15xy + 225x \\\\ -15y(x+y-15) &= -15xy - 15y^2 + 225y \\\\ xy(x+y-15) &= x^2y + xy^2 - 15xy \\end{align*} Складываем: трижды $-15xy$ дают $-45xy$, а дважды $225x$ — $450x$ (так же и $450y$).',
+      } },
+      b19: { tex: "\\[ P = (15-x)^2 (2x-15) = 2x^3 - 75x^2 + 900x - 3375. \\]", html: {
+        en: 'With $y = x$: $(15-x)(15-y)$ becomes $(15-x)^2$, and $x + y - 15$ becomes $2x - 15$. Multiplying out: \\begin{align*} (15-x)^2 &= 225 - 30x + x^2, \\\\ (225 - 30x + x^2)(2x - 15) &= 450x - 3375 - 60x^2 + 450x + 2x^3 - 15x^2 \\\\ &= 2x^3 - 75x^2 + 900x - 3375. \\end{align*} And $6x^2 - 150x + 900 = 6(x^2 - 25x + 150) = 6(x - 10)(x - 15)$, which is zero at $x = 10$ and at $x = 15$.',
+        ru: 'При $y = x$ произведение $(15-x)(15-y)$ становится $(15-x)^2$, а $x + y - 15$ — это $2x - 15$. Раскрываем скобки: \\begin{align*} (15-x)^2 &= 225 - 30x + x^2, \\\\ (225 - 30x + x^2)(2x - 15) &= 450x - 3375 - 60x^2 + 450x + 2x^3 - 15x^2 \\\\ &= 2x^3 - 75x^2 + 900x - 3375. \\end{align*} А $6x^2 - 150x + 900 = 6(x^2 - 25x + 150) = 6(x - 10)(x - 15)$, что обращается в нуль при $x = 10$ и при $x = 15$.',
+      } },
+    } },
     {
       type: 'widget',
       title: { en: 'The string triangle on a map', ru: 'Треугольник из бечёвки на карте' },
@@ -266,7 +275,12 @@ Course.lesson({
       answer: 0,
       explain: { en: 'At the top the ground is level in every direction, so both slices are flat at once. That is the condition Thompson writes as $\\dfrac{\\partial P}{\\partial x} = 0$ and $\\dfrac{\\partial P}{\\partial y} = 0$.', ru: 'На вершине земля горизонтальна во все стороны, поэтому оба среза плоские одновременно. Это и есть условие, которое Томпсон пишет как $\\dfrac{\\partial P}{\\partial x} = 0$ и $\\dfrac{\\partial P}{\\partial y} = 0$.' },
     },
-    { type: 'orig', to: 'b23' },
+    { type: 'orig', to: 'b23', tips: {
+      b23: { tex: "\\[ x = \\sqrt[3]{2V}. \\]", html: {
+        en: 'Where the cube root comes from: with $y = x$ the depth is $\\frac{V}{x^2}$, so $S = x^2 + \\frac{2V}{x} + \\frac{2V}{x} = x^2 + \\frac{4V}{x}$. Setting $2x - \\frac{4V}{x^2} = 0$ and multiplying by $\\frac{x^2}{2}$ gives $x^3 = 2V$, so $x = \\sqrt[3]{2V}$.',
+        ru: 'Откуда кубический корень: при $y = x$ глубина равна $\\frac{V}{x^2}$, так что $S = x^2 + \\frac{2V}{x} + \\frac{2V}{x} = x^2 + \\frac{4V}{x}$. Приравняв $2x - \\frac{4V}{x^2}$ нулю и умножив на $\\frac{x^2}{2}$, получаем $x^3 = 2V$, то есть $x = \\sqrt[3]{2V}$.',
+      } },
+    } },
     {
       type: 'check', id: 'box32',
       q: { en: 'An open steel tank (no lid) with a rectangular base must hold $32$ cubic metres. Using the result above, how long should it be, in metres, to use the least steel?', ru: 'Открытый стальной бак (без крышки) с прямоугольным дном должен вмещать $32$ кубических метра. Какой длины, по полученному выше результату, он должен быть, чтобы стали ушло меньше всего?' },

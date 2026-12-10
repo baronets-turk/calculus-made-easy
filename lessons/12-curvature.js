@@ -140,7 +140,9 @@ Course.lesson({
         });
       },
     },
-    { type: 'orig', to: 'b20' },
+    { type: 'orig', to: 'b20', tips: {
+      b17: { tex: 'x =+2.73', html: { en: 'The top must be zero: $2x - x^2 + 2 = 0$, or, changing all signs, $x^2 - 2x - 2 = 0$. The quadratic formula gives \\[ x = \\frac{2 ± \\sqrt{4 + 8}}{2} = 1 ± \\sqrt{3} = 1 ± 1.732, \\] that is $2.73$ and $-0.73$.', ru: 'Числитель должен быть равен нулю: $2x - x^2 + 2 = 0$, или, если сменить все знаки, $x^2 - 2x - 2 = 0$. Формула корней даёт \\[ x = \\frac{2 ± \\sqrt{4 + 8}}{2} = 1 ± \\sqrt{3} = 1 ± 1.732, \\] то есть $2.73$ и $-0.73$.' } },
+    } },
     {
       type: 'widget',
       title: { en: 'Where the curve bends up and where it bends down', ru: 'Где кривая загибается вверх, а где вниз' },
@@ -214,7 +216,9 @@ Course.lesson({
       hint: { en: 'First $\\dfrac{dy}{dx} = 4x^3 - 12x^2$.', ru: 'Сначала $\\dfrac{dy}{dx} = 4x^3 - 12x^2$.' },
       explain: { en: '$\\dfrac{dy}{dx} = 4x^3 - 12x^2$ is zero at $x = 0$ and $x = 3$. At $x = 3$, $\\dfrac{d^2y}{dx^2} = 36$: a minimum, $y = -27$. At $x = 0$ it is $0$ and the rule says nothing; trying values on either side shows the curve just pauses there on its way down.', ru: '$\\dfrac{dy}{dx} = 4x^3 - 12x^2$ обращается в нуль при $x = 0$ и $x = 3$. При $x = 3$ $\\dfrac{d^2y}{dx^2} = 36$: минимум, $y = -27$. При $x = 0$ оно равно $0$, и правило молчит; пробные значения с обеих сторон показывают, что кривая там лишь замирает по пути вниз.' },
     },
-    { type: 'orig', to: 'end', notes: { b23: { en: 'Prices here are in old pence, 240 to the pound.', ru: 'Цены здесь в старых пенсах, 240 пенсов в фунте.' } } },
+    { type: 'orig', to: 'end', notes: { b23: { en: 'Prices here are in old pence, 240 to the pound.', ru: 'Цены здесь в старых пенсах, 240 пенсов в фунте.' } }, tips: {
+      b21: { tex: 'P = ±\\sqrt{\\dfrac{b}{a}} - c', html: { en: 'Turn the equation round step by step: \\begin{align*} a &= \\frac{b}{(c+P)^2} \\\\ (c+P)^2 &= \\frac{b}{a} \\\\ c + P &= ±\\sqrt{\\frac{b}{a}} \\end{align*} A square root may be taken with either sign; then take $c$ from both sides.', ru: 'Преобразуем равенство шаг за шагом: \\begin{align*} a &= \\frac{b}{(c+P)^2} \\\\ (c+P)^2 &= \\frac{b}{a} \\\\ c + P &= ±\\sqrt{\\frac{b}{a}} \\end{align*} Квадратный корень можно взять с любым знаком; остаётся вычесть $c$ из обеих частей.' } },
+    } },
     {
       type: 'widget',
       title: { en: 'The cheapest way to run a lamp', ru: 'Самый дешёвый режим лампы' },

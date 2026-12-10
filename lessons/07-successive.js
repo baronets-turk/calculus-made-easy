@@ -77,7 +77,7 @@ Course.lesson({
       explain: { en: 'Seven differentiations give the constant $7 \\times 6 \\times 5 \\times 4 \\times 3 \\times 2 \\times 1 = 5040$; the eighth gives $0$.', ru: 'Семь дифференцирований дают постоянную $7 \\times 6 \\times 5 \\times 4 \\times 3 \\times 2 \\times 1 = 5040$; восьмое даёт $0$.' },
     },
     { type: 'orig', to: 'b8', key: { b8: { en: 'Two ways to write it', ru: 'Две записи' } } },
-    { type: 'orig', to: 'b9' },
+    { type: 'orig', to: 'b9', tips: { b9: { tex: "\\begin{align*} \\phi'(x) &amp;= \\frac{dy}{dx} = 3\\bigl[x × 2x + (x^2 - 4) × 1\\bigr] = 3(3x^2 - 4), \\\\ \\phi''(x) &amp;= \\frac{d^2y}{dx^2} = 3 × 6x = 18x, \\\\ \\phi'''(x) &amp;= \\frac{d^3y}{dx^3} = 18, \\\\ \\phi''''(x) &amp;= \\frac{d^4y}{dx^4} = 0. \\end{align*}", html: { en: 'The first line keeps the constant $3$ aside and uses the product rule on $x$ and $x^2 - 4$: each times the differential coefficient of the other. Then $x × 2x + x^2 - 4 = 3x^2 - 4$. Multiplying out first gives the same: $3x^3 - 12x$ differentiates to $9x^2 - 12$.', ru: 'В первой строке постоянная $3$ отложена в сторону, а к $x$ и $x^2 - 4$ применено правило для произведения: каждый множитель умножаем на дифференциальный коэффициент другого. Затем $x × 2x + x^2 - 4 = 3x^2 - 4$. Если сначала раскрыть скобки, выйдет то же: из $3x^3 - 12x$ получается $9x^2 - 12$.' } } } },
     {
       type: 'widget',
       title: { en: 'Each graph is the slope of the one above', ru: 'Каждый график — наклон графика над ним' },

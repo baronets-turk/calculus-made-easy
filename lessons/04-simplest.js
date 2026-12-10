@@ -33,7 +33,7 @@ Course.lesson({
         c.seg({ label: '$x$', options: [[100, '100'], [7, '7'], [0.5, '0.5']], value: 100, onChange: v => { x = v; paint(); } });
       },
     },
-    { type: 'orig', to: 'b19' },
+    { type: 'orig', to: 'b19', tips: { b19: { tex: '\\[ y + dy = x^3 + 3x^2 · dx + 3x(dx)^2+(dx)^3. \\]', html: { en: 'Where the cube comes from: multiply the square by one more $(x + dx)$. \\begin{align*} (x + dx)^3 &= \\bigl(x^2 + 2x·dx + (dx)^2\\bigr)(x + dx) \\\\ &= x^3 + 2x^2·dx + x(dx)^2 \\\\ &\\quad + x^2·dx + 2x(dx)^2 + (dx)^3 \\\\ &= x^3 + 3x^2·dx + 3x(dx)^2 + (dx)^3 \\end{align*}', ru: 'Откуда этот куб: умножим квадрат на ещё одну скобку $(x + dx)$. \\begin{align*} (x + dx)^3 &= \\bigl(x^2 + 2x·dx + (dx)^2\\bigr)(x + dx) \\\\ &= x^3 + 2x^2·dx + x(dx)^2 \\\\ &\\quad + x^2·dx + 2x(dx)^2 + (dx)^3 \\\\ &= x^3 + 3x^2·dx + 3x(dx)^2 + (dx)^3 \\end{align*}' } } } },
     {
       type: 'widget',
       colors: false,
@@ -127,9 +127,9 @@ Course.lesson({
       q: { en: 'Let $y = x^3$ with $x = 10$ and $dx = 0.1$. Throw away the small quantities of the second and third orders. What is $dy$?', ru: 'Пусть $y = x^3$, $x = 10$ и $dx = 0.1$. Отбросьте малые величины второго и третьего порядка. Чему равно $dy$?' },
       answer: 30,
       hint: { en: 'What is left is $dy = 3x^2\\cdot dx$.', ru: 'Остаётся $dy = 3x^2\\cdot dx$.' },
-      explain: { en: '$3 \\times 100 \\times 0.1 = 30$. The exact growth is $10.1^3 - 1000 = 30.301$; the $0.301$ is the rods and the tiny cube.', ru: '$3 \\times 100 \\times 0.1 = 30$. Точное приращение равно $10.1^3 - 1000 = 30.301$; эти $0.301$ — бруски и крошечный кубик.' },
+      explain: { en: '$3 \\times 100 \\times 0.1 = 30$. The exact growth is $10.1^3 - 1000 = 30.301$; the $0.301$ is the rods and the tiny cube.', ru: '$3 \\times 100 \\times 0.1 = 30$. Точное приращение равно $10.1^3 - 1000 = 30.301$; эти $0.301$ — бруски и маленький куб.' },
     },
-    { type: 'orig', to: 'b24' },
+    { type: 'orig', to: 'b24', tips: { b23: { tex: '\\begin{align*} y + dy &amp;= x^4 + 4x^3\\, dx + 6x^2(dx)^2 + 4x(dx)^3+(dx)^4. \\\\ \\end{align*}', html: { en: 'Multiply the cube by one more $(x + dx)$, or use the pattern in the numbers in front of the terms: for the square $1, 2, 1$; for the cube $1, 3, 3, 1$; for the fourth power $1, 4, 6, 4, 1$. Each number is the sum of the two above it (Pascal\'s triangle): $1 + 3 = 4$, $3 + 3 = 6$.', ru: 'Умножьте куб на ещё одну скобку $(x + dx)$ или воспользуйтесь закономерностью в числах перед членами: у квадрата $1, 2, 1$, у куба $1, 3, 3, 1$, у четвёртой степени $1, 4, 6, 4, 1$. Каждое число — сумма двух чисел над ним (треугольник Паскаля): $1 + 3 = 4$, $3 + 3 = 6$.' } } } },
     {
       type: 'widget',
       title: { en: '$(x + dx)^n$, term by term', ru: '$(x + dx)^n$ по членам' },
@@ -168,7 +168,10 @@ Course.lesson({
         c.slider({ label: '$dx$', min: 0, max: 3, step: 0.01, value: 1, format: v => `${+Math.pow(10, -v).toPrecision(2)}`, onInput: v => { r = Math.pow(10, -v); f.redraw(); } });
       },
     },
-    { type: 'orig', to: 'b40', key: { b32: { en: 'The rule', ru: 'Правило' } } },
+    { type: 'orig', to: 'b40', key: { b32: { en: 'The rule', ru: 'Правило' } }, tips: {
+      b36: { tex: '\\begin{align*} y+dy &amp;= (x+dx)^{-2} \\\\ &amp;= x^{-2} \\left(1 + \\frac{dx}{x}\\right)^{-2}. \\end{align*}', html: { en: 'Take $x$ out of the bracket: $x + dx = x\\left(1 + \\frac{dx}{x}\\right)$, and the power of a product is the product of the powers. The binomial theorem then gives $(1 + h)^{-2} = 1 - 2h + 3h^2 - \\dots$ with $h = \\frac{dx}{x}$, and multiplying by $x^{-2}$ turns the second term into \\[x^{-2} · \\frac{2\\,dx}{x} = 2x^{-3}\\,dx.\\]', ru: 'Вынесем $x$ за скобку: $x + dx = x\\left(1 + \\frac{dx}{x}\\right)$, а степень произведения равна произведению степеней. Дальше бином Ньютона даёт $(1 + h)^{-2} = 1 - 2h + 3h^2 - \\dots$ при $h = \\frac{dx}{x}$, и после умножения на $x^{-2}$ второй член становится \\[x^{-2} · \\frac{2\\,dx}{x} = 2x^{-3}\\,dx.\\]' } },
+      b39: { tex: '\\[ dy = \\frac{1}{2} \\frac{dx}{\\sqrt{x}} = \\frac{1}{2} x^{-\\frac{1}{2}} · dx, \\]', html: { en: 'The binomial theorem with the power $\\frac{1}{2}$ gives $(1 + h)^{\\frac{1}{2}} = 1 + \\frac{1}{2}h - \\frac{1}{8}h^2 + \\dots$ with $h = \\frac{dx}{x}$. Multiplied by $x^{\\frac{1}{2}}$, the second term is $\\sqrt{x} · \\frac{1}{2}\\frac{dx}{x} = \\frac{1}{2}\\frac{dx}{\\sqrt{x}}$, because $\\frac{\\sqrt{x}}{x} = \\frac{1}{\\sqrt{x}} = x^{-\\frac{1}{2}}$.', ru: 'Бином Ньютона со степенью $\\frac{1}{2}$ даёт $(1 + h)^{\\frac{1}{2}} = 1 + \\frac{1}{2}h - \\frac{1}{8}h^2 + \\dots$ при $h = \\frac{dx}{x}$. После умножения на $x^{\\frac{1}{2}}$ второй член равен $\\sqrt{x} · \\frac{1}{2}\\frac{dx}{x} = \\frac{1}{2}\\frac{dx}{\\sqrt{x}}$, ведь $\\frac{\\sqrt{x}}{x} = \\frac{1}{\\sqrt{x}} = x^{-\\frac{1}{2}}$.' } },
+    } },
     {
       type: 'widget',
       title: { en: 'The rule on a graph', ru: 'Правило на графике' },

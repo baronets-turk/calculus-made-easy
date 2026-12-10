@@ -73,6 +73,12 @@ Course.lesson({
     },
     {
       type: 'orig', to: 'b51',
+      tips: {
+        b51: { tex: "\\[ \\int (x^2 + 3x + 2)\\, dx. \\]", html: {
+          en: 'Multiply each term of the first bracket by each term of the second: \\[ (x+1)(x+2) = x^2 + 2x + x + 2 = x^2 + 3x + 2. \\]',
+          ru: 'Умножьте каждое слагаемое первой скобки на каждое слагаемое второй: \\[ (x+1)(x+2) = x^2 + 2x + x + 2 = x^2 + 3x + 2. \\]',
+        } },
+      },
       notes: {
         b46: { en: 'Thompson writes $\\epsilon$ for the number $e = 2.718\\ldots$ and $\\log_\\epsilon x$ for the natural logarithm, today written $\\ln x$. A plain $\\log$ in his answers below means the same.', ru: 'Томпсон пишет $\\epsilon$ вместо числа $e = 2.718\\ldots$, а $\\log_\\epsilon x$ — вместо натурального логарифма, который сегодня пишут $\\ln x$. Просто $\\log$ в его ответах ниже означает то же самое.' },
         b48: { en: 'Today we know more than “no one has yet found it”: it has been proved that no combination of powers, roots, logarithms, exponentials and sines has $a^{-x^2}$ as its differential coefficient. The integral is needed so often, in probability above all, that it was given a name of its own, the error function.', ru: 'Сегодня мы знаем больше, чем «никто пока не нашёл»: доказано, что никакая комбинация степеней, корней, логарифмов, показательных функций и синусов не имеет $a^{-x^2}$ своим дифференциальным коэффициентом. Этот интеграл нужен так часто, прежде всего в теории вероятностей, что получил собственное имя — функция ошибок.' },
@@ -129,7 +135,12 @@ Course.lesson({
       answer: 0,
       explain: { en: 'Raising $-1$ by one gives $0$, and dividing by $0$ is meaningless. As Thompson says, $x^0$ is a constant, so nothing differentiates into $x^{-1}$ by the power rule; the logarithm does.', ru: 'Увеличив $-1$ на единицу, получим $0$, а делить на $0$ бессмысленно. Как говорит Томпсон, $x^0$ — постоянная, поэтому по правилу степеней ничто не даёт при дифференцировании $x^{-1}$; это делает логарифм.' },
     },
-    { type: 'orig', to: 'b56', notes: { b53: { en: 'Here $\\log_{10} x = 0.4343\\,\\log_\\epsilon x$: logarithms to base $10$ were the ones in printed tables. Calculators made the tables unnecessary, but the factor still converts one logarithm into the other.', ru: 'Здесь $\\log_{10} x = 0.4343\\,\\log_\\epsilon x$: в печатных таблицах были логарифмы по основанию $10$. Калькуляторы сделали таблицы ненужными, но этот множитель по-прежнему переводит один логарифм в другой.' } } },
+    { type: 'orig', to: 'b56', tips: {
+      b54: { tex: "\\[ \\cos 2\\theta = \\cos^2\\theta - \\sin^2\\theta = 2\\cos^2 \\theta - 1; \\\\ \\]", html: {
+        en: 'The second step uses $\\sin^2\\theta + \\cos^2\\theta = 1$, that is $\\sin^2\\theta = 1 - \\cos^2\\theta$: \\[ \\cos^2\\theta - (1 - \\cos^2\\theta) = 2\\cos^2\\theta - 1. \\] Further on, $\\int \\cos 2\\theta\\, d\\theta = \\frac{\\sin 2\\theta}{2}$, because differentiating $\\sin 2\\theta$ gives $2\\cos 2\\theta$.',
+        ru: 'Второй шаг опирается на $\\sin^2\\theta + \\cos^2\\theta = 1$, то есть $\\sin^2\\theta = 1 - \\cos^2\\theta$: \\[ \\cos^2\\theta - (1 - \\cos^2\\theta) = 2\\cos^2\\theta - 1. \\] Дальше $\\int \\cos 2\\theta\\, d\\theta = \\frac{\\sin 2\\theta}{2}$, потому что производная $\\sin 2\\theta$ равна $2\\cos 2\\theta$.',
+      } },
+    }, notes: { b53: { en: 'Here $\\log_{10} x = 0.4343\\,\\log_\\epsilon x$: logarithms to base $10$ were the ones in printed tables. Calculators made the tables unnecessary, but the factor still converts one logarithm into the other.', ru: 'Здесь $\\log_{10} x = 0.4343\\,\\log_\\epsilon x$: в печатных таблицах были логарифмы по основанию $10$. Калькуляторы сделали таблицы ненужными, но этот множитель по-прежнему переводит один логарифм в другой.' } } },
     {
       type: 'build', id: 'cos3x',
       q: { en: 'Build $\\int \\cos 3x\\,dx$. Leave out the $+\\,C$ here, and put the angle in brackets: sin(3x).', ru: 'Соберите $\\int \\cos 3x\\,dx$. Здесь $+\\,C$ не пишите, а угол заключите в скобки: sin(3x).' },

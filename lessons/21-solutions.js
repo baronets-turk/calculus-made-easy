@@ -20,7 +20,16 @@ Course.lesson({
   title: { en: 'Finding some Solutions', ru: 'Находим решения' },
   summary: { en: 'Separate the $dy$ from the $dx$ and integrate: die-away curves, growth to a limit, alternating currents, swinging springs and travelling waves.', ru: 'Разлучите $dy$ и $dx$ и проинтегрируйте: кривые затухания, рост до предела, переменный ток, колебания пружины и бегущие волны.' },
   blocks: [
-    { type: 'orig', to: 'b17', key: { b9: { en: 'Die-away solution', ru: 'Решение-затухание' }, b16: { en: 'Growth to a limit', ru: 'Рост до предела' } } },
+    { type: 'orig', to: 'b17', key: { b9: { en: 'Die-away solution', ru: 'Решение-затухание' }, b16: { en: 'Growth to a limit', ru: 'Рост до предела' } }, tips: {
+      b7: { tex: "\\[ y = C \\epsilon^{-\\frac{a}{b} x}, \\]", html: {
+        en: '“Delogarizing” means undoing the logarithm. Move $\\log_\\epsilon C$ to the left: $\\log_\\epsilon y - \\log_\\epsilon C = \\log_\\epsilon \\frac{y}{C} = -\\frac{a}{b}x$. A logarithm to base $\\epsilon$ equal to $-\\frac{a}{b}x$ means $\\frac{y}{C} = \\epsilon^{-\\frac{a}{b}x}$.',
+        ru: '«Снять логарифм» значит проделать обратное действие. Перенесём $\\log_\\epsilon C$ влево: $\\log_\\epsilon y - \\log_\\epsilon C = \\log_\\epsilon \\frac{y}{C} = -\\frac{a}{b}x$. А если логарифм по основанию $\\epsilon$ равен $-\\frac{a}{b}x$, то $\\frac{y}{C} = \\epsilon^{-\\frac{a}{b}x}$.',
+      } },
+      b12: { tex: "\\begin{align*} b\\frac{dy}{dx} &amp;= g -ay; \\\\ \\frac{dy}{dx} &amp;= \\frac{a}{b}\\left(\\frac{g}{a}-y\\right); \\\\ \\frac{dy}{y-\\dfrac{g}{a}} &amp;= -\\frac{a}{b}\\, dx. \\end{align*}", html: {
+        en: 'Step by step: divide by $b$ and take $\\frac{a}{b}$ outside, \\[ \\frac{g - ay}{b} = \\frac{a}{b}\\Bigl(\\frac{g}{a} - y\\Bigr); \\] then turn the bracket round, $\\frac{g}{a} - y = -\\bigl(y - \\frac{g}{a}\\bigr)$, divide both sides by $y - \\frac{g}{a}$ and multiply by $dx$.',
+        ru: 'По шагам: делим на $b$ и выносим $\\frac{a}{b}$ за скобку, \\[ \\frac{g - ay}{b} = \\frac{a}{b}\\Bigl(\\frac{g}{a} - y\\Bigr); \\] затем переворачиваем скобку, $\\frac{g}{a} - y = -\\bigl(y - \\frac{g}{a}\\bigr)$, делим обе части на $y - \\frac{g}{a}$ и умножаем на $dx$.',
+      } },
+    } },
     {
       type: 'widget',
       title: { en: 'Every starting value, one law', ru: 'Любое начальное значение, один закон' },
@@ -81,7 +90,12 @@ Course.lesson({
       hint: { en: 'By the solution above, $y = 3\\left(1 - \\epsilon^{-2t}\\right)$. Half means $\\epsilon^{-2t} = \\tfrac12$. Type $\\log_\\epsilon$ as <code>ln</code>.', ru: 'По решению выше $y = 3\\left(1 - \\epsilon^{-2t}\\right)$. Половина — значит $\\epsilon^{-2t} = \\tfrac12$. Набирайте $\\log_\\epsilon$ как <code>ln</code>.' },
       explain: { en: '$2t = \\log_\\epsilon 2$, so $t = \\tfrac12\\log_\\epsilon 2 \\approx 0.35$ second.', ru: '$2t = \\log_\\epsilon 2$, так что $t = \\tfrac12\\log_\\epsilon 2 \\approx 0.35$ секунды.' },
     },
-    { type: 'orig', to: 'b29' },
+    { type: 'orig', to: 'b29', tips: {
+      b28: { tex: "\\[ y = g \\frac{\\sin(2 \\pi nt - \\phi)}{\\sqrt{a^2 + 4 \\pi^2 n^2 b^2}}, \\]", html: {
+        en: 'Two steps. Draw a right-angled triangle with the side $a$ next to the angle $\\phi$ and the side $2\\pi nb$ opposite it: then $\\tan\\phi = \\frac{2\\pi nb}{a}$, and the long side is $\\sqrt{a^2 + 4\\pi^2n^2b^2}$, which gives $\\sin\\phi$ and $\\cos\\phi$. Dividing the top and bottom of $y$ by that long side brings them in. Then the school formula $\\sin(A - B) = \\sin A\\cos B - \\cos A\\sin B$, with $A = 2\\pi nt$ and $B = \\phi$, folds the top into $\\sin(2\\pi nt - \\phi)$.',
+        ru: 'Два шага. Нарисуйте прямоугольный треугольник: катет $a$ прилежит к углу $\\phi$, катет $2\\pi nb$ лежит против него. Тогда $\\tan\\phi = \\frac{2\\pi nb}{a}$, а гипотенуза равна $\\sqrt{a^2 + 4\\pi^2n^2b^2}$; отсюда и $\\sin\\phi$, и $\\cos\\phi$. Разделив числитель и знаменатель $y$ на эту гипотенузу, мы их и вводим. Затем школьная формула $\\sin(A - B) = \\sin A\\cos B - \\cos A\\sin B$ при $A = 2\\pi nt$ и $B = \\phi$ сворачивает числитель в $\\sin(2\\pi nt - \\phi)$.',
+      } },
+    } },
     {
       type: 'widget',
       title: { en: 'The current lags behind the voltage', ru: 'Ток отстаёт от напряжения' },
@@ -151,7 +165,15 @@ Course.lesson({
       answer: 0,
       explain: { en: '$\\dfrac{\\partial}{\\partial y}(2xy + 1) = 2x = \\dfrac{\\partial}{\\partial x}(x^2)$. It is the growth of $U = x^2y + x$.', ru: '$\\dfrac{\\partial}{\\partial y}(2xy + 1) = 2x = \\dfrac{\\partial}{\\partial x}(x^2)$. Это приращение функции $U = x^2y + x$.' },
     },
-    { type: 'orig', to: 'b52', notes: {
+    { type: 'orig', to: 'b52', tips: {
+      b48: { tex: {
+        en: "\\[ \\text{Now}\\; \\qquad ( y + \\sqrt{y^2 + c^2} ) × ( -y + \\sqrt{y^2 + c^2} ) = c^2 ; \\\\ \\text{whence}\\; \\qquad -y + \\sqrt{y^2 + c^2} = \\dfrac{c^2}{C} \\epsilon^{-nx}. \\tag*{(2)} \\]",
+        ru: "\\[ \\text{Далее}\\; \\qquad ( y + \\sqrt{y^2 + c^2} ) × ( -y + \\sqrt{y^2 + c^2} ) = c^2 ; \\\\ \\text{откуда}\\; \\qquad -y + \\sqrt{y^2 + c^2} = \\dfrac{c^2}{C} \\epsilon^{-nx}. \\tag*{(2)} \\]",
+      }, html: {
+        en: 'This is the difference of two squares, $(p + q)(q - p) = q^2 - p^2$: \\[ \\bigl(\\sqrt{y^2 + c^2}\\bigr)^2 - y^2 = y^2 + c^2 - y^2 = c^2. \\] So the second bracket is $c^2$ divided by the first, and the first is $C\\epsilon^{nx}$ by (1): $\\frac{c^2}{C\\epsilon^{nx}} = \\frac{c^2}{C}\\epsilon^{-nx}$.',
+        ru: 'Это разность квадратов, $(p + q)(q - p) = q^2 - p^2$: \\[ \\bigl(\\sqrt{y^2 + c^2}\\bigr)^2 - y^2 = y^2 + c^2 - y^2 = c^2. \\] Значит, вторая скобка равна $c^2$, делённому на первую, а первая по (1) равна $C\\epsilon^{nx}$: $\\frac{c^2}{C\\epsilon^{nx}} = \\frac{c^2}{C}\\epsilon^{-nx}$.',
+      } },
+    }, notes: {
       b41: { en: 'Two misprints here: $2x^2y\\dfrac{dy}{dt}$ should read $2n^2y\\dfrac{dy}{dt}$, and the first square root should be $\\dfrac{dy}{dt} = n\\sqrt{C^2 - y^2}$, as the formula after it uses.', ru: 'Здесь две опечатки: вместо $2x^2y\\dfrac{dy}{dt}$ должно быть $2n^2y\\dfrac{dy}{dt}$, а первый корень должен быть $\\dfrac{dy}{dt} = n\\sqrt{C^2 - y^2}$, как и в следующей за ним формуле.' },
       b46: { en: 'As in Example 5, $2x^2y\\dfrac{dy}{dx}$ is a misprint for $2n^2y\\dfrac{dy}{dx}$.', ru: 'Как и в примере 5, $2x^2y\\dfrac{dy}{dx}$ — опечатка, должно быть $2n^2y\\dfrac{dy}{dx}$.' },
       b49: { en: '“Grows logarithmically” should be “grows exponentially”: $\\epsilon^{nx}$ grows faster and faster.', ru: '«Растёт логарифмически» следует читать «растёт экспоненциально»: $\\epsilon^{nx}$ растёт всё быстрее и быстрее.' },

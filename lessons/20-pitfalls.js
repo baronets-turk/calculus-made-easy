@@ -73,7 +73,12 @@ Course.lesson({
         f.canvas.addEventListener('pointercancel', () => { f.active = null; f.redraw(); });
       },
     },
-    { type: 'orig', to: 'b10' },
+    { type: 'orig', to: 'b10', tips: {
+      b7: { tex: "\\begin{align*} \\int \\cos^2 \\theta\\, d\\theta &amp;= \\cos \\theta \\sin \\theta+ \\int \\sin^2 \\theta\\, d\\theta \\\\ &amp;= \\frac{2 \\cos\\theta \\sin\\theta}{2} +\\int(1-\\cos^2 \\theta)\\, d\\theta \\\\ &amp;= \\frac{\\sin 2\\theta}{2} + \\int d\\theta - \\int \\cos^2 \\theta\\, d\\theta. \\end{align*}", html: {
+        en: 'Two school identities do the work: $\\sin^2\\theta = 1 - \\cos^2\\theta$ (from $\\sin^2\\theta + \\cos^2\\theta = 1$) and $2\\sin\\theta\\cos\\theta = \\sin 2\\theta$. The integral we are after then turns up on both sides, so it can be moved over to the left.',
+        ru: 'Всю работу делают два школьных тождества: $\\sin^2\\theta = 1 - \\cos^2\\theta$ (из $\\sin^2\\theta + \\cos^2\\theta = 1$) и $2\\sin\\theta\\cos\\theta = \\sin 2\\theta$. Искомый интеграл тогда оказывается в обеих частях, и его можно перенести влево.',
+      } },
+    } },
     {
       type: 'widget',
       title: { en: 'Check an integral by differentiating it', ru: 'Проверка интеграла дифференцированием' },
@@ -189,7 +194,12 @@ Course.lesson({
       answer: 0,
       explain: { en: 'Differentiating $x$ makes it simpler ($du = dx$) and integrating $\\epsilon^x$ leaves it unchanged, so what is left is just $\\int \\epsilon^x\\,dx$. Pick as $u$ the factor that differentiation simplifies.', ru: 'Дифференцирование упрощает $x$ ($du = dx$), а интегрирование не меняет $\\epsilon^x$, так что остаётся всего лишь $\\int \\epsilon^x\\,dx$. В качестве $u$ берите множитель, который упрощается при дифференцировании.' },
     },
-    { type: 'orig', to: 'b23' },
+    { type: 'orig', to: 'b23', tips: {
+      b18: { tex: "\\[ \\int \\frac{dx}{\\epsilon^x+\\epsilon^{-x}} = \\int \\frac{du}{\\epsilon^x(\\epsilon^x+\\epsilon^{-x})} = \\int \\frac{du}{u\\left(u + \\dfrac{1}{u}\\right)} = \\int \\frac{du}{u^2+1}. \\]", html: {
+        en: 'Since $dx = \\frac{du}{\\epsilon^x}$, the bottom gains a factor $\\epsilon^x$. With $\\epsilon^x = u$ and $\\epsilon^{-x} = \\frac{1}{\\epsilon^x} = \\frac{1}{u}$ it multiplies out to \\[ u\\Bigl(u + \\frac{1}{u}\\Bigr) = u^2 + 1. \\]',
+        ru: 'Раз $dx = \\frac{du}{\\epsilon^x}$, в знаменателе появляется множитель $\\epsilon^x$. При $\\epsilon^x = u$ и $\\epsilon^{-x} = \\frac{1}{\\epsilon^x} = \\frac{1}{u}$ он раскрывается так: \\[ u\\Bigl(u + \\frac{1}{u}\\Bigr) = u^2 + 1. \\]',
+      } },
+    } },
     {
       type: 'widget',
       title: { en: 'Substitution moves the strips but keeps their areas', ru: 'Подстановка двигает полосы, но сохраняет их площади' },
@@ -294,7 +304,12 @@ Course.lesson({
       answer: 0,
       explain: { en: 'A factor equal to zero in the denominator: exactly the pitfall Thompson means. The way round it is $\\int x^{-1}\\,dx = \\log_\\epsilon x + C$.', ru: 'Множитель, равный нулю, в знаменателе — именно та ловушка, о которой говорит Томпсон. Обойти её позволяет $\\int x^{-1}\\,dx = \\log_\\epsilon x + C$.' },
     },
-    { type: 'orig', to: 'end' },
+    { type: 'orig', to: 'end', tips: {
+      b32: { tex: "\\begin{align*} \\frac{1}{a^2-x^2} &amp;= \\frac{1}{2a(a+x)} + \\frac{1}{2a(a-x)}, \\\\ dy &amp;= \\frac {dx}{2a(a+x)}+ \\frac{dx}{2a(a-x)}, \\\\ y &amp;= \\frac{1}{2a} \\left( \\int \\frac{dx}{a+x} + \\int \\frac{dx}{a-x} \\right) \\\\ &amp;= \\frac{1}{2a} \\left(\\log_\\epsilon (a+x) - \\log_\\epsilon (a-x) \\right) \\\\ &amp;= \\frac{1}{2a} \\log_\\epsilon \\frac{a+x}{a-x} + C. \\end{align*}", html: {
+        en: 'Check the split by putting it back over one denominator: \\[ \\frac{(a-x) + (a+x)}{2a(a+x)(a-x)} = \\frac{2a}{2a(a^2-x^2)} = \\frac{1}{a^2-x^2}. \\] Mind the sign: $\\int \\frac{dx}{a-x} = -\\log_\\epsilon(a-x)$, because differentiating $\\log_\\epsilon(a-x)$ gives $\\frac{-1}{a-x}$. Last, $\\log_\\epsilon p - \\log_\\epsilon q = \\log_\\epsilon \\frac{p}{q}$.',
+        ru: 'Проверим разложение, снова приведя его к общему знаменателю: \\[ \\frac{(a-x) + (a+x)}{2a(a+x)(a-x)} = \\frac{2a}{2a(a^2-x^2)} = \\frac{1}{a^2-x^2}. \\] Следите за знаком: $\\int \\frac{dx}{a-x} = -\\log_\\epsilon(a-x)$, потому что производная $\\log_\\epsilon(a-x)$ равна $\\frac{-1}{a-x}$. И наконец, $\\log_\\epsilon p - \\log_\\epsilon q = \\log_\\epsilon \\frac{p}{q}$.',
+      } },
+    } },
     {
       type: 'exercises', set: 'XIX',
       items: {

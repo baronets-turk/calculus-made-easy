@@ -132,7 +132,16 @@ Course.lesson({
       hint: { en: 'Organic growth multiplies by the same factor in equal times. What did three hours multiply the colony by?', ru: 'Органический рост за равные промежутки времени умножает на один и тот же множитель. Во сколько раз колония выросла за три часа?' },
       explain: { en: 'Three hours multiply it by $3$, so the next three hours do the same: $1200 \\times 3 = 3600$. Not $2000$: that would be growth by equal steps, like simple interest.', ru: 'За три часа колония утроилась, значит, следующие три часа снова её утроят: $1200 \\times 3 = 3600$. Не $2000$ — так рос бы капитал равными шагами, как при простых процентах.' },
     },
-    { type: 'orig', to: 'b31' },
+    { type: 'orig', to: 'b31', tips: {
+      b23: { tex: 'b = \\dfrac{1}{n}', html: {
+        en: 'How each term simplifies: with $a = 1$ every power of $a$ is just $1$, and each power of $b$ puts one more $n$ underneath. The third term, for instance: \\[ n(n-1) \\cdot \\frac{1}{2!} \\cdot \\frac{1}{n^2} = \\frac{1}{2!} \\cdot \\frac{n(n-1)}{n \\cdot n} = \\frac{1}{2!}\\left(\\frac{n-1}{n}\\right). \\] The second term is $n \\cdot \\frac{1}{n} = 1$, and the fourth is $\\frac{1}{3!} \\cdot \\frac{n(n-1)(n-2)}{n^3} = \\frac{1}{3!} \\cdot \\frac{(n-1)(n-2)}{n^2}$.',
+        ru: 'Как упрощается каждый член: при $a = 1$ любая степень $a$ равна $1$, а каждая степень $b$ добавляет в знаменатель ещё одно $n$. Например, третий член: \\[ n(n-1) \\cdot \\frac{1}{2!} \\cdot \\frac{1}{n^2} = \\frac{1}{2!} \\cdot \\frac{n(n-1)}{n \\cdot n} = \\frac{1}{2!}\\left(\\frac{n-1}{n}\\right). \\] Второй член равен $n \\cdot \\frac{1}{n} = 1$, а четвёртый — $\\frac{1}{3!} \\cdot \\frac{n(n-1)(n-2)}{n^3} = \\frac{1}{3!} \\cdot \\frac{(n-1)(n-2)}{n^2}$.',
+      } },
+      b29: { tex: '\\left(1 + \\dfrac{1}{n}\\right)^{nx}', html: {
+        en: 'In the expansion below every power of $1$ is $1$. Multiply out the brackets: $nx(nx-1) = n^2x^2 - nx$ and $nx(nx-1)(nx-2) = n^3x^3 - 3n^2x^2 + 2nx$. Then divide each term by the power of $n$ underneath: \\[ \\frac{n^2x^2 - nx}{n^2} = x^2 - \\frac{x}{n}. \\] When $n$ is made enormous, every piece that still has $n$ underneath dwindles to nothing.',
+        ru: 'В разложении ниже любая степень $1$ равна $1$. Раскройте скобки: $nx(nx-1) = n^2x^2 - nx$ и $nx(nx-1)(nx-2) = n^3x^3 - 3n^2x^2 + 2nx$. Затем разделите каждое слагаемое на степень $n$ в знаменателе: \\[ \\frac{n^2x^2 - nx}{n^2} = x^2 - \\frac{x}{n}. \\] Когда $n$ становится огромным, каждый член, у которого в знаменателе осталось $n$, исчезает.',
+      } },
+    } },
     {
       type: 'widget',
       title: { en: 'The exponential series, term by term', ru: 'Показательный ряд по членам' },
@@ -295,6 +304,16 @@ Course.lesson({
     },
     {
       type: 'orig', to: 'b86',
+      tips: {
+        b79: { tex: "\\begin{align*} \\frac{dy}{dz} &amp;= \\frac{1}{z};\\quad \\frac{dz}{dx} = 6x + \\frac{x}{\\sqrt{x^2+a}}; \\\\ \\frac{dy}{dx} &amp;= \\frac{6x + \\dfrac{x}{\\sqrt{x^2+a}}}{3x^2 + \\sqrt{a+x^2}} = \\frac{x(1 + 6\\sqrt{x^2+a})}{(3x^2 + \\sqrt{x^2+a}) \\sqrt{x^2+a}}. \\end{align*}", html: {
+          en: 'The last step multiplies the top and the bottom of the fraction by $\\sqrt{x^2+a}$ (and $\\sqrt{a+x^2}$ is the same thing): \\begin{align*} \\Bigl(6x + \\frac{x}{\\sqrt{x^2+a}}\\Bigr)\\sqrt{x^2+a} &= 6x\\sqrt{x^2+a} + x \\\\ &= x(1 + 6\\sqrt{x^2+a}). \\end{align*} The bottom becomes $(3x^2 + \\sqrt{x^2+a})\\sqrt{x^2+a}$.',
+          ru: 'Последний шаг — умножить числитель и знаменатель дроби на $\\sqrt{x^2+a}$ (а $\\sqrt{a+x^2}$ — то же самое): \\begin{align*} \\Bigl(6x + \\frac{x}{\\sqrt{x^2+a}}\\Bigr)\\sqrt{x^2+a} &= 6x\\sqrt{x^2+a} + x \\\\ &= x(1 + 6\\sqrt{x^2+a}). \\end{align*} Знаменатель становится $(3x^2 + \\sqrt{x^2+a})\\sqrt{x^2+a}$.',
+        } },
+        b85: { tex: "\\begin{align*} \\log y &amp;= -ax \\log a^{x} = -ax^{2} \\cdot \\log a.\\\\ \\frac{1}{y} \\frac{dy}{dx} &amp;= -2ax \\cdot \\log a\\\\ \\frac{dy}{dx} &amp;= -2ax\\left(\\frac{1}{a^{x}}\\right)^{ax} \\cdot \\log a = -2x a^{1-ax^{2}} \\cdot \\log a. \\end{align*}", html: {
+          en: 'Two rules for logarithms do the work: $\\log \\frac{1}{q} = -\\log q$ and $\\log q^k = k\\log q$. So \\[ \\log\\Bigl(\\frac{1}{a^x}\\Bigr)^{ax} = ax \\cdot \\log\\frac{1}{a^x} = -ax \\cdot \\log a^x = -ax \\cdot x\\log a. \\] At the end, $\\bigl(\\frac{1}{a^x}\\bigr)^{ax} = a^{-ax^2}$, and $a \\cdot a^{-ax^2} = a^{1-ax^2}$.',
+          ru: 'Всю работу делают два правила логарифмов: $\\log \\frac{1}{q} = -\\log q$ и $\\log q^k = k\\log q$. Поэтому \\[ \\log\\Bigl(\\frac{1}{a^x}\\Bigr)^{ax} = ax \\cdot \\log\\frac{1}{a^x} = -ax \\cdot \\log a^x = -ax \\cdot x\\log a. \\] В конце $\\bigl(\\frac{1}{a^x}\\bigr)^{ax} = a^{-ax^2}$, а $a \\cdot a^{-ax^2} = a^{1-ax^2}$.',
+        } },
+      },
       notes: {
         b78: {
           en: 'Here and in example (12) Thompson writes plain $\\log$; he means $\\log_\\epsilon$.',

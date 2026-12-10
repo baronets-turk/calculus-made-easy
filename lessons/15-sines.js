@@ -189,7 +189,19 @@ Course.lesson({
       answer: 0,
       explain: { en: 'The slope is $\\cos\\theta$, largest ($\\pm 1$) where the sine itself is zero. The sine changes fastest as it passes through zero and slowest at its peaks.', ru: 'Наклон равен $\\cos\\theta$ и наибольший ($\\pm 1$) там, где сам синус равен нулю. Синус меняется быстрее всего, проходя через ноль, и медленнее всего на вершинах.' },
     },
-    { type: 'orig', to: 'b22', key: { b14: { en: 'The cosine', ru: 'Косинус' } }, notes: {
+    { type: 'orig', to: 'b22', key: { b14: { en: 'The cosine', ru: 'Косинус' } }, tips: {
+      b14: { tex: "\\begin{align*} &amp;\\frac{dy}{d\\theta} = -\\sin \\theta. \\end{align*}", html: {
+        en: 'Why $\\cos\\bigl(\\frac{\\pi}{2} - \\theta\\bigr) = \\sin\\theta$: in a right-angled triangle the two other angles add up to $\\frac{\\pi}{2}$, that is $90°$. The side opposite one of them is the side next to the other, so the cosine of one angle is the sine of the other.',
+        ru: 'Почему $\\cos\\bigl(\\frac{\\pi}{2} - \\theta\\bigr) = \\sin\\theta$: в прямоугольном треугольнике два других угла в сумме дают $\\frac{\\pi}{2}$, то есть $90°$. Катет, противолежащий одному из них, прилежит к другому, поэтому косинус одного угла равен синусу другого.',
+      } },
+      b15: { tex: {
+        en: "\\begin{align*} \\tan(\\theta + d\\theta) &amp;= \\frac{\\tan\\theta + \\tan d\\theta} {1 - \\tan\\theta·\\tan d\\theta}; \\\\ \\text{whence}\\; dy &amp;= \\frac{\\tan\\theta + \\tan d\\theta} {1-\\tan\\theta·\\tan d\\theta} - \\tan\\theta \\\\ &amp;= \\frac{(1 + \\tan^2\\theta)\\tan d\\theta} {1-\\tan\\theta·\\tan d\\theta}. \\end{align*}",
+        ru: "\\begin{align*} \\tan(\\theta + d\\theta) &amp;= \\frac{\\tan\\theta + \\tan d\\theta} {1 - \\tan\\theta·\\tan d\\theta}; \\\\ \\text{откуда}\\; dy &amp;= \\frac{\\tan\\theta + \\tan d\\theta} {1-\\tan\\theta·\\tan d\\theta} - \\tan\\theta \\\\ &amp;= \\frac{(1 + \\tan^2\\theta)\\tan d\\theta} {1-\\tan\\theta·\\tan d\\theta}. \\end{align*}",
+      }, html: {
+        en: 'How the last line is reached: put $\\tan\\theta$ over the same denominator and subtract. \\begin{align*} dy &= \\frac{\\tan\\theta + \\tan d\\theta - \\tan\\theta\\,(1 - \\tan\\theta\\tan d\\theta)}{1 - \\tan\\theta\\tan d\\theta} \\\\ &= \\frac{\\tan d\\theta + \\tan^2\\theta\\tan d\\theta}{1 - \\tan\\theta\\tan d\\theta} \\\\ &= \\frac{(1 + \\tan^2\\theta)\\tan d\\theta}{1 - \\tan\\theta\\tan d\\theta}. \\end{align*}',
+        ru: 'Как получается последняя строка: приведите $\\tan\\theta$ к тому же знаменателю и вычтите. \\begin{align*} dy &= \\frac{\\tan\\theta + \\tan d\\theta - \\tan\\theta\\,(1 - \\tan\\theta\\tan d\\theta)}{1 - \\tan\\theta\\tan d\\theta} \\\\ &= \\frac{\\tan d\\theta + \\tan^2\\theta\\tan d\\theta}{1 - \\tan\\theta\\tan d\\theta} \\\\ &= \\frac{(1 + \\tan^2\\theta)\\tan d\\theta}{1 - \\tan\\theta\\tan d\\theta}. \\end{align*}',
+      } },
+    }, notes: {
       b16: {
         en: '$\\sec\\theta$, the secant, means $\\dfrac{1}{\\cos\\theta}$, so $\\sec^2\\theta = \\dfrac{1}{\\cos^2\\theta}$. Likewise “cosec” (now often written csc) is $\\dfrac{1}{\\sin\\theta}$, and “cotan” or $\\cot$ is $\\dfrac{1}{\\tan\\theta}$.',
         ru: '$\\sec\\theta$, секанс, означает $\\dfrac{1}{\\cos\\theta}$, так что $\\sec^2\\theta = \\dfrac{1}{\\cos^2\\theta}$. Точно так же «cosec», косеканс, — это $\\dfrac{1}{\\sin\\theta}$, а «cotan», или $\\cot$, котангенс, — это $\\dfrac{1}{\\tan\\theta}$. В русских книгах тангенс и котангенс пишут $\\operatorname{tg}$ и $\\operatorname{ctg}$.',
@@ -315,7 +327,12 @@ Course.lesson({
       answer: 0,
       explain: { en: '$\\sin \\to \\cos \\to -\\sin \\to -\\cos \\to \\sin$: four quarter-period slides make a whole period.', ru: '$\\sin \\to \\cos \\to -\\sin \\to -\\cos \\to \\sin$: четыре сдвига на четверть периода дают целый период.' },
     },
-    { type: 'orig', to: 'end' },
+    { type: 'orig', to: 'end', tips: {
+      b39: { tex: "\\begin{align*} \\frac{dy}{d\\theta} &amp;= \\frac{-\\sin^2\\theta - \\cos^2 \\theta}{\\sin^2 \\theta}\\\\ &amp;= -(1+\\cot^2 \\theta) = -\\text{cosec}^2 \\theta. \\end{align*}", html: {
+        en: 'Differentiate the fraction by the rule for quotients, with $\\cos\\theta$ giving $-\\sin\\theta$ and $\\sin\\theta$ giving $\\cos\\theta$: \\[ \\frac{\\sin\\theta\\,(-\\sin\\theta) - \\cos\\theta \\cdot \\cos\\theta}{\\sin^2\\theta}. \\] Splitting it, $-\\frac{\\sin^2\\theta}{\\sin^2\\theta} - \\frac{\\cos^2\\theta}{\\sin^2\\theta} = -1 - \\cot^2\\theta$. And $1 + \\cot^2\\theta = \\frac{\\sin^2\\theta + \\cos^2\\theta}{\\sin^2\\theta} = \\frac{1}{\\sin^2\\theta} = \\text{cosec}^2\\theta$.',
+        ru: 'Дифференцируем дробь по правилу для частного; $\\cos\\theta$ даёт $-\\sin\\theta$, а $\\sin\\theta$ даёт $\\cos\\theta$: \\[ \\frac{\\sin\\theta\\,(-\\sin\\theta) - \\cos\\theta \\cdot \\cos\\theta}{\\sin^2\\theta}. \\] Разбив дробь, получаем $-\\frac{\\sin^2\\theta}{\\sin^2\\theta} - \\frac{\\cos^2\\theta}{\\sin^2\\theta} = -1 - \\cot^2\\theta$. А $1 + \\cot^2\\theta = \\frac{\\sin^2\\theta + \\cos^2\\theta}{\\sin^2\\theta} = \\frac{1}{\\sin^2\\theta} = \\text{cosec}^2\\theta$.',
+      } },
+    } },
     {
       type: 'exercises', set: 'XIV',
       items: {

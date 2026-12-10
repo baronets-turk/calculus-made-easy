@@ -75,7 +75,13 @@ Course.lesson({
       },
     },
     { type: 'orig', to: 'b10', notes: { b10: { en: 'Thompson\'s “billion” is the old British one, a million millions, $10^{12}$. Today a billion means $10^9$, and $10^{12}$ is a trillion.', ru: '«Биллион» у Томпсона — старый британский, миллион миллионов, $10^{12}$. По-русски $10^{12}$ — это триллион, а биллион (миллиард) сегодня означает $10^9$.' } } },
-    { type: 'orig', to: 'b15' },
+    { type: 'orig', to: 'b15', tips: { b15: [{
+      text: { en: 'The second term', ru: 'Вторым членом' },
+      html: { en: 'A term is one of the pieces being added. Count them from the left: \\[\\underbrace{x^2}_{\\text{first}} + \\underbrace{2x·dx}_{\\text{second}} + \\underbrace{(dx)^2}_{\\text{third}}\\] The second term is $2x·dx$, the two strips in the picture. It holds $dx$ once, so it is a quantity of the first order.', ru: 'Член — одно из складываемых слагаемых. Считаем слева: \\[\\underbrace{x^2}_{\\text{первый}} + \\underbrace{2x·dx}_{\\text{второй}} + \\underbrace{(dx)^2}_{\\text{третий}}\\] Второй член — $2x·dx$, две полосы на рисунке. В нём $dx$ стоит один раз, поэтому это величина первого порядка.' },
+    }, {
+      text: { en: 'the third term', ru: 'третий член' },
+      html: { en: '\\[\\underbrace{x^2}_{\\text{first}} + \\underbrace{2x·dx}_{\\text{second}} + \\underbrace{(dx)^2}_{\\text{third}}\\] The third term is $(dx)^2$, the small square in the corner. It holds $dx$ times $dx$, so it is of the second order of smallness.', ru: '\\[\\underbrace{x^2}_{\\text{первый}} + \\underbrace{2x·dx}_{\\text{второй}} + \\underbrace{(dx)^2}_{\\text{третий}}\\] Третий член — $(dx)^2$, малый квадрат в углу. В нём $dx$ умножено на $dx$, поэтому это второй порядок малости.' },
+    }, { tex: 'x^2 + 2x · dx + (dx)^2', html: { en: 'Where the square comes from: multiply each term of the first bracket by each term of the second. \\begin{align*} (x + dx)^2 &= (x + dx)(x + dx) \\\\ &= x·x + x·dx + dx·x + dx·dx \\\\ &= x^2 + 2x·dx + (dx)^2 \\end{align*}', ru: 'Откуда этот квадрат: умножим каждое слагаемое первой скобки на каждое слагаемое второй. \\begin{align*} (x + dx)^2 &= (x + dx)(x + dx) \\\\ &= x·x + x·dx + dx·x + dx·dx \\\\ &= x^2 + 2x·dx + (dx)^2 \\end{align*}' } }] } },
     {
       type: 'widget',
       figs: ['f1', 'f2', 'f3'],
@@ -83,7 +89,7 @@ Course.lesson({
       caption: { en: 'The square $x^2$ grows by two strips of $x \\cdot dx$ and one corner of $(dx)^2$. Make $dx$ smaller and the strips shrink like $dx$, but the corner shrinks like $dx$ times $dx$. Point at a piece to see its area.', ru: 'Квадрат $x^2$ прирастает двумя полосами $x \\cdot dx$ и одним малым квадратом $(dx)^2$. Уменьшайте $dx$: полосы уменьшаются как $dx$, а малый квадрат — как $dx$, умноженное на $dx$. Наведите на кусок, чтобы увидеть его площадь.' },
       setup(el, api) {
         let r = 1 / 5;
-        const T = api.L({ en: { of: 'of', strips: 'strips', corner: 'corner', mag: 'corner, magnified' }, ru: { of: 'от', strips: 'полосы', corner: 'малый квадрат', mag: 'малый квадрат, увеличение' } });
+        const T = api.L({ en: { of: 'of', strips: 'strips', corner: 'corner', mag: 'corner, magnified', none: 'the square has not grown yet' }, ru: { of: 'от', strips: 'полосы', corner: 'малый квадрат', mag: 'малый квадрат, увеличение', none: 'квадрат ещё не вырос' } });
         const f = api.fig(el, (g, W, H, f) => {
           const wide = W > 560;
           const side = Math.min(wide ? W * 0.55 : W - 60, H - 50);
@@ -128,10 +134,10 @@ Course.lesson({
           api.span(g, [ox, oy + x], [ox + x, oy + x], api.css('--mute'), 'x', 8);
           api.span(g, [ox, oy + x], [ox, oy], api.css('--mute'), 'x', 8, -1);
           if (d > 10) { api.label(g, 'x·dx', ox + x / 2 + off('top', 0), oy - d / 2 + off('top', 1), api.css('--ink'), 'center', 14); }
-          api.span(g, [ox + x, oy + x], [ox + x + d, oy + x], api.css('--dx'), 'dx', 8);
+          if (r > 0) api.span(g, [ox + x, oy + x], [ox + x + d, oy + x], api.css('--dx'), 'dx', 8);
           const area = { sq: ['x^2', 1], top: ['x \\cdot dx', r], right: ['x \\cdot dx', r], corner: ['(dx)^2', r * r] };
           const info = which ? area[which] : null;
-          if (lens) {
+          if (lens && r > 0) {
             const { cx, cy, R, z, wx, wy } = lens;
             g.save(); g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fillStyle = api.css('--card'); g.fill(); g.clip();
             g.translate(cx, cy); g.scale(z, z); g.translate(-wx, -wy);
@@ -142,14 +148,20 @@ Course.lesson({
             api.text(g, `${T.mag} × ${Math.round(z)}`, cx, cy + R + 14, api.css('--mute'), 'center', 12);
             api.circle(g, [wx, wy], Math.max(6, d * 0.9), api.alpha(api.css('--y'), 0.6), null, 1);
           }
+          if (r === 0) { readout.innerHTML = `${api.tex('dx = 0')}: ${T.none}`; return; }
           readout.innerHTML = (info ? `${api.tex(info[0])} &nbsp;=&nbsp; <b>${info[1] < 0.001 ? info[1].toExponential(2) : +info[1].toFixed(5)}</b> ${T.of} ${api.tex('x^2')}<br>` : '') +
             `${api.tex('dx = \\tfrac{1}{' + Math.round(1 / r) + '}\\,x')}: &nbsp; ${T.strips} ${api.tex('2x\\cdot dx')} = ${+(2 * r).toFixed(5)} ${T.of} ${api.tex('x^2')}, &nbsp; ${T.corner} ${api.tex('(dx)^2')} = 1/${Math.round(1 / (r * r)).toLocaleString('en')} ${T.of} ${api.tex('x^2')}`;
         }, { height: 340 });
         const readout = api.readout(el);
         const c = api.controls(el);
-        const toS = v => Math.log10(1 / v), fromS = s => 1 / Math.pow(10, s);
-        const sl = c.slider({ label: { en: '$dx$ as a fraction of $x$', ru: '$dx$ как доля $x$' }, min: toS(1 / 2), max: 3, step: 0.01, value: toS(r), format: v => `1/${Math.round(1 / fromS(v))}`, onInput: v => { r = fromS(v); f.redraw(); } });
-        c.seg({ options: [[5, { en: 'Figure 2: 1/5', ru: 'Рис. 2: 1/5' }], [100, { en: 'Figure 3: 1/100', ru: 'Рис. 3: 1/100' }], [1000, '1/1000']], value: 5, onChange: v => { r = 1 / v; sl.set(toS(r)); f.redraw(); } });
+        const ZERO = 3.15, toS = v => v === 0 ? 3.3 : Math.log10(1 / v), fromS = s => s >= ZERO ? 0 : 1 / Math.pow(10, s);
+        const FIG = { 1: 0, 2: 1 / 5, 3: 1 / 100 };
+        const sync = () => { const n = r === 0 ? 1 : r > 1 / 30 ? 2 : 3; api.showFig(n); sg.set(FIG[n] === r ? n : 0); };
+        const go = n => { r = FIG[n]; sl.set(toS(r)); sync(); f.redraw(); };
+        const sl = c.slider({ label: { en: '$dx$ as a fraction of $x$', ru: '$dx$ как доля $x$' }, min: toS(1 / 2), max: 3.3, step: 0.01, value: toS(r), format: v => fromS(v) === 0 ? '0' : `1/${Math.round(1 / fromS(v))}`, onInput: v => { r = fromS(v); sync(); f.redraw(); } });
+        const sg = c.seg({ options: [[1, { en: 'Figure 1: 0', ru: 'Рис. 1: 0' }], [2, { en: 'Figure 2: 1/5', ru: 'Рис. 2: 1/5' }], [3, { en: 'Figure 3: 1/100', ru: 'Рис. 3: 1/100' }]], value: 2, onChange: go });
+        api.onFig(go);
+        sync();
       },
     },
     { type: 'orig', to: 'b18', skip: ['b16', 'b17'] },

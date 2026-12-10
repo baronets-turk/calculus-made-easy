@@ -20,7 +20,12 @@ Course.lesson({
     ru: 'Когда что-то убывает со скоростью, пропорциональной тому, что осталось, оно следует закону $y = b\\epsilon^{-t/T}$, а постоянная времени $T$ говорит, как быстро.',
   },
   blocks: [
-    { type: 'orig', to: 'b3', skip: ['b2'], key: { b3: { en: 'The die-away curve', ru: 'Кривая затухания' } } },
+    { type: 'orig', to: 'b3', skip: ['b2'], key: { b3: { en: 'The die-away curve', ru: 'Кривая затухания' } }, tips: {
+      b3: { tex: 'p=\\epsilon^{-a}', html: {
+        en: '$\\log_\\epsilon p = -a$ says just this: $\\epsilon$ raised to the power $-a$ gives $p$. Then \\[ bp^x = b\\bigl(\\epsilon^{-a}\\bigr)^x = b\\epsilon^{-ax}, \\] because a power of a power multiplies the indices.',
+        ru: '$\\log_\\epsilon p = -a$ означает ровно это: $\\epsilon$ в степени $-a$ даёт $p$. Тогда \\[ bp^x = b\\bigl(\\epsilon^{-a}\\bigr)^x = b\\epsilon^{-ax}, \\] потому что при возведении степени в степень показатели перемножаются.',
+      } },
+    } },
     {
       type: 'widget',
       figs: ['f42'],

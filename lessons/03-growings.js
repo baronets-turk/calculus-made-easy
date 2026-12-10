@@ -8,7 +8,7 @@ Course.lesson({
     ru: 'Когда $x$ вырастает на $dx$, $y$ вырастает на $dy$. Вся охота анализа — за отношением $\\dfrac{dy}{dx}$.',
   },
   blocks: [
-    { type: 'orig', to: 'b7', skip: ['b5'] },
+    { type: 'orig', to: 'b7', skip: ['b5'], tips: { b7: { tex: '\\[ \\frac{dy}{dx} = \\frac{1}{1.73}. \\]', html: { en: 'Why $1.73$: in a right-angled triangle with a $30°$ angle, the side opposite that angle is half the long side. Take the long side $2$ and the height $1$; then the base is $\\sqrt{2^2 - 1^2} = \\sqrt{3} = 1.73$. So $\\dfrac{y}{x} = \\dfrac{1}{1.73}$, and $\\dfrac{dy}{dx}$ is the same.', ru: 'Откуда $1.73$: в прямоугольном треугольнике с углом $30°$ катет против этого угла равен половине гипотенузы. Возьмём гипотенузу $2$ и высоту $1$; тогда основание равно $\\sqrt{2^2 - 1^2} = \\sqrt{3} = 1.73$. Значит, $\\dfrac{y}{x} = \\dfrac{1}{1.73}$, и $\\dfrac{dy}{dx}$ такое же.' } } } },
     {
       type: 'widget',
       figs: ['f4'],
@@ -154,7 +154,7 @@ Course.lesson({
         ru: 'Около $0.67$ дюйма — вшестеро больше, чем при $19$ дюймах. Одно и то же $dx$ даёт разное $dy$ в зависимости от того, где вы находитесь.',
       },
     },
-    { type: 'orig', to: 'b19' },
+    { type: 'orig', to: 'b19', tips: { b18: { tex: 'y = \\dfrac{x^2 + 10}{2}', html: { en: 'Solve for $y$: add $7$ to both sides, then divide by $2$. \\begin{align*} x^2 + 3 &= 2y - 7 \\\\ x^2 + 10 &= 2y \\\\ y &= \\dfrac{x^2 + 10}{2} \\end{align*}', ru: 'Выразим $y$: прибавим $7$ к обеим частям, а потом разделим на $2$. \\begin{align*} x^2 + 3 &= 2y - 7 \\\\ x^2 + 10 &= 2y \\\\ y &= \\dfrac{x^2 + 10}{2} \\end{align*}' } } } },
     { type: 'orig', to: 'end', notes: { b20: {
       en: 'Thompson\'s <i>differential coefficient</i> is what is now called the <b>derivative</b>. Its modern definition is the “limiting case” he describes in the next paragraph: \\[\\frac{dy}{dx} = \\lim_{dx\\to 0}\\frac{y(x+dx) - y(x)}{dx}.\\]',
       ru: '<i>Дифференциальный коэффициент</i> Томпсона сейчас называют <b>производной</b>. Её современное определение — тот самый «предельный случай», который он описывает в следующем абзаце: \\[\\frac{dy}{dx} = \\lim_{dx\\to 0}\\frac{y(x+dx) - y(x)}{dx}.\\]',

@@ -20,7 +20,9 @@ Course.lesson({
     ru: 'Разбейте трудную дробь на лёгкие, прежде чем дифференцировать, а если $y$ неудобен — продифференцируйте $x$ по $y$ и переверните результат.',
   },
   blocks: [
-    { type: 'orig', to: 'b7' },
+    { type: 'orig', to: 'b7', tips: {
+      b3: { tex: '\\dfrac{3x+1}{x^2-1}', html: { en: 'Give both fractions the common denominator $(x+1)(x-1)$, which is $x^2 - 1$: \\[ \\frac{1}{x+1} + \\frac{2}{x-1} = \\frac{(x-1) + 2(x+1)}{(x+1)(x-1)} = \\frac{3x+1}{x^2-1}. \\]', ru: 'Приведём обе дроби к общему знаменателю $(x+1)(x-1)$, а это $x^2 - 1$: \\[ \\frac{1}{x+1} + \\frac{2}{x-1} = \\frac{(x-1) + 2(x+1)}{(x+1)(x-1)} = \\frac{3x+1}{x^2-1}. \\]' } },
+    } },
     {
       type: 'widget',
       title: { en: 'Finding $A$ and $B$ by putting $x = \\pm 1$', ru: 'Находим $A$ и $B$, полагая $x = \\pm 1$' },
@@ -66,7 +68,9 @@ Course.lesson({
         f.canvas.addEventListener('pointercancel', () => { f.active = null; f.redraw(); });
       },
     },
-    { type: 'orig', to: 'b13' },
+    { type: 'orig', to: 'b13', tips: {
+      b8: { tex: 'x^2 + 4x + 3', html: { en: 'Divide $x^3 + 3x^2 - x - 3$ by $x - 1$, or simply check by multiplying out: \\[ (x-1)(x^2 + 4x + 3) = x^3 + 4x^2 + 3x - x^2 - 4x - 3 = x^3 + 3x^2 - x - 3. \\] And $x^2 + 4x + 3 = (x+1)(x+3)$, since $1 × 3 = 3$ and $1 + 3 = 4$.', ru: 'Разделите $x^3 + 3x^2 - x - 3$ на $x - 1$ или просто проверьте, перемножив: \\[ (x-1)(x^2 + 4x + 3) = x^3 + 4x^2 + 3x - x^2 - 4x - 3 = x^3 + 3x^2 - x - 3. \\] А $x^2 + 4x + 3 = (x+1)(x+3)$, потому что $1 × 3 = 3$ и $1 + 3 = 4$.' } },
+    } },
     {
       type: 'widget',
       title: { en: 'The pieces add up to the whole', ru: 'Кусочки складываются в целое' },
@@ -133,7 +137,9 @@ Course.lesson({
       hint: { en: 'Clear the denominators: $2x + 8 = A(x+3) + B(x+1)$. Which value of $x$ makes the $B$ term vanish?', ru: 'Избавьтесь от знаменателей: $2x + 8 = A(x+3) + B(x+1)$. При каком $x$ пропадает член с $B$?' },
       explain: { en: 'Put $x = -1$: $6 = 2A$, so $A = 3$. Putting $x = -3$ gives $2 = -2B$, so $B = -1$: the fraction is $\\dfrac{3}{x+1} - \\dfrac{1}{x+3}$.', ru: 'Положите $x = -1$: $6 = 2A$, значит $A = 3$. При $x = -3$ получится $2 = -2B$, то есть $B = -1$: дробь равна $\\dfrac{3}{x+1} - \\dfrac{1}{x+3}$.' },
     },
-    { type: 'orig', to: 'b25', key: { b19: { en: 'Equal coefficients', ru: 'Равные коэффициенты' } } },
+    { type: 'orig', to: 'b25', key: { b19: { en: 'Equal coefficients', ru: 'Равные коэффициенты' } }, tips: {
+      b23: { tex: '-2x= A+B(x+1)', html: { en: 'With $C = 1$, move $(x+1)^2$ to the left: \\[ 3x^2 - 2x + 1 - (x^2 + 2x + 1) = 2x^2 - 4x = 2x(x-2). \\] The right side is $A(x-2) + B(x+1)(x-2)$; divide both by $x - 2$: $2x = A + B(x+1)$. (The original prints $-2x$ here, a slip; the next line has $2x$.) At $x = -1$ this gives $A = -2$.', ru: 'При $C = 1$ перенесём $(x+1)^2$ влево: \\[ 3x^2 - 2x + 1 - (x^2 + 2x + 1) = 2x^2 - 4x = 2x(x-2). \\] Справа стоит $A(x-2) + B(x+1)(x-2)$; разделим обе части на $x - 2$: $2x = A + B(x+1)$. (В оригинале здесь напечатано $-2x$ — опечатка; строкой ниже стоит $2x$.) При $x = -1$ получаем $A = -2$.' } },
+    } },
     {
       type: 'quiz',
       q: { en: 'Which partial fractions must you allow for in $\\dfrac{5x+1}{(x^2+2)(x-3)^2}$?', ru: 'Какие простейшие дроби надо допустить для $\\dfrac{5x+1}{(x^2+2)(x-3)^2}$?' },
@@ -145,7 +151,9 @@ Course.lesson({
       answer: 0,
       explain: { en: 'A factor with $x^2$ gets $Ax + B$ on top (Case II); a squared factor gets one fraction for each power, each with a plain number on top (Case III). That makes four unknowns, and the numerator after clearing has four coefficients to match.', ru: 'Множитель с $x^2$ получает сверху $Ax + B$ (случай II); квадрат множителя даёт по дроби на каждую степень, с простым числом сверху (случай III). Всего четыре неизвестных — и как раз четыре коэффициента, которые надо сравнить.' },
     },
-    { type: 'orig', to: 'b35' },
+    { type: 'orig', to: 'b35', tips: {
+      b34: { tex: '\\begin{align*} \\frac{dy}{dx} &amp;= -\\frac{(6x^2+7x-3) × 4 + (5 - 4x)(12x + 7)}{(6x^2 + 7x - 3)^2}\\\\ &amp;= \\frac{24x^2 - 60x - 23}{(6x^2 + 7x - 3)^2}. \\end{align*}', html: { en: 'Open the brackets in the top: \\begin{align*} (6x^2+7x-3) × 4 &= 24x^2 + 28x - 12 \\\\ (5-4x)(12x+7) &= 60x + 35 - 48x^2 - 28x = -48x^2 + 32x + 35 \\end{align*} Their sum is $-24x^2 + 60x + 23$, and the minus sign in front turns it into $24x^2 - 60x - 23$.', ru: 'Раскроем скобки в числителе: \\begin{align*} (6x^2+7x-3) × 4 &= 24x^2 + 28x - 12 \\\\ (5-4x)(12x+7) &= 60x + 35 - 48x^2 - 28x = -48x^2 + 32x + 35 \\end{align*} Их сумма $-24x^2 + 60x + 23$, а минус перед дробью превращает её в $24x^2 - 60x - 23$.' } },
+    } },
     {
       type: 'build', id: 'pf-diff',
       q: { en: 'First split $y = \\dfrac{x+5}{(x-1)(x+2)}$ into partial fractions, then differentiate each piece. What is $\\dfrac{dy}{dx}$?', ru: 'Сначала разложите $y = \\dfrac{x+5}{(x-1)(x+2)}$ на простейшие дроби, затем продифференцируйте каждую. Чему равно $\\dfrac{dy}{dx}$?' },

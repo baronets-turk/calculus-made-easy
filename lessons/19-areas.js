@@ -237,7 +237,15 @@ Course.lesson({
       hint: { en: 'First find where they cross: $4 - x^2 = x + 2$ gives $x = -2$ and $x = 1$. Between these limits the parabola is on top, so each strip is $\\left[(4 - x^2) - (x + 2)\\right]dx$.', ru: 'Сначала найдите точки пересечения: $4 - x^2 = x + 2$ даёт $x = -2$ и $x = 1$. Между этими пределами парабола выше, так что каждая полоса равна $\\left[(4 - x^2) - (x + 2)\\right]dx$.' },
       explain: { en: '$\\left[2x - \\tfrac{x^2}{2} - \\tfrac{x^3}{3}\\right]_{-2}^{1} = \\tfrac{7}{6} - \\left(-\\tfrac{10}{3}\\right) = 4.5$. Upper curve less lower curve, strip by strip: the same subtraction Thompson uses for the ring.', ru: '$\\left[2x - \\tfrac{x^2}{2} - \\tfrac{x^3}{3}\\right]_{-2}^{1} = \\tfrac{7}{6} - \\left(-\\tfrac{10}{3}\\right) = 4.5$. Верхняя кривая минус нижняя, полоса за полосой: то же вычитание, что у Томпсона для кольца.' },
     },
-    { type: 'orig', to: 'b52', skip: ['b48'] },
+    { type: 'orig', to: 'b52', skip: ['b48'], tips: {
+      b45: { tex: {
+        en: "\\begin{align*} \\text{area} &amp;= \\int^{v=v_2}_{v=v_1} cv^{-n} · dv \\\\ &amp;= c\\left[\\frac{1}{1-n} v^{1-n} \\right]^{v_2} _{v_1} \\\\ &amp;= c \\frac{1}{1-n} (v_2^{1-n} - v_1^{1-n}) \\\\ &amp;= \\frac{-c}{0.42}\\left(\\frac{1}{v_2^{0.42}} - \\frac{1}{v_1^{0.42}}\\right). \\end{align*}",
+        ru: "\\begin{align*} \\text{площадь} &amp;= \\int^{v=v_2}_{v=v_1} cv^{-n} · dv \\\\ &amp;= c\\left[\\frac{1}{1-n} v^{1-n} \\right]^{v_2} _{v_1} \\\\ &amp;= c \\frac{1}{1-n} (v_2^{1-n} - v_1^{1-n}) \\\\ &amp;= \\frac{-c}{0.42}\\left(\\frac{1}{v_2^{0.42}} - \\frac{1}{v_1^{0.42}}\\right). \\end{align*}",
+      }, html: {
+        en: 'From $pv^n = c$ the curve is $p = cv^{-n}$. The last line puts in $n = 1.42$: then $1 - n = -0.42$, so $\\frac{c}{1-n} = \\frac{-c}{0.42}$, and $v^{-0.42} = \\frac{1}{v^{0.42}}$, because a negative power means one over the positive power.',
+        ru: 'Из $pv^n = c$ кривая записывается как $p = cv^{-n}$. В последней строке подставлено $n = 1.42$: тогда $1 - n = -0.42$, так что $\\frac{c}{1-n} = \\frac{-c}{0.42}$, а $v^{-0.42} = \\frac{1}{v^{0.42}}$, ведь отрицательная степень означает единицу, делённую на положительную.',
+      } },
+    } },
     {
       type: 'widget',
       figs: ['f59'],
@@ -380,9 +388,18 @@ Course.lesson({
       hint: { en: 'Set $\\dfrac{dy}{dx} = 1 - 2x = 0$.', ru: 'Приравняйте $\\dfrac{dy}{dx} = 1 - 2x$ нулю.' },
       explain: { en: 'At $x = \\tfrac12$, $y = \\tfrac12 - \\tfrac14 = \\tfrac14$: one and a half times the mean ordinate $\\tfrac16$.', ru: 'При $x = \\tfrac12$ получаем $y = \\tfrac12 - \\tfrac14 = \\tfrac14$ — в полтора раза больше средней ординаты $\\tfrac16$.' },
     },
-    { type: 'orig', to: 'b78', skip: ['b75'], notes: { b63: {
+    { type: 'orig', to: 'b78', skip: ['b75'], tips: {
+      b63: { tex: "\\begin{align*} 2\\pi \\int^{x=6}_{x=0} y\\, dx &amp;= 2\\pi \\int^{x=6}_{x=0} (x^2-5)\\, dx = 2\\pi \\left[\\frac{x^3}{3} - 5x\\right]^6_0 \\\\ &amp;= 6.28 × 42=263.76. \\end{align*}", html: {
+        en: 'Putting in the limits: at $x = 6$ the bracket is $\\frac{216}{3} - 30 = 72 - 30 = 42$; at $x = 0$ it is $0$. And $2\\pi$ is about $6.28$.',
+        ru: 'Подставляем пределы: при $x = 6$ скобка равна $\\frac{216}{3} - 30 = 72 - 30 = 42$, при $x = 0$ она равна $0$. А $2\\pi$ — это примерно $6.28$.',
+      } },
+      b70: { tex: 'r=a(1+\\cos \\theta)', html: {
+        en: 'In the working below: $(1+\\cos\\theta)^2 = 1 + 2\\cos\\theta + \\cos^2\\theta$, and $\\cos^2\\theta$ is integrated by the dodge of Chapter XVIII: $\\int \\cos^2\\theta\\, d\\theta = \\frac{\\theta}{2} + \\frac{\\sin 2\\theta}{4}$. At $\\theta = \\frac{\\pi}{2}$ the bracket is $\\frac{\\pi}{2} + 2 + \\frac{\\pi}{4} + 0 = \\frac{3\\pi + 8}{4}$, at $\\theta = 0$ it is $0$, and $\\frac{a^2}{2} \\cdot \\frac{3\\pi + 8}{4} = \\frac{a^2(3\\pi + 8)}{8}$.',
+        ru: 'В выкладке ниже $(1+\\cos\\theta)^2 = 1 + 2\\cos\\theta + \\cos^2\\theta$, а $\\cos^2\\theta$ интегрируется уловкой из главы XVIII: $\\int \\cos^2\\theta\\, d\\theta = \\frac{\\theta}{2} + \\frac{\\sin 2\\theta}{4}$. При $\\theta = \\frac{\\pi}{2}$ скобка равна $\\frac{\\pi}{2} + 2 + \\frac{\\pi}{4} + 0 = \\frac{3\\pi + 8}{4}$, при $\\theta = 0$ — нулю, и $\\frac{a^2}{2} \\cdot \\frac{3\\pi + 8}{4} = \\frac{a^2(3\\pi + 8)}{8}$.',
+      } },
+    }, notes: { b63: {
       en: 'This belt formula treats each belt as if it were $dx$ wide, but where the curve slopes the belt is wider, about $dx\\sqrt{1 + (dy/dx)^2}$. Also, between $x = 0$ and $x = \\sqrt5$ the curve is below the axis, so $y$ is negative there and the formula subtracts that part. The true surface area is $2\\pi\\int |y|\\sqrt{1 + (dy/dx)^2}\\,dx$, which here is much larger than $263.76$.',
-      ru: 'Эта формула поясков считает каждый поясок шириной $dx$, но там, где кривая наклонна, поясок шире — примерно $dx\\sqrt{1 + (dy/dx)^2}$. Кроме того, между $x = 0$ и $x = \\sqrt5$ кривая лежит ниже оси, $y$ там отрицательна, и формула эту часть вычитает. Истинная площадь поверхности равна $2\\pi\\int |y|\\sqrt{1 + (dy/dx)^2}\\,dx$, и здесь она гораздо больше $263.76$.',
+      ru: 'Эта формула считает каждый пояс шириной $dx$, но там, где кривая наклонна, пояс шире — примерно $dx\\sqrt{1 + (dy/dx)^2}$. Кроме того, между $x = 0$ и $x = \\sqrt5$ кривая лежит ниже оси, $y$ там отрицательна, и формула эту часть вычитает. Истинная площадь поверхности равна $2\\pi\\int |y|\\sqrt{1 + (dy/dx)^2}\\,dx$, и здесь она гораздо больше $263.76$.',
     } } },
     {
       type: 'widget',

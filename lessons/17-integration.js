@@ -90,7 +90,7 @@ Course.lesson({
     {
       type: 'widget', figs: ['f47', 'f48'],
       title: { en: 'A line rebuilt from its slope', ru: 'Прямая, восстановленная по наклону' },
-      caption: { en: 'Little triangles, each with the same slope $\\dfrac{dy}{dx} = a$, are put end to end. They always make a straight line of slope $a$, but the slope says nothing about where to start: drag the red point up and down the $y$ axis to choose the height $C$. The grey dashed line is the same line started at $O$. Point at a triangle to see its $dx$ and $dy$.', ru: 'Маленькие треугольнички, у каждого одинаковый наклон $\\dfrac{dy}{dx} = a$, приставлены друг к другу. Они всегда складываются в прямую с наклоном $a$, но наклон ничего не говорит о том, откуда начать: тащите красную точку вверх и вниз по оси $y$, чтобы выбрать высоту $C$. Серая пунктирная прямая — та же прямая, начатая в $O$. Наведите на треугольничек, чтобы увидеть его $dx$ и $dy$.' },
+      caption: { en: 'Little triangles, each with the same slope $\\dfrac{dy}{dx} = a$, are put end to end. They always make a straight line of slope $a$, but the slope says nothing about where to start: drag the red point up and down the $y$ axis to choose the height $C$. The grey dashed line is the same line started at $O$. Point at a triangle to see its $dx$ and $dy$.', ru: 'Маленькие треугольники, у каждого одинаковый наклон $\\dfrac{dy}{dx} = a$, приставлены друг к другу. Они всегда складываются в прямую с наклоном $a$, но наклон ничего не говорит о том, откуда начать: тащите красную точку вверх и вниз по оси $y$, чтобы выбрать высоту $C$. Серая пунктирная прямая — та же прямая, начатая в $O$. Наведите на треугольник, чтобы увидеть его $dx$ и $dy$.' },
       setup(el, api) {
         let a = 0.5, C = 2, n = 10;
         const f = api.fig(el, (g, W, H, f) => {
@@ -126,7 +126,7 @@ Course.lesson({
           api.knob(g, K, api.css('--hot'), f.anim('kn', f.dragging || (api.near(f.ptr, K[0], K[1], 20)) ? 1 : 0));
           f.P = P; f.K = K;
           const tri = hov >= 0 ? api.L({ en: `this triangle: ${api.tex('dx = ' + +h.toFixed(2))}, ${api.tex('dy = ' + +(a * h).toFixed(3))}<br>`, ru: `этот треугольничек: ${api.tex('dx = ' + +h.toFixed(2))}, ${api.tex('dy = ' + +(a * h).toFixed(3))}<br>` }) : '';
-          readout.innerHTML = tri + `${api.tex(`y = ${+a.toFixed(2)}x + ${+C.toFixed(2)}`)} &nbsp; ${api.L({ en: 'every triangle', ru: 'у каждого треугольничка' })} ${api.tex('\\dfrac{dy}{dx}')} = <b>${+a.toFixed(2)}</b>, &nbsp; ${api.L({ en: 'at', ru: 'при' })} ${api.tex('x = 0')}: ${api.tex('y = C')} = <b>${+C.toFixed(2)}</b>`;
+          readout.innerHTML = tri + `${api.tex(`y = ${+a.toFixed(2)}x + ${+C.toFixed(2)}`)} &nbsp; ${api.L({ en: 'every triangle', ru: 'у каждого треугольника' })} ${api.tex('\\dfrac{dy}{dx}')} = <b>${+a.toFixed(2)}</b>, &nbsp; ${api.L({ en: 'at', ru: 'при' })} ${api.tex('x = 0')}: ${api.tex('y = C')} = <b>${+C.toFixed(2)}</b>`;
         }, { height: 330 });
         const readout = api.readout(el);
         api.drag(f, () => f.P ? [{ x: f.K[0], y: f.K[1], set: (px, py) => { C = Math.round(Math.max(0, Math.min(4, f.P.iY(py))) * 20) / 20; } }] : [], { radius: 22 });
@@ -139,7 +139,7 @@ Course.lesson({
     {
       type: 'widget', figs: ['f49', 'f50', 'f51'],
       title: { en: 'A curve rebuilt from its slopes', ru: 'Кривая, восстановленная по наклонам' },
-      caption: { en: 'Each triangle has the slope $\\dfrac{dy}{dx} = \\tfrac15 x$ taken at the middle of its base, and the black pieces are fitted corner to corner. Take more, smaller pieces and they hug the blue curve $y = \\tfrac1{10}x^2 + C$ ever closer; their corners lie exactly on it. Drag the red point to change the starting height $C$, and point at a triangle to see its slope.', ru: 'У каждого треугольничка наклон $\\dfrac{dy}{dx} = \\tfrac15 x$ взят в середине его основания, а чёрные кусочки приставлены угол к углу. Берите больше кусочков помельче — и они всё теснее прилегают к синей кривой $y = \\tfrac1{10}x^2 + C$; их углы лежат точно на ней. Тащите красную точку, чтобы менять начальную высоту $C$, и наводите на треугольничек, чтобы увидеть его наклон.' },
+      caption: { en: 'Each triangle has the slope $\\dfrac{dy}{dx} = \\tfrac15 x$ taken at the middle of its base, and the black pieces are fitted corner to corner. Take more, smaller pieces and they hug the blue curve $y = \\tfrac1{10}x^2 + C$ ever closer; their corners lie exactly on it. Drag the red point to change the starting height $C$, and point at a triangle to see its slope.', ru: 'У каждого треугольника наклон $\\dfrac{dy}{dx} = \\tfrac15 x$ взят в середине его основания, а чёрные кусочки приставлены угол к углу. Берите больше кусочков помельче — и они всё теснее прилегают к синей кривой $y = \\tfrac1{10}x^2 + C$; их углы лежат точно на ней. Тащите красную точку, чтобы менять начальную высоту $C$, и наводите на треугольник, чтобы увидеть его наклон.' },
       setup(el, api) {
         let n = 5, C = 0.5, smooth = true;
         const Y = x => x * x / 10 + C;
