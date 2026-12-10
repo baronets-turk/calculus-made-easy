@@ -9,7 +9,7 @@ Course.autoterm([
 ]);
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const icoBox = body => `<svg viewBox="0 0 18 18" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">${body}</svg>`;
+const icoBox = body => `<svg viewBox="0 0 18 18" fill="currentColor" fill-opacity=".35">${body}</svg>`;
 
 Course.lesson({
   id: 'ch16', num: 16, label: 'XVI', chapter: '16', minutes: 25,
@@ -87,9 +87,9 @@ Course.lesson({
         f.canvas.addEventListener('pointercancel', () => { f.active = null; f.redraw(); });
         api.toggle(f, {
           options: [
-            ['u', icoBox('<rect x="2" y="5" width="9" height="11"/><rect x="11" y="5" width="4" height="11" fill-opacity=".8"/>'), { en: 'Only u grows', ru: 'Растёт только u' }],
-            ['v', icoBox('<rect x="2" y="6" width="12" height="10"/><rect x="2" y="2" width="12" height="4" fill-opacity=".8"/>'), { en: 'Only v grows', ru: 'Растёт только v' }],
-            ['both', icoBox('<rect x="2" y="6" width="10" height="10"/><rect x="12" y="6" width="4" height="10" fill-opacity=".8"/><rect x="2" y="2" width="10" height="4" fill-opacity=".8"/>'), { en: 'Both grow', ru: 'Растут обе' }],
+            ['u', icoBox('<rect x="2" y="5" width="9" height="11" rx="1"/><rect x="12" y="5" width="4" height="11" rx="1" fill-opacity="1"/>'), { en: 'Only u grows', ru: 'Растёт только u' }],
+            ['v', icoBox('<rect x="2" y="7" width="12" height="9" rx="1"/><rect x="2" y="2" width="12" height="4" rx="1" fill-opacity="1"/>'), { en: 'Only v grows', ru: 'Растёт только v' }],
+            ['both', icoBox('<rect x="2" y="7" width="10" height="9" rx="1"/><rect x="13" y="7" width="3" height="9" rx="1" fill-opacity="1"/><rect x="2" y="2" width="10" height="4" rx="1" fill-opacity="1"/>'), { en: 'Both grow', ru: 'Растут обе' }],
           ],
           value: 'both', onChange: m => { mode = m; f.redraw(); },
         });

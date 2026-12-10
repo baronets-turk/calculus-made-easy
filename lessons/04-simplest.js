@@ -111,12 +111,12 @@ Course.lesson({
         const readout = api.readout(el);
         const c = api.controls(el);
         c.slider({ label: { en: '$dx$ compared with $x$', ru: '$dx$ по сравнению с $x$' }, min: 0.02, max: 0.4, step: 0.01, value: r, format: v => `${Math.round(v * 100)}%`, onInput: v => { r = v; f.redraw(); } });
-        const sq = (x, y, s) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="0.8"/>`;
-        const ico = body => `<svg viewBox="0 0 18 18" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">${body}</svg>`;
+        const grid = gap => { const s = (16 - gap) / 2, b = 1 + s + gap; return [[1, 1], [b, 1], [1, b], [b, b]].map(([x, y]) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="1.5"/>`).join(''); };
+        const ico = body => `<svg viewBox="0 0 18 18" fill="currentColor">${body}</svg>`;
         api.toggle(f, {
           options: [
-            [0.6, ico(sq(1.5, 1.5, 6) + sq(10.5, 1.5, 6) + sq(1.5, 10.5, 6) + sq(10.5, 10.5, 6)), { en: 'Pull apart', ru: 'Раздвинуть' }],
-            [0, ico(sq(2.5, 2.5, 13) + '<path d="M9 2.5v13M2.5 9h13" fill="none"/>'), { en: 'Put together', ru: 'Сдвинуть' }],
+            [0.6, ico(grid(3.5)), { en: 'Pull apart', ru: 'Раздвинуть' }],
+            [0, ico(grid(1.2)), { en: 'Put together', ru: 'Сдвинуть' }],
           ],
           value: 0.6, onChange: v => { apartT = v; f.redraw(); },
         });

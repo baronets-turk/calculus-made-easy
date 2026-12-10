@@ -109,9 +109,9 @@ Course.lesson({
         ] : [], { radius: 22 });
         f.canvas.addEventListener('pointerup', () => { f.active = null; f.redraw(); });
         f.canvas.addEventListener('pointercancel', () => { f.active = null; f.redraw(); });
-        const bars = '<path d="M2 16V9M6 16V7M10 16V6M14 16V4" fill="none" stroke-width="2.6"/>';
-        const two = '<path d="M2 16V11Q9 8 16 4V16Z" fill-opacity=".15"/><path d="M8 16V9.4Q12 7.6 16 4V16Z"/>';
-        const ico = body => `<svg viewBox="0 0 18 18" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">${body}</svg>`;
+        const bars = '<rect x="1" y="9" width="3" height="7" rx=".8"/><rect x="5.3" y="7" width="3" height="9" rx=".8"/><rect x="9.6" y="5.5" width="3" height="10.5" rx=".8"/><rect x="13.9" y="3.5" width="3" height="12.5" rx=".8"/>';
+        const two = '<path d="M1 16V11Q9 8 17 3V16Z" fill-opacity=".3"/><path d="M8 16V9.4Q12.5 7.5 17 3V16Z"/>';
+        const ico = body => `<svg viewBox="0 0 18 18" fill="currentColor">${body}</svg>`;
         api.toggle(f, {
           options: [
             ['strips', ico(bars), { en: 'Strips', ru: 'Полосы' }],

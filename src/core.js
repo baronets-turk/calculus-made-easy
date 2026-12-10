@@ -241,7 +241,8 @@ function renderOrig(b, ctx) {
   for (let i = start; i <= end; i++) {
     const x = all[i];
     if (skip.has(x.id) || x.mode === 'ex' || x.mode === 'ans' || (x.kind === 'h' && (x.set || x.answers))) continue;
-    if (notes[x.id]) d.append(renderNote({ html: notes[x.id] }));
+    const note = notes[x.id] && renderNote({ html: notes[x.id] });
+    if (note) d.append(note);
     let el;
     let html = applyAutoTerms(L(x.html), ctx.seenTerms);
     [].concat(tips[x.id] || []).forEach((tp, j) => {
@@ -272,6 +273,7 @@ function renderOrig(b, ctx) {
     if (x.kind === 'p' && i > start && all[i - 1].kind === 'h') el.classList.add('first');
     const ref = x.kind === 'fn' && [...d.children].reverse().find(c => !c.matches('.o-fn,.mnote'));
     if (ref) { d.insertBefore(el, ref); el.ref = ref; } else d.append(el);
+    if (note) note.ref = el;
   }
   const kids = [...d.children];
   kids.forEach((c, i) => { c.style.order = 2 * i; });
@@ -417,7 +419,7 @@ function answerRow(opt) {
     btn.addEventListener('mousedown', e => e.preventDefault());
     btn.addEventListener('pointerdown', () => { pressing = true; });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => btn.addEventListener(ev, () => { setTimeout(() => { pressing = false; }, 0); }));
-    btn.onclick = k === 'kbd' ? () => { const sys = ed.keyboardMode === 'none'; ed.keyboard(sys ? 'text' : 'none'); btn.classList.toggle('on', sys); } : () => { activate(); ed.key(k); };
+    btn.onclick = k === 'kbd' ? () => { const sys = ed.keyboardMode === 'none'; activate(); ed.keyboard(sys ? 'text' : 'none', true); btn.classList.toggle('on', sys); } : () => { activate(); ed.key(k); };
     if (/^[0-9.]$/.test(k)) btn.classList.add('digit');
     keys.append(btn);
   });
@@ -663,7 +665,7 @@ function mathEditor(onChange, saved, placeholder) {
   return {
     field, data: root,
     serialize: () => ser(root),
-    keyboard(mode) { ta.inputMode = mode; if (document.activeElement === ta) { ta.blur(); setTimeout(() => ta.focus(), 30); } },
+    keyboard(mode, focus) { ta.inputMode = mode; if (focus || document.activeElement === ta) { ta.blur(); ta.focus(); } },
     get keyboardMode() { return ta.inputMode; },
     key(a) { if (actions[a]) { if (a !== 'sqrt') opened = null; actions[a](); } else typeChar(a); changed(); ta.focus(); },
   };
@@ -750,7 +752,7 @@ function widgetAPI(el, own, paint = true) {
       },
     };
     const ro = new ResizeObserver(() => {
-      const r = c.getBoundingClientRect(), d = api.print ? 3 : Math.min(devicePixelRatio || 1, 2);
+      const r = c.getBoundingClientRect(), d = api.print ? 3 : Math.min(devicePixelRatio || 1, 3);
       f.W = r.width; f.H = r.height;
       const cap = c.closest('.b-widget')?.querySelector('.w-cap');
       f.colL = cap ? Math.max(0, Math.min(r.width / 2, cap.getBoundingClientRect().left - r.left)) : 0;
@@ -1278,7 +1280,7 @@ function boot() {
   document.documentElement.lang = lang;
   if (new URLSearchParams(location.search).has('print')) { document.documentElement.dataset.theme = 'light'; return showPrint(); }
   document.body.innerHTML = '';
-  const top = h('header', 'topbar', `<button class="btn ghost" id="navBtn">☰ ${t('chapters')}</button><a href="${HOME_HREF()}" class="brand"><span class="mark">∫</span>${t('book')}</a>`);
+  const top = h('header', 'topbar', `<button class="btn ghost" id="navBtn" aria-label="${t('chapters')}"><span aria-hidden="true">☰</span><span class="nb-t">${t('chapters')}</span></button><a href="${HOME_HREF()}" class="brand"><span class="mark">∫</span>${t('book')}</a>`);
   sideEl = h('nav', 'side');
   mainEl = h('main', 'main');
   const scrim = h('div', 'scrim');

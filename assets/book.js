@@ -481,7 +481,8 @@ function renderOrig(b, ctx) {
   for (let i = start; i <= end; i++) {
     const x = all[i];
     if (skip.has(x.id) || x.mode === 'ex' || x.mode === 'ans' || (x.kind === 'h' && (x.set || x.answers))) continue;
-    if (notes[x.id]) d.append(renderNote({ html: notes[x.id] }));
+    const note = notes[x.id] && renderNote({ html: notes[x.id] });
+    if (note) d.append(note);
     let el;
     let html = applyAutoTerms(L(x.html), ctx.seenTerms);
     [].concat(tips[x.id] || []).forEach((tp, j) => {
@@ -512,6 +513,7 @@ function renderOrig(b, ctx) {
     if (x.kind === 'p' && i > start && all[i - 1].kind === 'h') el.classList.add('first');
     const ref = x.kind === 'fn' && [...d.children].reverse().find(c => !c.matches('.o-fn,.mnote'));
     if (ref) { d.insertBefore(el, ref); el.ref = ref; } else d.append(el);
+    if (note) note.ref = el;
   }
   const kids = [...d.children];
   kids.forEach((c, i) => { c.style.order = 2 * i; });
@@ -657,7 +659,7 @@ function answerRow(opt) {
     btn.addEventListener('mousedown', e => e.preventDefault());
     btn.addEventListener('pointerdown', () => { pressing = true; });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => btn.addEventListener(ev, () => { setTimeout(() => { pressing = false; }, 0); }));
-    btn.onclick = k === 'kbd' ? () => { const sys = ed.keyboardMode === 'none'; ed.keyboard(sys ? 'text' : 'none'); btn.classList.toggle('on', sys); } : () => { activate(); ed.key(k); };
+    btn.onclick = k === 'kbd' ? () => { const sys = ed.keyboardMode === 'none'; activate(); ed.keyboard(sys ? 'text' : 'none', true); btn.classList.toggle('on', sys); } : () => { activate(); ed.key(k); };
     if (/^[0-9.]$/.test(k)) btn.classList.add('digit');
     keys.append(btn);
   });
@@ -903,7 +905,7 @@ function mathEditor(onChange, saved, placeholder) {
   return {
     field, data: root,
     serialize: () => ser(root),
-    keyboard(mode) { ta.inputMode = mode; if (document.activeElement === ta) { ta.blur(); setTimeout(() => ta.focus(), 30); } },
+    keyboard(mode, focus) { ta.inputMode = mode; if (focus || document.activeElement === ta) { ta.blur(); ta.focus(); } },
     get keyboardMode() { return ta.inputMode; },
     key(a) { if (actions[a]) { if (a !== 'sqrt') opened = null; actions[a](); } else typeChar(a); changed(); ta.focus(); },
   };
@@ -990,7 +992,7 @@ function widgetAPI(el, own, paint = true) {
       },
     };
     const ro = new ResizeObserver(() => {
-      const r = c.getBoundingClientRect(), d = api.print ? 3 : Math.min(devicePixelRatio || 1, 2);
+      const r = c.getBoundingClientRect(), d = api.print ? 3 : Math.min(devicePixelRatio || 1, 3);
       f.W = r.width; f.H = r.height;
       const cap = c.closest('.b-widget')?.querySelector('.w-cap');
       f.colL = cap ? Math.max(0, Math.min(r.width / 2, cap.getBoundingClientRect().left - r.left)) : 0;
@@ -1518,7 +1520,7 @@ function boot() {
   document.documentElement.lang = lang;
   if (new URLSearchParams(location.search).has('print')) { document.documentElement.dataset.theme = 'light'; return showPrint(); }
   document.body.innerHTML = '';
-  const top = h('header', 'topbar', `<button class="btn ghost" id="navBtn">☰ ${t('chapters')}</button><a href="${HOME_HREF()}" class="brand"><span class="mark">∫</span>${t('book')}</a>`);
+  const top = h('header', 'topbar', `<button class="btn ghost" id="navBtn" aria-label="${t('chapters')}"><span aria-hidden="true">☰</span><span class="nb-t">${t('chapters')}</span></button><a href="${HOME_HREF()}" class="brand"><span class="mark">∫</span>${t('book')}</a>`);
   sideEl = h('nav', 'side');
   mainEl = h('main', 'main');
   const scrim = h('div', 'scrim');
@@ -2298,12 +2300,12 @@ Course.lesson({
         const readout = api.readout(el);
         const c = api.controls(el);
         c.slider({ label: { en: '$dx$ compared with $x$', ru: '$dx$ по сравнению с $x$' }, min: 0.02, max: 0.4, step: 0.01, value: r, format: v => `${Math.round(v * 100)}%`, onInput: v => { r = v; f.redraw(); } });
-        const sq = (x, y, s) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="0.8"/>`;
-        const ico = body => `<svg viewBox="0 0 18 18" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">${body}</svg>`;
+        const grid = gap => { const s = (16 - gap) / 2, b = 1 + s + gap; return [[1, 1], [b, 1], [1, b], [b, b]].map(([x, y]) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="1.5"/>`).join(''); };
+        const ico = body => `<svg viewBox="0 0 18 18" fill="currentColor">${body}</svg>`;
         api.toggle(f, {
           options: [
-            [0.6, ico(sq(1.5, 1.5, 6) + sq(10.5, 1.5, 6) + sq(1.5, 10.5, 6) + sq(10.5, 10.5, 6)), { en: 'Pull apart', ru: 'Раздвинуть' }],
-            [0, ico(sq(2.5, 2.5, 13) + '<path d="M9 2.5v13M2.5 9h13" fill="none"/>'), { en: 'Put together', ru: 'Сдвинуть' }],
+            [0.6, ico(grid(3.5)), { en: 'Pull apart', ru: 'Раздвинуть' }],
+            [0, ico(grid(1.2)), { en: 'Put together', ru: 'Сдвинуть' }],
           ],
           value: 0.6, onChange: v => { apartT = v; f.redraw(); },
         });
@@ -6063,7 +6065,7 @@ Course.autoterm([
 ]);
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const icoBox = body => `<svg viewBox="0 0 18 18" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">${body}</svg>`;
+const icoBox = body => `<svg viewBox="0 0 18 18" fill="currentColor" fill-opacity=".35">${body}</svg>`;
 
 Course.lesson({
   id: 'ch16', num: 16, label: 'XVI', chapter: '16', minutes: 25,
@@ -6141,9 +6143,9 @@ Course.lesson({
         f.canvas.addEventListener('pointercancel', () => { f.active = null; f.redraw(); });
         api.toggle(f, {
           options: [
-            ['u', icoBox('<rect x="2" y="5" width="9" height="11"/><rect x="11" y="5" width="4" height="11" fill-opacity=".8"/>'), { en: 'Only u grows', ru: 'Растёт только u' }],
-            ['v', icoBox('<rect x="2" y="6" width="12" height="10"/><rect x="2" y="2" width="12" height="4" fill-opacity=".8"/>'), { en: 'Only v grows', ru: 'Растёт только v' }],
-            ['both', icoBox('<rect x="2" y="6" width="10" height="10"/><rect x="12" y="6" width="4" height="10" fill-opacity=".8"/><rect x="2" y="2" width="10" height="4" fill-opacity=".8"/>'), { en: 'Both grow', ru: 'Растут обе' }],
+            ['u', icoBox('<rect x="2" y="5" width="9" height="11" rx="1"/><rect x="12" y="5" width="4" height="11" rx="1" fill-opacity="1"/>'), { en: 'Only u grows', ru: 'Растёт только u' }],
+            ['v', icoBox('<rect x="2" y="7" width="12" height="9" rx="1"/><rect x="2" y="2" width="12" height="4" rx="1" fill-opacity="1"/>'), { en: 'Only v grows', ru: 'Растёт только v' }],
+            ['both', icoBox('<rect x="2" y="7" width="10" height="9" rx="1"/><rect x="13" y="7" width="3" height="9" rx="1" fill-opacity="1"/><rect x="2" y="2" width="10" height="4" rx="1" fill-opacity="1"/>'), { en: 'Both grow', ru: 'Растут обе' }],
           ],
           value: 'both', onChange: m => { mode = m; f.redraw(); },
         });
@@ -6958,9 +6960,9 @@ Course.lesson({
         ] : [], { radius: 22 });
         f.canvas.addEventListener('pointerup', () => { f.active = null; f.redraw(); });
         f.canvas.addEventListener('pointercancel', () => { f.active = null; f.redraw(); });
-        const bars = '<path d="M2 16V9M6 16V7M10 16V6M14 16V4" fill="none" stroke-width="2.6"/>';
-        const two = '<path d="M2 16V11Q9 8 16 4V16Z" fill-opacity=".15"/><path d="M8 16V9.4Q12 7.6 16 4V16Z"/>';
-        const ico = body => `<svg viewBox="0 0 18 18" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">${body}</svg>`;
+        const bars = '<rect x="1" y="9" width="3" height="7" rx=".8"/><rect x="5.3" y="7" width="3" height="9" rx=".8"/><rect x="9.6" y="5.5" width="3" height="10.5" rx=".8"/><rect x="13.9" y="3.5" width="3" height="12.5" rx=".8"/>';
+        const two = '<path d="M1 16V11Q9 8 17 3V16Z" fill-opacity=".3"/><path d="M8 16V9.4Q12.5 7.5 17 3V16Z"/>';
+        const ico = body => `<svg viewBox="0 0 18 18" fill="currentColor">${body}</svg>`;
         api.toggle(f, {
           options: [
             ['strips', ico(bars), { en: 'Strips', ru: 'Полосы' }],
