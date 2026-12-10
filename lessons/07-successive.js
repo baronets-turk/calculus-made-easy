@@ -81,7 +81,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'Each graph is the slope of the one above', ru: 'Каждый график — наклон графика над ним' },
-      caption: { en: 'Thompson\'s examples drawn one under another: $f$, then $f\'$, $f\'\'$ and $f\'\'\'$. Point at any $x$ (or drag the blue point): the red tangent on each curve has a slope equal to the height of the red dot on the curve below. Where a curve is at its top or bottom, the one below crosses zero.', ru: 'Примеры Томпсона, нарисованные один под другим: $f$, затем $f\'$, $f\'\'$ и $f\'\'\'$. Наведите на любое $x$ (или тащите синюю точку): наклон красной касательной на каждой кривой равен высоте красной точки на кривой под ней. Где кривая достигает вершины или дна, кривая под ней пересекает ноль.' },
+      caption: { en: 'Thompson\'s examples drawn one under another: $f$, then $f\'$, $f\'\'$ and $f\'\'\'$. The red tangent on each curve has a slope equal to the height of the red dot on the curve below. Where a curve is at its top or bottom, the one below crosses zero.', ru: 'Примеры Томпсона, нарисованные один под другим: $f$, затем $f\'$, $f\'\'$ и $f\'\'\'$. Наклон красной касательной на каждой кривой равен высоте красной точки на кривой под ней. Где кривая достигает вершины или дна, кривая под ней пересекает ноль.' },
       setup(el, api) {
         const sets = {
           p5: { x: [-1.5, 1.5], x0: 0.9, fs: [x => x ** 5, x => 5 * x ** 4, x => 20 * x ** 3, x => 60 * x * x], tex: ['x^5', '5x^4', '20x^3', '60x^2'] },

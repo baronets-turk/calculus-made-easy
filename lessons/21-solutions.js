@@ -33,7 +33,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'Every starting value, one law', ru: 'Любое начальное значение, один закон' },
-      caption: { en: 'The equation $ay + b\\dfrac{dy}{dx} = g$ fixes the slope at every point: the grey dashes show it. The slope is $\\dfrac{a}{b}\\left(\\dfrac{g}{a} - y\\right)$, so every solution heads for the red line $y = \\dfrac{g}{a}$, faster the further away it is. Drag the starting value $y_0$; set $\\dfrac{g}{a} = 0$ to get the die-away curve of Example 1. Point at the curve to see its slope.', ru: 'Уравнение $ay + b\\dfrac{dy}{dx} = g$ задаёт наклон в каждой точке: его показывают серые чёрточки. Наклон равен $\\dfrac{a}{b}\\left(\\dfrac{g}{a} - y\\right)$, поэтому каждое решение стремится к красной прямой $y = \\dfrac{g}{a}$, и тем быстрее, чем дальше от неё. Тащите начальное значение $y_0$; поставьте $\\dfrac{g}{a} = 0$ — получится кривая затухания из примера 1. Наведите на кривую, чтобы увидеть её наклон.' },
+      caption: { en: 'The equation $ay + b\\dfrac{dy}{dx} = g$ fixes the slope at every point: the grey dashes show it. The slope is $\\dfrac{a}{b}\\left(\\dfrac{g}{a} - y\\right)$, so every solution heads for the red line $y = \\dfrac{g}{a}$, faster the further away it is. Set$\\dfrac{g}{a} = 0$ to get the die-away curve of Example 1. Point at the curve to see its slope.', ru: 'Уравнение $ay + b\\dfrac{dy}{dx} = g$ задаёт наклон в каждой точке: его показывают серые чёрточки. Наклон равен $\\dfrac{a}{b}\\left(\\dfrac{g}{a} - y\\right)$, поэтому каждое решение стремится к красной прямой $y = \\dfrac{g}{a}$, и тем быстрее, чем дальше от неё. Поставьте$\\dfrac{g}{a} = 0$ — получится кривая затухания из примера 1. Наведите на кривую, чтобы увидеть её наклон.' },
       setup(el, api) {
         let k = 0.8, L = 2.5, y0 = 0.4;
         const sol = x => L + (y0 - L) * Math.exp(-k * x);
@@ -182,7 +182,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'A spring with friction: Examples 5, 6 and 7 in one', ru: 'Пружина с трением: примеры 5, 6 и 7 сразу' },
-      caption: { en: 'The solution of $b\\dfrac{d^2y}{dt^2} + a\\dfrac{dy}{dt} + gy = 0$ with $b = 1$, $g = 16$, let go from rest at height $y_0$. With little friction $a$, the quantity $n^2 = \\dfrac{a^2}{4b^2} - \\dfrac{g}{b}$ is negative and $y$ swings like the sine of Example 5, inside the dying envelope $\\epsilon^{-mt}$ (dashed). Make $a$ larger than $8$ and $n^2$ turns positive: two exponentials, as in Example 6, and $y$ creeps back without swinging. Drag $y_0$.', ru: 'Решение уравнения $b\\dfrac{d^2y}{dt^2} + a\\dfrac{dy}{dt} + gy = 0$ при $b = 1$, $g = 16$, когда груз отпускают без толчка с высоты $y_0$. При малом трении $a$ величина $n^2 = \\dfrac{a^2}{4b^2} - \\dfrac{g}{b}$ отрицательна, и $y$ колеблется, как синус из примера 5, внутри затухающей огибающей $\\epsilon^{-mt}$ (пунктир). Сделайте $a$ больше $8$ — и $n^2$ станет положительным: две экспоненты, как в примере 6, и $y$ возвращается ползком, без колебаний. Тащите $y_0$.' },
+      caption: { en: 'The solution of $b\\dfrac{d^2y}{dt^2} + a\\dfrac{dy}{dt} + gy = 0$ with $b = 1$, $g = 16$, let go from rest at height $y_0$. With little friction $a$, the quantity $n^2 = \\dfrac{a^2}{4b^2} - \\dfrac{g}{b}$ is negative and $y$ swings like the sine of Example 5, inside the dying envelope $\\epsilon^{-mt}$ (dashed). Make $a$ larger than $8$ and $n^2$ turns positive: two exponentials, as in Example 6, and $y$ creeps back without swinging.', ru: 'Решение уравнения $b\\dfrac{d^2y}{dt^2} + a\\dfrac{dy}{dt} + gy = 0$ при $b = 1$, $g = 16$, когда груз отпускают без толчка с высоты $y_0$. При малом трении $a$ величина $n^2 = \\dfrac{a^2}{4b^2} - \\dfrac{g}{b}$ отрицательна, и $y$ колеблется, как синус из примера 5, внутри затухающей огибающей $\\epsilon^{-mt}$ (пунктир). Сделайте $a$ больше $8$ — и $n^2$ станет положительным: две экспоненты, как в примере 6, и $y$ возвращается ползком, без колебаний.' },
       setup(el, api) {
         let a = 1.5, y0 = 1;
         const gk = 16;
@@ -232,7 +232,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'A wave that keeps its shape: $y = f(x - at)$', ru: 'Волна, сохраняющая форму: $y = f(x - at)$' },
-      caption: { en: 'The dashed curve is the wave at $t = 0$; the blue one is the same shape at time $t$, moved along by $at$. The height that was at $x_0$ (red point) turns up at $x_0 + at$. Drag the red point along, or change the speed $a$.', ru: 'Пунктирная кривая — волна при $t = 0$; синяя — та же форма в момент $t$, сдвинутая на $at$. Высота, которая была в точке $x_0$ (красная точка), оказывается в точке $x_0 + at$. Тащите красную точку или меняйте скорость $a$.' },
+      caption: { en: 'The dashed curve is the wave at $t = 0$; the blue one is the same shape at time $t$, moved along by $at$. The height that was at $x_0$ (red point) turns up at $x_0 + at$.', ru: 'Пунктирная кривая — волна при $t = 0$; синяя — та же форма в момент $t$, сдвинутая на $at$. Высота, которая была в точке $x_0$ (красная точка), оказывается в точке $x_0 + at$.' },
       setup(el, api) {
         let t = 2, sp = 1;
         const x0 = -0.25;

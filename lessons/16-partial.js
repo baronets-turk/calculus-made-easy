@@ -25,8 +25,8 @@ Course.lesson({
       type: 'widget',
       title: { en: '$y = u \\times v$ as a rectangle', ru: '$y = u \\times v$ как прямоугольник' },
       caption: {
-        en: 'The blue rectangle has sides $u$ and $v$, so its area is $y$. Let only $u$ grow and $y$ gains the red strip $v\\,du$; let only $v$ grow and it gains $u\\,dv$. When both grow, $dy$ is both strips, plus the grey corner $du\\,dv$, which is a small quantity of the second order and is thrown away. Drag the blue corner to change $u$ and $v$, the red one to change $du$ and $dv$, and switch which side grows in the top corner.',
-        ru: 'Синий прямоугольник имеет стороны $u$ и $v$, так что его площадь — это $y$. Пусть растёт только $u$ — и $y$ получает красную полосу $v\\,du$; пусть растёт только $v$ — и он получает $u\\,dv$. Когда растут обе, $dy$ — это обе полосы и ещё серый малый прямоугольник $du\\,dv$, малая величина второго порядка, которую отбрасывают. Тащите синий угол, чтобы менять $u$ и $v$, красный — чтобы менять $du$ и $dv$, а в верхнем углу выбирайте, какая сторона растёт.',
+        en: 'The blue rectangle has sides $u$ and $v$, so its area is $y$. Let only $u$ grow and $y$ gains the red strip $v\\,du$; let only $v$ grow and it gains $u\\,dv$. When both grow, $dy$ is both strips, plus the grey corner $du\\,dv$, which is a small quantity of the second order and is thrown away. The switch in the top corner chooses which side grows.',
+        ru: 'Синий прямоугольник имеет стороны $u$ и $v$, так что его площадь — это $y$. Пусть растёт только $u$ — и $y$ получает красную полосу $v\\,du$; пусть растёт только $v$ — и он получает $u\\,dv$. Когда растут обе, $dy$ — это обе полосы и ещё серый малый прямоугольник $du\\,dv$, малая величина второго порядка, которую отбрасывают. Переключатель в верхнем углу выбирает, какая сторона растёт.',
       },
       setup(el, api) {
         let u = 3, v = 2, du = 0.7, dv = 0.5, mode = 'both';
@@ -194,8 +194,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'The string triangle on a map', ru: 'Треугольник из бечёвки на карте' },
       caption: {
-        en: 'A string $30$ long is cut into $x$, $y$ and $30 - x - y$ to make a triangle (drawn in the empty corner). Each point of the map is one choice of $x$ and $y$; the darker the blue, the larger the area $A$. The red lines are the two slices through the blue point: along one only $x$ changes, along the other only $y$. The small graphs below show $A$ along each slice, and the red tangents have slopes $\\dfrac{\\partial A}{\\partial x}$ and $\\dfrac{\\partial A}{\\partial y}$. Drag the point until both tangents lie flat.',
-        ru: 'Бечёвку длиной $30$ режут на куски $x$, $y$ и $30 - x - y$ и складывают из них треугольник (он нарисован в пустом углу). Каждая точка карты — один выбор $x$ и $y$; чем темнее синий, тем больше площадь $A$. Красные прямые — два среза через синюю точку: вдоль одного меняется только $x$, вдоль другого только $y$. Маленькие графики внизу показывают $A$ вдоль каждого среза, а наклоны красных касательных — это $\\dfrac{\\partial A}{\\partial x}$ и $\\dfrac{\\partial A}{\\partial y}$. Тащите точку, пока обе касательные не лягут горизонтально.',
+        en: 'A string $30$ long is cut into $x$, $y$ and $30 - x - y$ to make a triangle (drawn in the empty corner). Each point of the map is one choice of $x$ and $y$; the darker the blue, the larger the area $A$. The red lines are the two slices through the blue point: along one only $x$ changes, along the other only $y$. The small graphs below show $A$ along each slice, and the red tangents have slopes $\\dfrac{\\partial A}{\\partial x}$ and $\\dfrac{\\partial A}{\\partial y}$. Where both tangents lie flat, the area is greatest.',
+        ru: 'Бечёвку длиной $30$ режут на куски $x$, $y$ и $30 - x - y$ и складывают из них треугольник (он нарисован в пустом углу). Каждая точка карты — один выбор $x$ и $y$; чем темнее синий, тем больше площадь $A$. Красные прямые — два среза через синюю точку: вдоль одного меняется только $x$, вдоль другого только $y$. Маленькие графики внизу показывают $A$ вдоль каждого среза, а наклоны красных касательных — это $\\dfrac{\\partial A}{\\partial x}$ и $\\dfrac{\\partial A}{\\partial y}$. Там, где обе касательные лежат горизонтально, площадь наибольшая.',
       },
       setup(el, api) {
         let x0 = 12.5, y0 = 7;

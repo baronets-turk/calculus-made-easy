@@ -97,8 +97,8 @@ Course.lesson({
       figs: ['f34', 'f35'],
       title: { en: 'How the slope turns at $M$', ru: 'Как поворачивает наклон в точке $M$' },
       caption: {
-        en: 'The grey arrows show the slope at equal steps along the curve. Drag the red point through $M$. At a minimum the arrow turns from pointing down to pointing up: the slope grows, so $\\dfrac{d^2y}{dx^2}$ is positive. At a maximum it turns from up to down, and $\\dfrac{d^2y}{dx^2}$ is negative.',
-        ru: 'Серые стрелки показывают наклон через равные шаги вдоль кривой. Проведите красную точку через $M$. В минимуме стрелка поворачивает с направления вниз на направление вверх: наклон растёт, и $\\dfrac{d^2y}{dx^2}$ положительно. В максимуме она поворачивает сверху вниз, и $\\dfrac{d^2y}{dx^2}$ отрицательно.',
+        en: 'The grey arrows show the slope at equal steps along the curve. At a minimum such as $M$ the arrow turns from pointing down to pointing up: the slope grows, so $\\dfrac{d^2y}{dx^2}$ is positive. At a maximum it turns from up to down, and $\\dfrac{d^2y}{dx^2}$ is negative.',
+        ru: 'Серые стрелки показывают наклон через равные шаги вдоль кривой. В минимуме, таком как $M$, стрелка поворачивает с направления вниз на направление вверх: наклон растёт, и $\\dfrac{d^2y}{dx^2}$ положительно. В максимуме она поворачивает сверху вниз, и $\\dfrac{d^2y}{dx^2}$ отрицательно.',
       },
       setup(el, api) {
         const F = [
@@ -223,8 +223,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'The cheapest way to run a lamp', ru: 'Самый дешёвый режим лампы' },
       caption: {
-        en: 'Cost per lamp per hour, in pence, for Thompson\'s numbers. Run the lamp more economically (smaller $E$) and it burns out sooner, so renewals cost more (grey, falling); run it less economically and the energy bill grows (grey, rising). The blue total has its lowest point where the two slopes cancel. Drag the red point; change $n$ to see the best $E$ move.',
-        ru: 'Стоимость одной лампы в час, в пенсах, по числам Томпсона. Чем экономичнее режим (меньше $E$), тем скорее лампа перегорает и тем дороже замены (серая, падает); чем расточительнее, тем больше счёт за энергию (серая, растёт). Синяя сумма имеет низшую точку там, где два наклона гасят друг друга. Тащите красную точку; меняйте $n$, чтобы увидеть, как сдвигается лучшее $E$.',
+        en: 'Cost per lamp per hour, in pence, for Thompson\'s numbers. Run the lamp more economically (smaller $E$) and it burns out sooner, so renewals cost more (grey, falling); run it less economically and the energy bill grows (grey, rising). The blue total has its lowest point where the two slopes cancel. Change $n$ and the best $E$ moves.',
+        ru: 'Стоимость одной лампы в час, в пенсах, по числам Томпсона. Чем экономичнее режим (меньше $E$), тем скорее лампа перегорает и тем дороже замены (серая, падает); чем расточительнее, тем больше счёт за энергию (серая, растёт). Синяя сумма имеет низшую точку там, где два наклона гасят друг друга. Меняйте $n$ — и лучшее $E$ сдвигается.',
       },
       setup(el, api) {
         let n = 3.6, E = 4;

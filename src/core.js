@@ -1255,6 +1255,34 @@ function route() {
   window.scrollTo(0, 0);
 }
 
+/** Moves the phone header out of view with the page while scrolling down and back while scrolling up, then settles it fully in or out. */
+function autoHide(bar) {
+  let h = 0, off = 0, lastY = scrollY, dir = 0, raf = 0, timer = 0;
+  const measure = () => { h = bar.offsetHeight; };
+  const put = () => { bar.style.transform = off ? `translateY(${-off}px)` : ''; };
+  const settle = () => {
+    if (!off || off === h) return;
+    off = dir > 0 && scrollY > h ? h : 0;
+    if (!reduceMotion()) bar.classList.add('snap');
+    put();
+  };
+  const frame = () => {
+    raf = 0;
+    const y = Math.max(0, scrollY), d = y - lastY;
+    lastY = y;
+    if (!h || !d) return;
+    dir = Math.sign(d);
+    bar.classList.remove('snap');
+    off = y <= 0 ? 0 : Math.min(h, Math.max(0, off + d));
+    put();
+    clearTimeout(timer);
+    timer = setTimeout(settle, 150);
+  };
+  measure();
+  addEventListener('resize', () => { measure(); if (!h) { off = 0; put(); } }, { passive: true });
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(frame); }, { passive: true });
+}
+
 function boot() {
   lessons.sort((a, b) => a.num - b.num);
   try { const x = localStorage.getItem(LS_KEY + '.theme'); if (x && x !== 'auto') document.documentElement.dataset.theme = x; } catch (e) {}
@@ -1273,6 +1301,7 @@ function boot() {
   const scrim = h('div', 'scrim');
   document.body.append(top, sideEl, scrim, mainEl, pop);
   $('#navBtn').onclick = () => document.body.classList.toggle('nav-open');
+  autoHide(top);
   scrim.addEventListener('click', closeNav);
   addEventListener('keydown', e => { if (e.key === 'Escape') closeNav(); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { refreshColors(); themeFigs.forEach(f => f.redraw()); });

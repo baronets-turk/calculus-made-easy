@@ -146,8 +146,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'The exponential series, term by term', ru: 'Показательный ряд по членам' },
       caption: {
-        en: 'The blue curve is $\\epsilon^x$. The red one is the sum of the first few terms of $1 + x + \\frac{x^2}{2!} + \\frac{x^3}{3!} + \\cdots$. Add terms and the red curve lies down on the blue one over a wider and wider stretch. Drag the point on the axis to compare the two at any $x$.',
-        ru: 'Синяя кривая — это $\\epsilon^x$. Красная — сумма первых нескольких членов ряда $1 + x + \\frac{x^2}{2!} + \\frac{x^3}{3!} + \\cdots$. Добавляйте члены — и красная кривая ложится на синюю на всё более широком участке. Двигайте точку на оси, чтобы сравнить их при любом $x$.',
+        en: 'The blue curve is $\\epsilon^x$. The red one is the sum of the first few terms of $1 + x + \\frac{x^2}{2!} + \\frac{x^3}{3!} + \\cdots$. Add terms and the red curve lies down on the blue one over a wider and wider stretch.',
+        ru: 'Синяя кривая — это $\\epsilon^x$. Красная — сумма первых нескольких членов ряда $1 + x + \\frac{x^2}{2!} + \\frac{x^3}{3!} + \\cdots$. Добавляйте члены — и красная кривая ложится на синюю на всё более широком участке.',
       },
       setup(el, api) {
         let N = 3, x0 = 1;
@@ -182,8 +182,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'Slope against height', ru: 'Наклон и высота' },
       caption: {
-        en: 'The curve is $y = a^x$. The blue upright is the height $y$ at the point, the black line is the tangent there, and the red piece of the axis runs from where the tangent meets the axis to the foot of the point. The slope is the height divided by that red piece. Drag the point: for any $a$ the red piece keeps its length, so the slope is always the same multiple of the height. Only for $a = \\epsilon$ is the red piece exactly $1$ long, and the slope equals the height.',
-        ru: 'Кривая — это $y = a^x$. Синий отрезок — высота $y$ в точке, чёрная прямая — касательная в ней, а красный кусок оси идёт от места, где касательная пересекает ось, до основания точки. Наклон равен высоте, делённой на этот красный кусок. Двигайте точку: при любом $a$ красный кусок сохраняет длину, так что наклон всегда составляет одну и ту же долю высоты. Только при $a = \\epsilon$ красный кусок равен ровно $1$, и наклон равен высоте.',
+        en: 'The curve is $y = a^x$. The blue upright is the height $y$ at the point, the black line is the tangent there, and the red piece of the axis runs from where the tangent meets the axis to the foot of the point. The slope is the height divided by that red piece. Wherever the point is, for a given $a$ the red piece keeps its length, so the slope is always the same multiple of the height. Only for $a = \\epsilon$ is the red piece exactly $1$ long, and the slope equals the height.',
+        ru: 'Кривая — это $y = a^x$. Синий отрезок — высота $y$ в точке, чёрная прямая — касательная в ней, а красный кусок оси идёт от места, где касательная пересекает ось, до основания точки. Наклон равен высоте, делённой на этот красный кусок. Где бы ни была точка, при данном $a$ красный кусок сохраняет длину, так что наклон всегда составляет одну и ту же долю высоты. Только при $a = \\epsilon$ красный кусок равен ровно $1$, и наклон равен высоте.',
       },
       setup(el, api) {
         let a = Math.E, x0 = 0.8;
@@ -247,8 +247,8 @@ Course.lesson({
       figs: ['f38', 'f39'],
       title: { en: 'One curve, read two ways', ru: 'Одна кривая, прочитанная двояко' },
       caption: {
-        en: 'Drag the point along the curve. Read across, it says $y = \\epsilon^x$; read the other way, $x = \\log_\\epsilon y$. The switch in the corner turns the figure over, putting $y$ along the bottom as in Figure 39. The open circles are the points of Thompson\'s tables; point at one to see its numbers.',
-        ru: 'Двигайте точку вдоль кривой. Если читать в одну сторону, она говорит $y = \\epsilon^x$, если в другую — $x = \\log_\\epsilon y$. Переключатель в углу переворачивает рисунок и кладёт $y$ вдоль нижней оси, как на рис. 39. Кружки — точки из таблиц Томпсона; наведите на любой, чтобы увидеть его числа.',
+        en: 'Read across, the curve says $y = \\epsilon^x$; read the other way, $x = \\log_\\epsilon y$. The switch in the corner turns the figure over, putting $y$ along the bottom as in Figure 39. The open circles are the points of Thompson\'s tables; point at one to see its numbers.',
+        ru: 'Если читать кривую в одну сторону, она говорит $y = \\epsilon^x$, если в другую — $x = \\log_\\epsilon y$. Переключатель в углу переворачивает рисунок и кладёт $y$ вдоль нижней оси, как на рис. 39. Кружки — точки из таблиц Томпсона; наведите на любой, чтобы увидеть его числа.',
       },
       setup(el, api) {
         let flip = false, xv = Math.log(3);

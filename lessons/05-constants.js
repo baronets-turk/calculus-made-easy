@@ -17,7 +17,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'An added constant only lifts the curve', ru: 'Прибавленная постоянная только поднимает кривую' },
-      caption: { en: 'The blue curve is $y = x^3 + c$; the dashed grey one is $y = x^3$. Change $c$ and the whole curve slides up or down, but its steepness at every $x$ stays the same: the two red and grey tangents are always parallel. Drag the blue point along the curve.', ru: 'Синяя кривая — это $y = x^3 + c$, серая пунктирная — $y = x^3$. Меняйте $c$: вся кривая сдвигается вверх или вниз, но её крутизна при каждом $x$ остаётся прежней — красная и серая касательные всегда параллельны. Тащите синюю точку вдоль кривой.' },
+      caption: { en: 'The blue curve is $y = x^3 + c$; the dashed grey one is $y = x^3$. Change $c$ and the whole curve slides up or down, but its steepness at every $x$ stays the same: the two red and grey tangents are always parallel.', ru:'Синяя кривая — это $y = x^3 + c$, серая пунктирная — $y = x^3$. Меняйте $c$: вся кривая сдвигается вверх или вниз, но её крутизна при каждом $x$ остаётся прежней — красная и серая касательные всегда параллельны.' },
       setup(el, api) {
         let c = 5, x0 = 1.2;
         const fn = x => x * x * x;
@@ -58,7 +58,7 @@ Course.lesson({
       type: 'widget',
       figs: ['f6'],
       title: { en: '$y = ax^2$ and the curve of its slopes', ru: '$y = ax^2$ и кривая её наклонов' },
-      caption: { en: 'Above, Thompson\'s curve $y = 7x^2$ (Fig. 6); below, the derived curve $\\dfrac{dy}{dx} = 14x$ (Fig. 6a). The dots are the values of his table. Move the pointer across the figure, or drag the blue point: the red height below is always the slope of the red tangent above. Left of the origin the curve runs downhill and the height goes negative. Change $a$ and both curves are multiplied by the same number.', ru: 'Вверху — кривая Томпсона $y = 7x^2$ (рис. 6), внизу — производная кривая $\\dfrac{dy}{dx} = 14x$ (рис. 6a). Точки — значения из его таблицы. Ведите указатель по рисунку или тащите синюю точку: красная высота внизу всегда равна наклону красной касательной вверху. Левее начала координат кривая идёт под гору, и высота становится отрицательной. Измените $a$ — и обе кривые умножатся на одно и то же число.' },
+      caption: { en: 'Above, Thompson\'s curve $y = 7x^2$ (Fig. 6); below, the derived curve $\\dfrac{dy}{dx} = 14x$ (Fig. 6a). The dots are the values of his table. The red height below is always the slope of the red tangent above. Left of the origin the curve runs downhill and the height goes negative. Change $a$ and both curves are multiplied by the same number.', ru: 'Вверху — кривая Томпсона $y = 7x^2$ (рис. 6), внизу — производная кривая $\\dfrac{dy}{dx} = 14x$ (рис. 6a). Точки — значения из его таблицы. Красная высота внизу всегда равна наклону красной касательной вверху. Левее начала координат кривая идёт под гору, и высота становится отрицательной. Измените $a$ — и обе кривые умножатся на одно и то же число.' },
       setup(el, api) {
         let a = 7, x0 = 2;
         const f = api.fig(el, (g, W, H, f) => {

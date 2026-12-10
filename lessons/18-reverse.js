@@ -18,7 +18,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'One slope, many curves', ru: 'Один наклон — много кривых' },
-      caption: { en: 'The short grey strokes show the slope $\\dfrac{dy}{dx}$ at each place. Every faint blue curve follows them, and they differ only by an added constant. Drag the red point: the bold curve through it is the one integral that fits, and the point fixes $C$. Point anywhere to see the slope there.', ru: 'Короткие серые штрихи показывают наклон $\\dfrac{dy}{dx}$ в каждом месте. Каждая бледная синяя кривая идёт вдоль них, и отличаются они только прибавленной постоянной. Тащите красную точку: жирная кривая через неё — тот единственный интеграл, который подходит, а точка определяет $C$. Наведите в любое место, чтобы увидеть наклон там.' },
+      caption: { en: 'The short grey strokes show the slope $\\dfrac{dy}{dx}$ at each place. Every faint blue curve follows them, and they differ only by an added constant. The bold curve through the red point is the one integral that fits, and the point fixes $C$. Point anywhere to see the slope there.', ru: 'Короткие серые штрихи показывают наклон $\\dfrac{dy}{dx}$ в каждом месте. Каждая бледная синяя кривая идёт вдоль них, и отличаются они только прибавленной постоянной. Жирная кривая через красную точку — тот единственный интеграл, который подходит, а точка определяет $C$. Наведите в любое место, чтобы увидеть наклон там.' },
       setup(el, api) {
         const fns = {
           sq: { f: x => x * x, F: x => x * x * x / 3, d: 'x^2', i: '\\tfrac13 x^3' },
@@ -87,7 +87,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'The missing power, $x^{-1}$', ru: 'Недостающая степень, $x^{-1}$' },
-      caption: { en: 'The blue curve is the power rule\'s integral of $x^n$, that is $\\dfrac{x^{n+1}}{n+1} + C$, with $C$ chosen so that every curve passes through $x = 1$, $y = 0$. The red dashed curve is $\\log_\\epsilon x$. Slide $n$ towards $-1$: the rule would divide by nought there, yet its curves close in on the logarithm, which fills the gap exactly. Point at the figure to compare the two.', ru: 'Синяя кривая — интеграл от $x^n$ по правилу степеней, то есть $\\dfrac{x^{n+1}}{n+1} + C$, где $C$ выбрана так, чтобы каждая кривая проходила через точку $x = 1$, $y = 0$. Красная пунктирная кривая — $\\log_\\epsilon x$. Двигайте $n$ к $-1$: там правило делило бы на нуль, но его кривые сходятся к логарифму, который как раз и заполняет пробел. Наведите на рисунок, чтобы сравнить их.' },
+      caption: { en: 'The blue curve is the power rule\'s integral of $x^n$, that is $\\dfrac{x^{n+1}}{n+1} + C$, with $C$ chosen so that every curve passes through $x = 1$, $y = 0$. The red dashed curve is $\\log_\\epsilon x$. Slide $n$ towards $-1$: the rule would divide by nought there, yet its curves close in on the logarithm, which fills the gap exactly.', ru: 'Синяя кривая — интеграл от $x^n$ по правилу степеней, то есть $\\dfrac{x^{n+1}}{n+1} + C$, где $C$ выбрана так, чтобы каждая кривая проходила через точку $x = 1$, $y = 0$. Красная пунктирная кривая — $\\log_\\epsilon x$. Двигайте $n$ к $-1$: там правило делило бы на нуль, но его кривые сходятся к логарифму, который как раз и заполняет пробел.' },
       setup(el, api) {
         let n = -0.5;
         const G = x => Math.abs(n + 1) < 1e-6 ? Math.log(x) : (Math.pow(x, n + 1) - 1) / (n + 1);
@@ -154,7 +154,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'A surface-integral as a sum of little rectangles', ru: 'Поверхностный интеграл как сумма маленьких прямоугольников' },
-      caption: { en: 'Thompson\'s example $u = x^2 + y^2$, summed over a rectangle from $0$ to $x$ and from $0$ to $y$. Each little rectangle carries $u \\cdot dx \\cdot dy$, with $u$ taken at its centre; the deeper the blue, the larger $u$. Drag the red corner and choose finer rectangles: the sum closes in on $\\tfrac13 x^3 y + \\tfrac13 x y^3$, his result. Point at a rectangle to see what it adds.', ru: 'Пример Томпсона $u = x^2 + y^2$, просуммированный по прямоугольнику от $0$ до $x$ и от $0$ до $y$. Каждый маленький прямоугольник несёт $u \\cdot dx \\cdot dy$, где $u$ берётся в его центре; чем гуще синий, тем больше $u$. Тащите красный угол и выбирайте прямоугольники помельче: сумма приближается к $\\tfrac13 x^3 y + \\tfrac13 x y^3$ — его результату. Наведите на прямоугольник, чтобы увидеть, что он добавляет.' },
+      caption: { en: 'Thompson\'s example $u = x^2 + y^2$, summed over a rectangle from $0$ to $x$ and from $0$ to $y$. Each little rectangle carries $u \\cdot dx \\cdot dy$, with $u$ taken at its centre; the deeper the blue, the larger $u$. With finer rectangles the sum closes in on $\\tfrac13 x^3 y + \\tfrac13 x y^3$, his result. Point at a rectangle to see what it adds.', ru: 'Пример Томпсона $u = x^2 + y^2$, просуммированный по прямоугольнику от $0$ до $x$ и от $0$ до $y$. Каждый маленький прямоугольник несёт $u \\cdot dx \\cdot dy$, где $u$ берётся в его центре; чем гуще синий, тем больше $u$. С прямоугольниками помельче сумма приближается к $\\tfrac13 x^3 y + \\tfrac13 x y^3$ — его результату. Наведите на прямоугольник, чтобы увидеть, что он добавляет.' },
       setup(el, api) {
         let X = 2, Y = 1.5, n = 8;
         const f = api.fig(el, (g, W, H, f) => {

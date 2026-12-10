@@ -175,7 +175,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'The rule on a graph', ru: 'Правило на графике' },
-      caption: { en: 'The solid black line joins the point at $x$ to the point at $x + dx$ on the curve $y = x^n$. Its slope is $\\dfrac{dy}{dx}$ for that $dx$. Shrink $dx$ and the black line turns into the dashed tangent, whose slope is $nx^{n-1}$, also for negative and fractional $n$. Drag the blue point along the curve and the red one to change $dx$, or point anywhere on the curve to see the slope there.', ru: 'Сплошная чёрная прямая соединяет на кривой $y = x^n$ точку при $x$ с точкой при $x + dx$. Её наклон и есть $\\dfrac{dy}{dx}$ для этого $dx$. Уменьшайте $dx$ — и чёрная прямая превращается в пунктирную касательную с наклоном $nx^{n-1}$, в том числе при отрицательных и дробных $n$. Тащите синюю точку вдоль кривой, а красную — чтобы менять $dx$; или наведите на любое место кривой, чтобы увидеть наклон там.' },
+      caption: { en: 'The solid black line joins the point at $x$ to the point at $x + dx$ on the curve $y = x^n$. Its slope is $\\dfrac{dy}{dx}$ for that $dx$. Shrink $dx$ and the black line turns into the dashed tangent, whose slope is $nx^{n-1}$, also for negative and fractional $n$. Point anywhere on the curve to see the slope there.', ru: 'Сплошная чёрная прямая соединяет на кривой $y = x^n$ точку при $x$ с точкой при $x + dx$. Её наклон и есть $\\dfrac{dy}{dx}$ для этого $dx$. Уменьшайте $dx$ — и чёрная прямая превращается в пунктирную касательную с наклоном $nx^{n-1}$, в том числе при отрицательных и дробных $n$. Наведите на любое место кривой, чтобы увидеть наклон там.' },
       setup(el, api) {
         let n = 2, x0 = 1, dxs = 0.5;
         const pw = (x, p) => Math.pow(x, p);

@@ -18,7 +18,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'The growth of a sum is the sum of the growths', ru: 'Прирост суммы — это сумма приростов' },
-      caption: { en: 'The thin blue curve is $u$, the dashed one $v$, the thick one $y = u + v$. Step from $x$ to $x + dx$: $u$ rises by $du$ (dark red), $v$ by $dv$ (light red), and the rise $dy$ of the sum is exactly the two stacked one on top of the other. Drag the blue point; point at a red piece to see where it comes from.', ru: 'Тонкая синяя кривая — это $u$, пунктирная — $v$, толстая — $y = u + v$. Шагните от $x$ к $x + dx$: $u$ поднимется на $du$ (тёмно-красный), $v$ — на $dv$ (светло-красный), а подъём суммы $dy$ — это ровно оба куска, поставленные друг на друга. Тащите синюю точку; наведите на красный кусок, чтобы увидеть, откуда он взялся.' },
+      caption: { en: 'The thin blue curve is $u$, the dashed one $v$, the thick one $y = u + v$. Step from $x$ to $x + dx$: $u$ rises by $du$ (dark red), $v$ by $dv$ (light red), and the rise $dy$ of the sum is exactly the two stacked one on top of the other. Point at a red piece to see where it comes from.', ru: 'Тонкая синяя кривая — это $u$, пунктирная — $v$, толстая — $y = u + v$. Шагните от $x$ к $x + dx$: $u$ поднимется на $du$ (тёмно-красный), $v$ — на $dv$ (светло-красный), а подъём суммы $dy$ — это ровно оба куска, поставленные друг на друга. Наведите на красный кусок, чтобы увидеть, откуда он взялся.' },
       setup(el, api) {
         let x0 = 1.6, dx = 0.5;
         const u = x => 0.3 * x * x + 0.4, v = x => 0.1 * x * x * x + 0.6, y = x => u(x) + v(x);
@@ -67,7 +67,7 @@ Course.lesson({
       type: 'widget',
       colors: false,
       title: { en: 'The product as a rectangle', ru: 'Произведение как прямоугольник' },
-      caption: { en: 'Picture $y = u \\cdot v$ as a rectangle with sides $u$ and $v$. When the sides grow by $du$ and $dv$, the area gains two strips, $u \\cdot dv$ and $v \\cdot du$ (red), and a little corner $du \\cdot dv$ (grey). Drag the blue corner to change $u$ and $v$, the red one to change $du$ and $dv$, and point at a piece to see its size. Make $du$ and $dv$ small and the corner is not worth counting: $dy = u\\cdot dv + v \\cdot du$.', ru: 'Представьте $y = u \\cdot v$ как прямоугольник со сторонами $u$ и $v$. Когда стороны вырастают на $du$ и $dv$, площадь получает две полосы, $u \\cdot dv$ и $v \\cdot du$ (красные), и маленький прямоугольник $du \\cdot dv$ (серый). Тащите синий угол, чтобы менять $u$ и $v$, красный — чтобы менять $du$ и $dv$; наведите на кусок, чтобы увидеть его размер. Сделайте $du$ и $dv$ маленькими — и этот прямоугольник не стоит считать: $dy = u\\cdot dv + v \\cdot du$.' },
+      caption: { en: 'Picture $y = u \\cdot v$ as a rectangle with sides $u$ and $v$. When the sides grow by $du$ and $dv$, the area gains two strips, $u \\cdot dv$ and $v \\cdot du$ (red), and a little corner $du \\cdot dv$ (grey). Point at a piece to see its size. Make $du$ and $dv$ small and the corner is not worth counting: $dy = u\\cdot dv + v \\cdot du$.', ru: 'Представьте $y = u \\cdot v$ как прямоугольник со сторонами $u$ и $v$. Когда стороны вырастают на $du$ и $dv$, площадь получает две полосы, $u \\cdot dv$ и $v \\cdot du$ (красные), и маленький прямоугольник $du \\cdot dv$ (серый). Наведите на кусок, чтобы увидеть его размер. Сделайте $du$ и $dv$ маленькими — и этот прямоугольник не стоит считать: $dy = u\\cdot dv + v \\cdot du$.' },
       setup(el, api) {
         let U = 2.2, V = 1.5, dU = 0.5, dV = 0.4;
         const f = api.fig(el, (g, W, H, f) => {
@@ -149,7 +149,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'The quotient rule draws the slope', ru: 'Правило частного рисует наклон' },
-      caption: { en: 'Above, a quotient $y = \\dfrac{u}{v}$; below, the curve of what the quotient rule gives. Move the pointer across the figure or drag the blue point: the red tangent above and the red height below always tell the same number. Pick another quotient from this chapter.', ru: 'Вверху — частное $y = \\dfrac{u}{v}$, внизу — кривая того, что даёт правило частного. Ведите указатель по рисунку или тащите синюю точку: красная касательная вверху и красная высота внизу всегда показывают одно и то же число. Выберите другое частное из этой главы.' },
+      caption: { en: 'Above, a quotient $y = \\dfrac{u}{v}$; below, the curve of what the quotient rule gives. The red tangent above and the red height below always tell the same number. Pick another quotient from this chapter.', ru: 'Вверху — частное $y = \\dfrac{u}{v}$, внизу — кривая того, что даёт правило частного. Красная касательная вверху и красная высота внизу всегда показывают одно и то же число. Выберите другое частное из этой главы.' },
       setup(el, api) {
         const fns = {
           a: { tex: 'y = \\dfrac{x^2}{x^2 + 1}', y: x => x * x / (x * x + 1), d: x => 2 * x / Math.pow(x * x + 1, 2), dt: '\\dfrac{2x}{(x^2+1)^2}', ry: [-0.3, 1.3], rd: [-0.8, 0.8] },

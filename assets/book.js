@@ -1495,6 +1495,34 @@ function route() {
   window.scrollTo(0, 0);
 }
 
+/** Moves the phone header out of view with the page while scrolling down and back while scrolling up, then settles it fully in or out. */
+function autoHide(bar) {
+  let h = 0, off = 0, lastY = scrollY, dir = 0, raf = 0, timer = 0;
+  const measure = () => { h = bar.offsetHeight; };
+  const put = () => { bar.style.transform = off ? `translateY(${-off}px)` : ''; };
+  const settle = () => {
+    if (!off || off === h) return;
+    off = dir > 0 && scrollY > h ? h : 0;
+    if (!reduceMotion()) bar.classList.add('snap');
+    put();
+  };
+  const frame = () => {
+    raf = 0;
+    const y = Math.max(0, scrollY), d = y - lastY;
+    lastY = y;
+    if (!h || !d) return;
+    dir = Math.sign(d);
+    bar.classList.remove('snap');
+    off = y <= 0 ? 0 : Math.min(h, Math.max(0, off + d));
+    put();
+    clearTimeout(timer);
+    timer = setTimeout(settle, 150);
+  };
+  measure();
+  addEventListener('resize', () => { measure(); if (!h) { off = 0; put(); } }, { passive: true });
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(frame); }, { passive: true });
+}
+
 function boot() {
   lessons.sort((a, b) => a.num - b.num);
   try { const x = localStorage.getItem(LS_KEY + '.theme'); if (x && x !== 'auto') document.documentElement.dataset.theme = x; } catch (e) {}
@@ -1513,6 +1541,7 @@ function boot() {
   const scrim = h('div', 'scrim');
   document.body.append(top, sideEl, scrim, mainEl, pop);
   $('#navBtn').onclick = () => document.body.classList.toggle('nav-open');
+  autoHide(top);
   scrim.addEventListener('click', closeNav);
   addEventListener('keydown', e => { if (e.key === 'Escape') closeNav(); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { refreshColors(); themeFigs.forEach(f => f.redraw()); });
@@ -1682,7 +1711,7 @@ Course.hero = (el, api) => {
     api.text(g, `dy/dx = ${slope.toFixed(2)}`, cx, cy - rr + 16, api.css('--ink'), 'center', 13, 600);
     f.P = P;
   }, { height: 380 });
-  el.append(api.h('p', 'hero-cap', api.L({ en: 'Drag the point along the curve. Seen close up, every smooth curve is a straight line, and the slope of that line is $\\dfrac{dy}{dx}$.', ru: 'Ведите точку вдоль кривой. Вблизи любая гладкая кривая — прямая, и наклон этой прямой равен $\\dfrac{dy}{dx}$.' }).replace(/\$([^$]+)\$/g, (m, s) => api.tex(s))));
+  el.append(api.h('p', 'hero-cap', api.L({ en: 'Seen close up, every smooth curve is a straight line, and the slope of that line is $\\dfrac{dy}{dx}$.', ru: 'Вблизи любая гладкая кривая — прямая, и наклон этой прямой равен $\\dfrac{dy}{dx}$.' }).replace(/\$([^$]+)\$/g, (m, s) => api.tex(s))));
   api.drag(f, () => f.P ? [{ x: f.P.X(px), y: f.P.Y(fn(px)), set: x => { px = Math.max(0, Math.min(5, f.P.iX(x))); } }] : [], { onEmpty: x => { if (f.P && f.P.inside({ in: true, x, y: f.P.pad.t + 1 })) px = Math.max(0, Math.min(5, f.P.iX(x))); } });
 };
 
@@ -1991,8 +2020,8 @@ Course.lesson({
       figs: ['f4'],
       title: { en: 'A triangle that keeps its shape', ru: 'Треугольник, который не меняет формы' },
       caption: {
-        en: 'Drag the blue point to move along the slope, and the red corner to make $dx$ bigger or smaller. The little triangle with sides $dx$ and $dy$ always has the same shape as the big one, so $\\dfrac{dy}{dx} = \\dfrac{y}{x}$ wherever you are and whatever $dx$ you take. Change the angle to get another ratio.',
-        ru: 'Тяните синюю точку, чтобы двигаться вдоль склона, а красный угол — чтобы сделать $dx$ больше или меньше. Маленький треугольник со сторонами $dx$ и $dy$ всегда той же формы, что и большой, поэтому $\\dfrac{dy}{dx} = \\dfrac{y}{x}$, где бы вы ни были и какое бы $dx$ ни взяли. Измените угол — получится другое отношение.',
+        en: 'The little triangle with sides $dx$ and $dy$ always has the same shape as the big one, so $\\dfrac{dy}{dx} = \\dfrac{y}{x}$ wherever you are and whatever $dx$ you take. Change the angle to get another ratio.',
+        ru: 'Маленький треугольник со сторонами $dx$ и $dy$ всегда той же формы, что и большой, поэтому $\\dfrac{dy}{dx} = \\dfrac{y}{x}$, где бы вы ни были и какое бы $dx$ ни взяли. Измените угол — получится другое отношение.',
       },
       setup(el, api) {
         let X = 0.7, ang = 30, dxr = 0.16;
@@ -2042,8 +2071,8 @@ Course.lesson({
       figs: ['f5'],
       title: { en: 'The ladder against the wall', ru: 'Лестница у стены' },
       caption: {
-        en: 'The ladder is $181$ inches long. Drag its foot $A$ away from the wall. Each time the foot moves out by $dx = 1$ inch, the top $B$ comes down by $dy$. Near the wall the top hardly moves; far out it drops fast. The small graph shows height against distance.',
-        ru: 'Длина лестницы $181$ дюйм. Отодвигайте её нижний конец $A$ от стены. Каждый раз, когда он отъезжает на $dx = 1$ дюйм, верх $B$ опускается на $dy$. У стены верх почти не движется, а вдали падает быстро. Маленький график показывает высоту в зависимости от расстояния.',
+        en: 'The ladder is $181$ inches long. Each time its foot $A$ moves out from the wall by $dx = 1$ inch, the top $B$ comes down by $dy$. Near the wall the top hardly moves; far out it drops fast. The small graph shows height against distance.',
+        ru: 'Длина лестницы $181$ дюйм. Каждый раз, когда её нижний конец $A$ отъезжает от стены на $dx = 1$ дюйм, верх $B$ опускается на $dy$. У стены верх почти не движется, а вдали падает быстро. Маленький график показывает высоту в зависимости от расстояния.',
       },
       setup(el, api) {
         const Lg = 181;
@@ -2350,7 +2379,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'The rule on a graph', ru: 'Правило на графике' },
-      caption: { en: 'The solid black line joins the point at $x$ to the point at $x + dx$ on the curve $y = x^n$. Its slope is $\\dfrac{dy}{dx}$ for that $dx$. Shrink $dx$ and the black line turns into the dashed tangent, whose slope is $nx^{n-1}$, also for negative and fractional $n$. Drag the blue point along the curve and the red one to change $dx$, or point anywhere on the curve to see the slope there.', ru: 'Сплошная чёрная прямая соединяет на кривой $y = x^n$ точку при $x$ с точкой при $x + dx$. Её наклон и есть $\\dfrac{dy}{dx}$ для этого $dx$. Уменьшайте $dx$ — и чёрная прямая превращается в пунктирную касательную с наклоном $nx^{n-1}$, в том числе при отрицательных и дробных $n$. Тащите синюю точку вдоль кривой, а красную — чтобы менять $dx$; или наведите на любое место кривой, чтобы увидеть наклон там.' },
+      caption: { en: 'The solid black line joins the point at $x$ to the point at $x + dx$ on the curve $y = x^n$. Its slope is $\\dfrac{dy}{dx}$ for that $dx$. Shrink $dx$ and the black line turns into the dashed tangent, whose slope is $nx^{n-1}$, also for negative and fractional $n$. Point anywhere on the curve to see the slope there.', ru: 'Сплошная чёрная прямая соединяет на кривой $y = x^n$ точку при $x$ с точкой при $x + dx$. Её наклон и есть $\\dfrac{dy}{dx}$ для этого $dx$. Уменьшайте $dx$ — и чёрная прямая превращается в пунктирную касательную с наклоном $nx^{n-1}$, в том числе при отрицательных и дробных $n$. Наведите на любое место кривой, чтобы увидеть наклон там.' },
       setup(el, api) {
         let n = 2, x0 = 1, dxs = 0.5;
         const pw = (x, p) => Math.pow(x, p);
@@ -2451,7 +2480,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'An added constant only lifts the curve', ru: 'Прибавленная постоянная только поднимает кривую' },
-      caption: { en: 'The blue curve is $y = x^3 + c$; the dashed grey one is $y = x^3$. Change $c$ and the whole curve slides up or down, but its steepness at every $x$ stays the same: the two red and grey tangents are always parallel. Drag the blue point along the curve.', ru: 'Синяя кривая — это $y = x^3 + c$, серая пунктирная — $y = x^3$. Меняйте $c$: вся кривая сдвигается вверх или вниз, но её крутизна при каждом $x$ остаётся прежней — красная и серая касательные всегда параллельны. Тащите синюю точку вдоль кривой.' },
+      caption: { en: 'The blue curve is $y = x^3 + c$; the dashed grey one is $y = x^3$. Change $c$ and the whole curve slides up or down, but its steepness at every $x$ stays the same: the two red and grey tangents are always parallel.', ru:'Синяя кривая — это $y = x^3 + c$, серая пунктирная — $y = x^3$. Меняйте $c$: вся кривая сдвигается вверх или вниз, но её крутизна при каждом $x$ остаётся прежней — красная и серая касательные всегда параллельны.' },
       setup(el, api) {
         let c = 5, x0 = 1.2;
         const fn = x => x * x * x;
@@ -2492,7 +2521,7 @@ Course.lesson({
       type: 'widget',
       figs: ['f6'],
       title: { en: '$y = ax^2$ and the curve of its slopes', ru: '$y = ax^2$ и кривая её наклонов' },
-      caption: { en: 'Above, Thompson\'s curve $y = 7x^2$ (Fig. 6); below, the derived curve $\\dfrac{dy}{dx} = 14x$ (Fig. 6a). The dots are the values of his table. Move the pointer across the figure, or drag the blue point: the red height below is always the slope of the red tangent above. Left of the origin the curve runs downhill and the height goes negative. Change $a$ and both curves are multiplied by the same number.', ru: 'Вверху — кривая Томпсона $y = 7x^2$ (рис. 6), внизу — производная кривая $\\dfrac{dy}{dx} = 14x$ (рис. 6a). Точки — значения из его таблицы. Ведите указатель по рисунку или тащите синюю точку: красная высота внизу всегда равна наклону красной касательной вверху. Левее начала координат кривая идёт под гору, и высота становится отрицательной. Измените $a$ — и обе кривые умножатся на одно и то же число.' },
+      caption: { en: 'Above, Thompson\'s curve $y = 7x^2$ (Fig. 6); below, the derived curve $\\dfrac{dy}{dx} = 14x$ (Fig. 6a). The dots are the values of his table. The red height below is always the slope of the red tangent above. Left of the origin the curve runs downhill and the height goes negative. Change $a$ and both curves are multiplied by the same number.', ru: 'Вверху — кривая Томпсона $y = 7x^2$ (рис. 6), внизу — производная кривая $\\dfrac{dy}{dx} = 14x$ (рис. 6a). Точки — значения из его таблицы. Красная высота внизу всегда равна наклону красной касательной вверху. Левее начала координат кривая идёт под гору, и высота становится отрицательной. Измените $a$ — и обе кривые умножатся на одно и то же число.' },
       setup(el, api) {
         let a = 7, x0 = 2;
         const f = api.fig(el, (g, W, H, f) => {
@@ -2668,7 +2697,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'The growth of a sum is the sum of the growths', ru: 'Прирост суммы — это сумма приростов' },
-      caption: { en: 'The thin blue curve is $u$, the dashed one $v$, the thick one $y = u + v$. Step from $x$ to $x + dx$: $u$ rises by $du$ (dark red), $v$ by $dv$ (light red), and the rise $dy$ of the sum is exactly the two stacked one on top of the other. Drag the blue point; point at a red piece to see where it comes from.', ru: 'Тонкая синяя кривая — это $u$, пунктирная — $v$, толстая — $y = u + v$. Шагните от $x$ к $x + dx$: $u$ поднимется на $du$ (тёмно-красный), $v$ — на $dv$ (светло-красный), а подъём суммы $dy$ — это ровно оба куска, поставленные друг на друга. Тащите синюю точку; наведите на красный кусок, чтобы увидеть, откуда он взялся.' },
+      caption: { en: 'The thin blue curve is $u$, the dashed one $v$, the thick one $y = u + v$. Step from $x$ to $x + dx$: $u$ rises by $du$ (dark red), $v$ by $dv$ (light red), and the rise $dy$ of the sum is exactly the two stacked one on top of the other. Point at a red piece to see where it comes from.', ru: 'Тонкая синяя кривая — это $u$, пунктирная — $v$, толстая — $y = u + v$. Шагните от $x$ к $x + dx$: $u$ поднимется на $du$ (тёмно-красный), $v$ — на $dv$ (светло-красный), а подъём суммы $dy$ — это ровно оба куска, поставленные друг на друга. Наведите на красный кусок, чтобы увидеть, откуда он взялся.' },
       setup(el, api) {
         let x0 = 1.6, dx = 0.5;
         const u = x => 0.3 * x * x + 0.4, v = x => 0.1 * x * x * x + 0.6, y = x => u(x) + v(x);
@@ -2717,7 +2746,7 @@ Course.lesson({
       type: 'widget',
       colors: false,
       title: { en: 'The product as a rectangle', ru: 'Произведение как прямоугольник' },
-      caption: { en: 'Picture $y = u \\cdot v$ as a rectangle with sides $u$ and $v$. When the sides grow by $du$ and $dv$, the area gains two strips, $u \\cdot dv$ and $v \\cdot du$ (red), and a little corner $du \\cdot dv$ (grey). Drag the blue corner to change $u$ and $v$, the red one to change $du$ and $dv$, and point at a piece to see its size. Make $du$ and $dv$ small and the corner is not worth counting: $dy = u\\cdot dv + v \\cdot du$.', ru: 'Представьте $y = u \\cdot v$ как прямоугольник со сторонами $u$ и $v$. Когда стороны вырастают на $du$ и $dv$, площадь получает две полосы, $u \\cdot dv$ и $v \\cdot du$ (красные), и маленький прямоугольник $du \\cdot dv$ (серый). Тащите синий угол, чтобы менять $u$ и $v$, красный — чтобы менять $du$ и $dv$; наведите на кусок, чтобы увидеть его размер. Сделайте $du$ и $dv$ маленькими — и этот прямоугольник не стоит считать: $dy = u\\cdot dv + v \\cdot du$.' },
+      caption: { en: 'Picture $y = u \\cdot v$ as a rectangle with sides $u$ and $v$. When the sides grow by $du$ and $dv$, the area gains two strips, $u \\cdot dv$ and $v \\cdot du$ (red), and a little corner $du \\cdot dv$ (grey). Point at a piece to see its size. Make $du$ and $dv$ small and the corner is not worth counting: $dy = u\\cdot dv + v \\cdot du$.', ru: 'Представьте $y = u \\cdot v$ как прямоугольник со сторонами $u$ и $v$. Когда стороны вырастают на $du$ и $dv$, площадь получает две полосы, $u \\cdot dv$ и $v \\cdot du$ (красные), и маленький прямоугольник $du \\cdot dv$ (серый). Наведите на кусок, чтобы увидеть его размер. Сделайте $du$ и $dv$ маленькими — и этот прямоугольник не стоит считать: $dy = u\\cdot dv + v \\cdot du$.' },
       setup(el, api) {
         let U = 2.2, V = 1.5, dU = 0.5, dV = 0.4;
         const f = api.fig(el, (g, W, H, f) => {
@@ -2799,7 +2828,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'The quotient rule draws the slope', ru: 'Правило частного рисует наклон' },
-      caption: { en: 'Above, a quotient $y = \\dfrac{u}{v}$; below, the curve of what the quotient rule gives. Move the pointer across the figure or drag the blue point: the red tangent above and the red height below always tell the same number. Pick another quotient from this chapter.', ru: 'Вверху — частное $y = \\dfrac{u}{v}$, внизу — кривая того, что даёт правило частного. Ведите указатель по рисунку или тащите синюю точку: красная касательная вверху и красная высота внизу всегда показывают одно и то же число. Выберите другое частное из этой главы.' },
+      caption: { en: 'Above, a quotient $y = \\dfrac{u}{v}$; below, the curve of what the quotient rule gives. The red tangent above and the red height below always tell the same number. Pick another quotient from this chapter.', ru: 'Вверху — частное $y = \\dfrac{u}{v}$, внизу — кривая того, что даёт правило частного. Красная касательная вверху и красная высота внизу всегда показывают одно и то же число. Выберите другое частное из этой главы.' },
       setup(el, api) {
         const fns = {
           a: { tex: 'y = \\dfrac{x^2}{x^2 + 1}', y: x => x * x / (x * x + 1), d: x => 2 * x / Math.pow(x * x + 1, 2), dt: '\\dfrac{2x}{(x^2+1)^2}', ry: [-0.3, 1.3], rd: [-0.8, 0.8] },
@@ -2960,7 +2989,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'Each graph is the slope of the one above', ru: 'Каждый график — наклон графика над ним' },
-      caption: { en: 'Thompson\'s examples drawn one under another: $f$, then $f\'$, $f\'\'$ and $f\'\'\'$. Point at any $x$ (or drag the blue point): the red tangent on each curve has a slope equal to the height of the red dot on the curve below. Where a curve is at its top or bottom, the one below crosses zero.', ru: 'Примеры Томпсона, нарисованные один под другим: $f$, затем $f\'$, $f\'\'$ и $f\'\'\'$. Наведите на любое $x$ (или тащите синюю точку): наклон красной касательной на каждой кривой равен высоте красной точки на кривой под ней. Где кривая достигает вершины или дна, кривая под ней пересекает ноль.' },
+      caption: { en: 'Thompson\'s examples drawn one under another: $f$, then $f\'$, $f\'\'$ and $f\'\'\'$. The red tangent on each curve has a slope equal to the height of the red dot on the curve below. Where a curve is at its top or bottom, the one below crosses zero.', ru: 'Примеры Томпсона, нарисованные один под другим: $f$, затем $f\'$, $f\'\'$ и $f\'\'\'$. Наклон красной касательной на каждой кривой равен высоте красной точки на кривой под ней. Где кривая достигает вершины или дна, кривая под ней пересекает ноль.' },
       setup(el, api) {
         const sets = {
           p5: { x: [-1.5, 1.5], x0: 0.9, fs: [x => x ** 5, x => 5 * x ** 4, x => 20 * x ** 3, x => 60 * x * x], tex: ['x^5', '5x^4', '20x^3', '60x^2'] },
@@ -3186,7 +3215,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'Thompson\'s five bodies', ru: 'Пять тел Томпсона' },
-      caption: { en: 'On the track at the top the body moves along its line, with the point $O$ marked; the red arrow is its velocity. Below are the distance $x$, the velocity $v = \\dot{x}$ and the acceleration $a = \\ddot{x}$ against time. Drag the blue point or point at any moment: the red tangent on each curve has the slope given by the red dot on the curve below. Pick an example and watch where $v$ crosses zero: there the body stops and turns back.', ru: 'Вверху — путь, по которому движется тело, с отмеченной точкой $O$; красная стрелка — его скорость. Ниже — расстояние $x$, скорость $v = \\dot{x}$ и ускорение $a = \\ddot{x}$ в зависимости от времени. Тащите синюю точку или наведите на любой момент: наклон красной касательной на каждой кривой равен высоте красной точки на кривой под ней. Выберите пример и следите, где $v$ пересекает ноль: там тело останавливается и поворачивает назад.' },
+      caption: { en: 'On the track at the top the body moves along its line, with the point $O$ marked; the red arrow is its velocity. Below are the distance $x$, the velocity $v = \\dot{x}$ and the acceleration $a = \\ddot{x}$ against time. The red tangent on each curve has the slope given by the red dot on the curve below. Pick an example and watch where $v$ crosses zero: there the body stops and turns back.', ru: 'Вверху — путь, по которому движется тело, с отмеченной точкой $O$; красная стрелка — его скорость. Ниже — расстояние $x$, скорость $v = \\dot{x}$ и ускорение $a = \\ddot{x}$ в зависимости от времени. Наклон красной касательной на каждой кривой равен высоте красной точки на кривой под ней. Выберите пример и следите, где $v$ пересекает ноль: там тело останавливается и поворачивает назад.' },
       setup(el, api) {
         const exs = {
           1: { x: t => 0.2 * t * t + 10.4, v: t => 0.4 * t, a: () => 0.4, t: [0, 12], t0: 5, tex: 'x = 0.2t^2 + 10.4' },
@@ -3488,7 +3517,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'The tangent the dodge predicts', ru: 'Касательная, которую предсказывает уловка' },
-      caption: { en: 'Pick one of the chapter\'s curves with the switch in the corner and drag the point along it. The red line is drawn with the slope the dodge gives, $\\dfrac{dy}{du} \\times \\dfrac{du}{dx}$, worked out from the two easy pieces. Wherever you put the point, the line just touches the curve.', ru: 'Выберите одну из кривых этой главы переключателем в углу и тащите точку вдоль неё. Красная прямая проведена с наклоном, который даёт уловка, $\\dfrac{dy}{du} \\times \\dfrac{du}{dx}$, вычисленным из двух простых частей. Куда ни поставьте точку, прямая лишь касается кривой.' },
+      caption: { en: 'The red line is drawn with the slope the dodge gives, $\\dfrac{dy}{du} \\times \\dfrac{du}{dx}$, worked out from the two easy pieces. Wherever you put the point, the line just touches the curve.', ru: 'Красная прямая проведена с наклоном, который даёт уловка, $\\dfrac{dy}{du} \\times \\dfrac{du}{dx}$, вычисленным из двух простых частей. Куда ни поставьте точку, прямая лишь касается кривой.' },
       setup(el, api) {
         const curves = {
           intro: { x: [-2, 2], y: [-0.5, 12], u: t => t * t + 1, y_: u => Math.pow(u, 1.5), dydu: u => 1.5 * Math.sqrt(u), dudx: t => 2 * t,
@@ -3620,7 +3649,7 @@ Course.lesson({
     {
       type: 'widget', figs: ['f7', 'f8', 'f9', 'f10', 'f11'],
       title: { en: 'The slope at $Q$', ru: 'Наклон в точке $Q$' },
-      caption: { en: 'The solid black line goes through $Q$ and $T$ on the curve; its slope is $\\dfrac{dy}{dx}$ for this step $dx$. Shrink $dx$ (or drag $T$ towards $Q$) and the black line settles on the dashed tangent at $Q$. Drag $Q$ along the curve: where the curve climbs at $45°$, $dy = dx$; steeper, $\\dfrac{dy}{dx}$ is more than $1$; gentler, a fraction; going down, negative. Both axes have the same scale, so the angles are true.', ru: 'Сплошная чёрная прямая проходит через точки $Q$ и $T$ кривой; её наклон — это $\\dfrac{dy}{dx}$ для данного шага $dx$. Уменьшайте $dx$ (или тащите $T$ к $Q$) — и чёрная прямая ложится на пунктирную касательную в $Q$. Тащите $Q$ вдоль кривой: где кривая поднимается под $45°$, там $dy = dx$; круче — $\\dfrac{dy}{dx}$ больше $1$; положе — дробь; вниз — отрицательно. Масштаб по обеим осям одинаковый, так что углы настоящие.' },
+      caption: { en: 'The solid black line goes through $Q$ and $T$ on the curve; its slope is $\\dfrac{dy}{dx}$ for this step $dx$. Shrink $dx$ and the black line settles on the dashed tangent at $Q$. Where the curve climbs at $45°$, $dy = dx$; steeper, $\\dfrac{dy}{dx}$ is more than $1$; gentler, a fraction; going down, negative. Both axes have the same scale, so the angles are true.', ru: 'Сплошная чёрная прямая проходит через точки $Q$ и $T$ кривой; её наклон — это $\\dfrac{dy}{dx}$ для данного шага $dx$. Уменьшайте $dx$ — и чёрная прямая ложится на пунктирную касательную в $Q$. Где кривая поднимается под $45°$, там $dy = dx$; круче — $\\dfrac{dy}{dx}$ больше $1$; положе — дробь; вниз — отрицательно. Масштаб по обеим осям одинаковый, так что углы настоящие.' },
       setup(el, api) {
         const A = 1.5, K = 1.33, PH = 1.6, Y0 = 1.8;
         const fn = x => Y0 + A * Math.sin(K * x - PH), dfn = x => A * K * Math.cos(K * x - PH);
@@ -3681,7 +3710,7 @@ Course.lesson({
     {
       type: 'widget', figs: ['f13', 'f14', 'f15', 'f16', 'f17', 'f18'],
       title: { en: 'A curve and its slope', ru: 'Кривая и её наклон' },
-      caption: { en: 'Choose one of Thompson\'s curves with the switch in the corner. Move the pointer along it (or drag the point): the red line is the tangent there, and the graph underneath plots its slope $\\dfrac{dy}{dx}$ as a height. Where the curve is level, the lower graph crosses zero: a trough gives a minimum of $y$, a summit a maximum. On the last curve the slope runs off to infinity at the nose, where the curve stands upright.', ru: 'Выберите одну из кривых Томпсона переключателем в углу. Ведите указатель вдоль неё (или тащите точку): красная прямая — касательная в этом месте, а нижний график откладывает её наклон $\\dfrac{dy}{dx}$ в виде высоты. Где кривая горизонтальна, нижний график пересекает ноль: впадина даёт минимум $y$, вершина — максимум. На последней кривой наклон уходит в бесконечность на «носу», где кривая встаёт отвесно.' },
+      caption: { en: 'The red line is the tangent to the curve at the point, and the graph underneath plots its slope $\\dfrac{dy}{dx}$ as a height. Where the curve is level, the lower graph crosses zero: a trough gives a minimum of $y$, a summit a maximum. On the last curve the slope runs off to infinity at the nose, where the curve stands upright.', ru: 'Красная прямая — касательная к кривой в точке, а нижний график откладывает её наклон $\\dfrac{dy}{dx}$ в виде высоты. Где кривая горизонтальна, нижний график пересекает ноль: впадина даёт минимум $y$, вершина — максимум. На последней кривой наклон уходит в бесконечность на «носу», где кривая встаёт отвесно.' },
       setup(el, api) {
         const fx = (f, d) => ({ X: t => 0.2 + 3.6 * t, Y: t => f(0.2 + 3.6 * t), M: t => d(0.2 + 3.6 * t), byX: true });
         const shapes = {
@@ -3799,7 +3828,7 @@ Course.lesson({
     {
       type: 'widget', figs: ['f19', 'f20', 'f21'],
       title: { en: 'The straight line $y = ax + b$', ru: 'Прямая $y = ax + b$' },
-      caption: { en: 'Drag the blue point to change $b$, where the line crosses the $y$-axis, and the red one to change the slope $a$. Move the pointer along the line: the little step triangle is the same everywhere, because a straight line has one slope, $\\dfrac{dy}{dx} = a$. With $a = \\frac{1}{3}$ it rises $1$ in $3$, as in Figure 21. Equal scales, so $a = 1$ really is $45°$.', ru: 'Тащите синюю точку, чтобы менять $b$ — место, где прямая пересекает ось $y$, а красную — чтобы менять наклон $a$. Ведите указатель вдоль прямой: маленький треугольник шагов везде один и тот же, потому что у прямой один наклон, $\\dfrac{dy}{dx} = a$. При $a = \\frac{1}{3}$ она поднимается на $1$ на каждые $3$, как на рис. 21. Масштабы одинаковые, так что $a = 1$ — это действительно $45°$.' },
+      caption: { en: 'The blue point sets $b$, where the line crosses the $y$-axis; the red one sets the slope $a$. The little step triangle is the same everywhere, because a straight line has one slope, $\\dfrac{dy}{dx} = a$. With $a = \\frac{1}{3}$ it rises $1$ in $3$, as in Figure 21. Equal scales, so $a = 1$ really is $45°$.', ru: 'Синяя точка задаёт $b$ — место, где прямая пересекает ось $y$, красная — наклон $a$. Маленький треугольник шагов везде один и тот же, потому что у прямой один наклон, $\\dfrac{dy}{dx} = a$. При $a = \\frac{1}{3}$ она поднимается на $1$ на каждые $3$, как на рис. 21. Масштабы одинаковые, так что $a = 1$ — это действительно $45°$.' },
       setup(el, api) {
         let a = 1 / 3, b = 1, xt = 0.8;
         const f = api.fig(el, (g, W, H, f) => {
@@ -3854,7 +3883,7 @@ Course.lesson({
     {
       type: 'widget', figs: ['f22', 'f23', 'f24'],
       title: { en: '$y = ax^2 + b$ and its slope $\\dfrac{dy}{dx} = 2ax$', ru: '$y = ax^2 + b$ и его наклон $\\dfrac{dy}{dx} = 2ax$' },
-      caption: { en: 'The upper graph is the curve, the lower one its slope; the dots are the values in Thompson\'s table, for $a = \\frac{1}{4}$, $b = 3$. Move the pointer across: the red step on the tangent is drawn with $dx = 1$, so its height is $\\dfrac{dy}{dx}$, and that is exactly the height of the red bar below. Left of the $y$-axis the slope is negative; at $x = 0$ the curve is level.', ru: 'Верхний график — сама кривая, нижний — её наклон; точки — значения из таблицы Томпсона при $a = \\frac{1}{4}$, $b = 3$. Ведите указатель поперёк: красный шаг на касательной взят с $dx = 1$, поэтому его высота равна $\\dfrac{dy}{dx}$ — ровно высоте красного столбика внизу. Левее оси $y$ наклон отрицательный; при $x = 0$ кривая горизонтальна.' },
+      caption: { en: 'The upper graph is the curve, the lower one its slope; the dots are the values in Thompson\'s table, for $a = \\frac{1}{4}$, $b = 3$. The red step on the tangent is drawn with $dx = 1$, so its height is $\\dfrac{dy}{dx}$, and that is exactly the height of the red bar below. Left of the $y$-axis the slope is negative; at $x = 0$ the curve is level.', ru: 'Верхний график — сама кривая, нижний — её наклон; точки — значения из таблицы Томпсона при $a = \\frac{1}{4}$, $b = 3$. Красный шаг на касательной взят с $dx = 1$, поэтому его высота равна $\\dfrac{dy}{dx}$ — ровно высоте красного столбика внизу. Левее оси $y$ наклон отрицательный; при $x = 0$ кривая горизонтальна.' },
       setup(el, api) {
         let a = 0.25, b = 3, xc = 3;
         const xr = [-3.4, 5.6];
@@ -3987,8 +4016,8 @@ Course.lesson({
       figs: ['f26', 'f27'],
       title: { en: 'Try, try, try again', ru: 'Пробуй, пробуй и пробуй снова' },
       caption: {
-        en: 'The black dots are the values from Thompson\'s tables. Drag the blue point along the curve to try other values of $x$. Then zoom in on the bottom (or the top): the curve is so flat there that trying values tells you almost nothing about exactly where the lowest point is.',
-        ru: 'Чёрные точки — значения из таблиц Томпсона. Тащите синюю точку вдоль кривой, чтобы пробовать другие значения $x$. Потом приблизьте дно (или вершину): кривая там настолько пологая, что перебор значений почти ничего не говорит о том, где именно самая низкая точка.',
+        en: 'The black dots are the values from Thompson\'s tables. Zoom in on the bottom (or the top): the curve is so flat there that trying values tells you almost nothing about exactly where the lowest point is.',
+        ru: 'Чёрные точки — значения из таблиц Томпсона. Приблизьте дно (или вершину): кривая там настолько пологая, что перебор значений почти ничего не говорит о том, где именно самая низкая точка.',
       },
       setup(el, api) {
         const C = [
@@ -4042,8 +4071,8 @@ Course.lesson({
       figs: ['f14', 'f15', 'f24'],
       title: { en: 'Flat at the bottom, flat at the top', ru: 'Горизонтально на дне и на вершине' },
       caption: {
-        en: 'Above, the curve; below, its slope $\\dfrac{dy}{dx}$ plotted against the same $x$, as Thompson did in Chapter X. Drag the blue point. Wherever the curve reaches its lowest or highest point, the slope line crosses zero, exactly underneath.',
-        ru: 'Сверху — кривая, снизу — её наклон $\\dfrac{dy}{dx}$ при тех же $x$, как Томпсон строил в главе X. Тащите синюю точку. Там, где кривая доходит до самой низкой или самой высокой точки, линия наклона пересекает нуль — ровно под ней.',
+        en: 'Above, the curve; below, its slope $\\dfrac{dy}{dx}$ plotted against the same $x$, as Thompson did in Chapter X. Wherever the curve reaches its lowest or highest point, the slope line crosses zero, exactly underneath.',
+        ru: 'Сверху — кривая, снизу — её наклон $\\dfrac{dy}{dx}$ при тех же $x$, как Томпсон строил в главе X. Там, где кривая доходит до самой низкой или самой высокой точки, линия наклона пересекает нуль — ровно под ней.',
       },
       setup(el, api) {
         const S = [
@@ -4159,8 +4188,8 @@ Course.lesson({
       figs: ['f29'],
       title: { en: 'The circle\'s top and bottom', ru: 'Верх и низ окружности' },
       caption: {
-        en: 'Drag the centre $C$ to any point $(a, b)$, and drag the red point round the circle. The black line is the tangent; its slope is $\\dfrac{a-x}{y-b}$, which is Thompson\'s $\\dfrac{a-x}{\\sqrt{r^2-(x-a)^2}}$ on the upper half. It is zero only when $x = a$: at the top, $y = b + r$, and at the bottom, $y = b - r$.',
-        ru: 'Перетащите центр $C$ в любую точку $(a, b)$ и ведите красную точку по окружности. Чёрная прямая — касательная; её наклон равен $\\dfrac{a-x}{y-b}$, что на верхней половине и есть $\\dfrac{a-x}{\\sqrt{r^2-(x-a)^2}}$ Томпсона. Он обращается в нуль только при $x = a$: наверху, где $y = b + r$, и внизу, где $y = b - r$.',
+        en: 'The centre $C$ is the point $(a, b)$. The black line is the tangent at the red point; its slope is $\\dfrac{a-x}{y-b}$, which is Thompson\'s $\\dfrac{a-x}{\\sqrt{r^2-(x-a)^2}}$ on the upper half. It is zero only when $x = a$: at the top, $y = b + r$, and at the bottom, $y = b - r$.',
+        ru: 'Центр $C$ — это точка $(a, b)$. Чёрная прямая — касательная в красной точке; её наклон равен $\\dfrac{a-x}{y-b}$, что на верхней половине и есть $\\dfrac{a-x}{\\sqrt{r^2-(x-a)^2}}$ Томпсона. Он обращается в нуль только при $x = a$: наверху, где $y = b + r$, и внизу, где $y = b - r$.',
       },
       setup(el, api) {
         let a = 4, b = 3.4, r = 2.2, th = 2.4;
@@ -4217,8 +4246,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'The largest rectangle in a circle', ru: 'Наибольший прямоугольник в круге' },
       caption: {
-        en: 'Drag the red corner round the circle of radius $R = 1$. One side is $x$, the other $\\sqrt{4R^2 - x^2}$, because the diagonal is always a diameter. The small graph shows the area $S = x\\sqrt{4R^2 - x^2}$; it is greatest when $x = R\\sqrt{2} = 1.414$, and the rectangle is then a square.',
-        ru: 'Ведите красный угол по окружности радиуса $R = 1$. Одна сторона равна $x$, другая — $\\sqrt{4R^2 - x^2}$, потому что диагональ всегда диаметр. Маленький график показывает площадь $S = x\\sqrt{4R^2 - x^2}$; она наибольшая при $x = R\\sqrt{2} = 1.414$, и прямоугольник тогда становится квадратом.',
+        en: 'The red corner lies on a circle of radius $R = 1$. One side is $x$, the other $\\sqrt{4R^2 - x^2}$, because the diagonal is always a diameter. The small graph shows the area $S = x\\sqrt{4R^2 - x^2}$; it is greatest when $x = R\\sqrt{2} = 1.414$, and the rectangle is then a square.',
+        ru: 'Красный угол лежит на окружности радиуса $R = 1$. Одна сторона равна $x$, другая — $\\sqrt{4R^2 - x^2}$, потому что диагональ всегда диаметр. Маленький график показывает площадь $S = x\\sqrt{4R^2 - x^2}$; она наибольшая при $x = R\\sqrt{2} = 1.414$, и прямоугольник тогда становится квадратом.',
       },
       setup(el, api) {
         let x = 0.9;
@@ -4476,8 +4505,8 @@ Course.lesson({
       figs: ['f34', 'f35'],
       title: { en: 'How the slope turns at $M$', ru: 'Как поворачивает наклон в точке $M$' },
       caption: {
-        en: 'The grey arrows show the slope at equal steps along the curve. Drag the red point through $M$. At a minimum the arrow turns from pointing down to pointing up: the slope grows, so $\\dfrac{d^2y}{dx^2}$ is positive. At a maximum it turns from up to down, and $\\dfrac{d^2y}{dx^2}$ is negative.',
-        ru: 'Серые стрелки показывают наклон через равные шаги вдоль кривой. Проведите красную точку через $M$. В минимуме стрелка поворачивает с направления вниз на направление вверх: наклон растёт, и $\\dfrac{d^2y}{dx^2}$ положительно. В максимуме она поворачивает сверху вниз, и $\\dfrac{d^2y}{dx^2}$ отрицательно.',
+        en: 'The grey arrows show the slope at equal steps along the curve. At a minimum such as $M$ the arrow turns from pointing down to pointing up: the slope grows, so $\\dfrac{d^2y}{dx^2}$ is positive. At a maximum it turns from up to down, and $\\dfrac{d^2y}{dx^2}$ is negative.',
+        ru: 'Серые стрелки показывают наклон через равные шаги вдоль кривой. В минимуме, таком как $M$, стрелка поворачивает с направления вниз на направление вверх: наклон растёт, и $\\dfrac{d^2y}{dx^2}$ положительно. В максимуме она поворачивает сверху вниз, и $\\dfrac{d^2y}{dx^2}$ отрицательно.',
       },
       setup(el, api) {
         const F = [
@@ -4602,8 +4631,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'The cheapest way to run a lamp', ru: 'Самый дешёвый режим лампы' },
       caption: {
-        en: 'Cost per lamp per hour, in pence, for Thompson\'s numbers. Run the lamp more economically (smaller $E$) and it burns out sooner, so renewals cost more (grey, falling); run it less economically and the energy bill grows (grey, rising). The blue total has its lowest point where the two slopes cancel. Drag the red point; change $n$ to see the best $E$ move.',
-        ru: 'Стоимость одной лампы в час, в пенсах, по числам Томпсона. Чем экономичнее режим (меньше $E$), тем скорее лампа перегорает и тем дороже замены (серая, падает); чем расточительнее, тем больше счёт за энергию (серая, растёт). Синяя сумма имеет низшую точку там, где два наклона гасят друг друга. Тащите красную точку; меняйте $n$, чтобы увидеть, как сдвигается лучшее $E$.',
+        en: 'Cost per lamp per hour, in pence, for Thompson\'s numbers. Run the lamp more economically (smaller $E$) and it burns out sooner, so renewals cost more (grey, falling); run it less economically and the energy bill grows (grey, rising). The blue total has its lowest point where the two slopes cancel. Change $n$ and the best $E$ moves.',
+        ru: 'Стоимость одной лампы в час, в пенсах, по числам Томпсона. Чем экономичнее режим (меньше $E$), тем скорее лампа перегорает и тем дороже замены (серая, падает); чем расточительнее, тем больше счёт за энергию (серая, растёт). Синяя сумма имеет низшую точку там, где два наклона гасят друг друга. Меняйте $n$ — и лучшее $E$ сдвигается.',
       },
       setup(el, api) {
         let n = 3.6, E = 4;
@@ -4708,8 +4737,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'Finding $A$ and $B$ by putting $x = \\pm 1$', ru: 'Находим $A$ и $B$, полагая $x = \\pm 1$' },
       caption: {
-        en: 'The blue line is $3x + 1$, the red one is $A(x-1) + B(x+1)$. Drag the red points up and down. Moving the point at $x = 1$ changes only $B$ and swings the red line about the point at $x = -1$, where $B(x+1)$ is zero; the point at $x = -1$ changes only $A$. So each point can be set on its own: match both and the lines coincide for every $x$.',
-        ru: 'Синяя прямая — это $3x + 1$, красная — $A(x-1) + B(x+1)$. Тяните красные точки вверх и вниз. Точка при $x = 1$ меняет только $B$ и поворачивает красную прямую вокруг точки при $x = -1$, где $B(x+1)$ равно нулю; точка при $x = -1$ меняет только $A$. Поэтому каждую точку можно поставить отдельно: совместите обе — и прямые совпадут при всех $x$.',
+        en: 'The blue line is $3x + 1$, the red one is $A(x-1) + B(x+1)$. The red point at $x = 1$ changes only $B$ and swings the red line about the point at $x = -1$, where $B(x+1)$ is zero; the point at $x = -1$ changes only $A$. So each point can be set on its own: match both and the lines coincide for every $x$.',
+        ru: 'Синяя прямая — это $3x + 1$, красная — $A(x-1) + B(x+1)$. Красная точка при $x = 1$ меняет только $B$ и поворачивает красную прямую вокруг точки при $x = -1$, где $B(x+1)$ равно нулю; точка при $x = -1$ меняет только $A$. Поэтому каждую точку можно поставить отдельно: совместите обе — и прямые совпадут при всех $x$.',
       },
       setup(el, api) {
         let A = -0.5, B = 1;
@@ -4756,8 +4785,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'The pieces add up to the whole', ru: 'Кусочки складываются в целое' },
       caption: {
-        en: 'The blue curve is the given fraction, the grey curves are its partial fractions. The red bars stand one on another at the blue point: their heights are the values of the pieces, and together they reach the blue curve, for every $x$. Drag the blue point along, or point at a grey curve to pick out that piece.',
-        ru: 'Синяя кривая — данная дробь, серые — её простейшие дроби. Красные столбики поставлены друг на друга под синей точкой: их высоты — значения кусочков, и вместе они достают ровно до синей кривой, при любом $x$. Тащите синюю точку или наведите на серую кривую, чтобы выделить этот кусочек.',
+        en: 'The blue curve is the given fraction, the grey curves are its partial fractions. The red bars stand one on another at the blue point: their heights are the values of the pieces, and together they reach the blue curve, for every $x$. Point at a grey curve to pick out that piece.',
+        ru: 'Синяя кривая — данная дробь, серые — её простейшие дроби. Красные столбики поставлены друг на друга под синей точкой: их высоты — значения кусочков, и вместе они достают ровно до синей кривой, при любом $x$. Наведите на серую кривую, чтобы выделить этот кусочек.',
       },
       setup(el, api) {
         const EX = [
@@ -4871,8 +4900,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'The mirror swaps $dx$ and $dy$', ru: 'Зеркало меняет местами $dx$ и $dy$' },
       caption: {
-        en: 'The blue curve is $y = f(x)$; the paler one is its inverse, the same curve mirrored in the dashed line $y = x$. The little triangle at the blue point has sides $dx$ and $dy$; in the mirror the two sides change places, so the slope there is $\\dfrac{dx}{dy}$, the upside-down of $\\dfrac{dy}{dx}$. Drag the point along the curve.',
-        ru: 'Синяя кривая — $y = f(x)$; бледная — обратная функция, та же кривая, отражённая в пунктирной прямой $y = x$. У маленького треугольника при синей точке стороны $dx$ и $dy$; в зеркале эти стороны меняются местами, так что наклон там равен $\\dfrac{dx}{dy}$ — перевёрнутому $\\dfrac{dy}{dx}$. Тащите точку вдоль кривой.',
+        en: 'The blue curve is $y = f(x)$; the paler one is its inverse, the same curve mirrored in the dashed line $y = x$. The little triangle at the blue point has sides $dx$ and $dy$; in the mirror the two sides change places, so the slope there is $\\dfrac{dx}{dy}$, the upside-down of $\\dfrac{dy}{dx}$.',
+        ru: 'Синяя кривая — $y = f(x)$; бледная — обратная функция, та же кривая, отражённая в пунктирной прямой $y = x$. У маленького треугольника при синей точке стороны $dx$ и $dy$; в зеркале эти стороны меняются местами, так что наклон там равен $\\dfrac{dx}{dy}$ — перевёрнутому $\\dfrac{dy}{dx}$.',
       },
       setup(el, api) {
         const FN = [
@@ -5111,8 +5140,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'The exponential series, term by term', ru: 'Показательный ряд по членам' },
       caption: {
-        en: 'The blue curve is $\\epsilon^x$. The red one is the sum of the first few terms of $1 + x + \\frac{x^2}{2!} + \\frac{x^3}{3!} + \\cdots$. Add terms and the red curve lies down on the blue one over a wider and wider stretch. Drag the point on the axis to compare the two at any $x$.',
-        ru: 'Синяя кривая — это $\\epsilon^x$. Красная — сумма первых нескольких членов ряда $1 + x + \\frac{x^2}{2!} + \\frac{x^3}{3!} + \\cdots$. Добавляйте члены — и красная кривая ложится на синюю на всё более широком участке. Двигайте точку на оси, чтобы сравнить их при любом $x$.',
+        en: 'The blue curve is $\\epsilon^x$. The red one is the sum of the first few terms of $1 + x + \\frac{x^2}{2!} + \\frac{x^3}{3!} + \\cdots$. Add terms and the red curve lies down on the blue one over a wider and wider stretch.',
+        ru: 'Синяя кривая — это $\\epsilon^x$. Красная — сумма первых нескольких членов ряда $1 + x + \\frac{x^2}{2!} + \\frac{x^3}{3!} + \\cdots$. Добавляйте члены — и красная кривая ложится на синюю на всё более широком участке.',
       },
       setup(el, api) {
         let N = 3, x0 = 1;
@@ -5147,8 +5176,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'Slope against height', ru: 'Наклон и высота' },
       caption: {
-        en: 'The curve is $y = a^x$. The blue upright is the height $y$ at the point, the black line is the tangent there, and the red piece of the axis runs from where the tangent meets the axis to the foot of the point. The slope is the height divided by that red piece. Drag the point: for any $a$ the red piece keeps its length, so the slope is always the same multiple of the height. Only for $a = \\epsilon$ is the red piece exactly $1$ long, and the slope equals the height.',
-        ru: 'Кривая — это $y = a^x$. Синий отрезок — высота $y$ в точке, чёрная прямая — касательная в ней, а красный кусок оси идёт от места, где касательная пересекает ось, до основания точки. Наклон равен высоте, делённой на этот красный кусок. Двигайте точку: при любом $a$ красный кусок сохраняет длину, так что наклон всегда составляет одну и ту же долю высоты. Только при $a = \\epsilon$ красный кусок равен ровно $1$, и наклон равен высоте.',
+        en: 'The curve is $y = a^x$. The blue upright is the height $y$ at the point, the black line is the tangent there, and the red piece of the axis runs from where the tangent meets the axis to the foot of the point. The slope is the height divided by that red piece. Wherever the point is, for a given $a$ the red piece keeps its length, so the slope is always the same multiple of the height. Only for $a = \\epsilon$ is the red piece exactly $1$ long, and the slope equals the height.',
+        ru: 'Кривая — это $y = a^x$. Синий отрезок — высота $y$ в точке, чёрная прямая — касательная в ней, а красный кусок оси идёт от места, где касательная пересекает ось, до основания точки. Наклон равен высоте, делённой на этот красный кусок. Где бы ни была точка, при данном $a$ красный кусок сохраняет длину, так что наклон всегда составляет одну и ту же долю высоты. Только при $a = \\epsilon$ красный кусок равен ровно $1$, и наклон равен высоте.',
       },
       setup(el, api) {
         let a = Math.E, x0 = 0.8;
@@ -5212,8 +5241,8 @@ Course.lesson({
       figs: ['f38', 'f39'],
       title: { en: 'One curve, read two ways', ru: 'Одна кривая, прочитанная двояко' },
       caption: {
-        en: 'Drag the point along the curve. Read across, it says $y = \\epsilon^x$; read the other way, $x = \\log_\\epsilon y$. The switch in the corner turns the figure over, putting $y$ along the bottom as in Figure 39. The open circles are the points of Thompson\'s tables; point at one to see its numbers.',
-        ru: 'Двигайте точку вдоль кривой. Если читать в одну сторону, она говорит $y = \\epsilon^x$, если в другую — $x = \\log_\\epsilon y$. Переключатель в углу переворачивает рисунок и кладёт $y$ вдоль нижней оси, как на рис. 39. Кружки — точки из таблиц Томпсона; наведите на любой, чтобы увидеть его числа.',
+        en: 'Read across, the curve says $y = \\epsilon^x$; read the other way, $x = \\log_\\epsilon y$. The switch in the corner turns the figure over, putting $y$ along the bottom as in Figure 39. The open circles are the points of Thompson\'s tables; point at one to see its numbers.',
+        ru: 'Если читать кривую в одну сторону, она говорит $y = \\epsilon^x$, если в другую — $x = \\log_\\epsilon y$. Переключатель в углу переворачивает рисунок и кладёт $y$ вдоль нижней оси, как на рис. 39. Кружки — точки из таблиц Томпсона; наведите на любой, чтобы увидеть его числа.',
       },
       setup(el, api) {
         let flip = false, xv = Math.log(3);
@@ -5408,8 +5437,8 @@ Course.lesson({
       figs: ['f42'],
       title: { en: 'Each ordinate a fixed fraction of the one before', ru: 'Каждая ордината — постоянная доля предыдущей' },
       caption: {
-        en: 'Thompson\'s staircase, with $b = 1$: at each step along $x$ the height is multiplied by the same proper fraction $p$, and the red drops are what is lost on the way. The blue curve $y = b\\epsilon^{-ax}$ with $a = -\\log_\\epsilon p$ passes through every corner. Drag the blue point or move the slider to change $p$; point at a step to see its numbers. The drops shrink as the curve gets lower, because each is the same fraction of the height it falls from.',
-        ru: 'Лестница Томпсона при $b = 1$: на каждом шаге по $x$ высота умножается на одну и ту же правильную дробь $p$, а красные ступеньки — то, что теряется по пути. Синяя кривая $y = b\\epsilon^{-ax}$, где $a = -\\log_\\epsilon p$, проходит через все углы. Тяните синюю точку или двигайте ползунок, чтобы изменить $p$; наведите на ступеньку, чтобы увидеть её числа. Чем ниже кривая, тем меньше ступеньки: каждая — одна и та же доля высоты, с которой она падает.',
+        en: 'Thompson\'s staircase, with $b = 1$: at each step along $x$ the height is multiplied by the same proper fraction $p$, and the red drops are what is lost on the way. The blue curve $y = b\\epsilon^{-ax}$ with $a = -\\log_\\epsilon p$ passes through every corner. Point at a step to see its numbers. The drops shrink as the curve gets lower, because each is the same fraction of the height it falls from.',
+        ru: 'Лестница Томпсона при $b = 1$: на каждом шаге по $x$ высота умножается на одну и ту же правильную дробь $p$, а красные ступеньки — то, что теряется по пути. Синяя кривая $y = b\\epsilon^{-ax}$, где $a = -\\log_\\epsilon p$, проходит через все углы. Наведите на ступеньку, чтобы увидеть её числа. Чем ниже кривая, тем меньше ступеньки: каждая — одна и та же доля высоты, с которой она падает.',
       },
       setup(el, api) {
         let p = 0.75;
@@ -5451,8 +5480,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'The slope is always $-a$ times the height', ru: 'Наклон всегда равен высоте, умноженной на $-a$' },
       caption: {
-        en: 'The blue height is $y$; the red line is the tangent at that point. Wherever you drag the point, the tangent comes down to the axis exactly $T = \\dfrac{1}{a}$ further along (the red stretch), because the slope is $-ay$: height divided by slope is always $\\dfrac{1}{a}$. Point anywhere on the curve to see the same thing there in grey. Change $a$ and every tangent changes together.',
-        ru: 'Синяя высота — это $y$, красная прямая — касательная в этой точке. Куда бы вы ни передвинули точку, касательная спускается к оси ровно на $T = \\dfrac{1}{a}$ дальше (красный отрезок), потому что наклон равен $-ay$: высота, делённая на наклон, всегда равна $\\dfrac{1}{a}$. Наведите на любое место кривой — серым покажется то же самое там. Измените $a$ — и все касательные изменятся вместе.',
+        en: 'The blue height is $y$; the red line is the tangent at that point. Wherever the point is, the tangent comes down to the axis exactly $T = \\dfrac{1}{a}$ further along (the red stretch), because the slope is $-ay$: height divided by slope is always $\\dfrac{1}{a}$. Point anywhere on the curve to see the same thing there in grey. Change $a$ and every tangent changes together.',
+        ru: 'Синяя высота — это $y$, красная прямая — касательная в этой точке. Где бы ни была точка, касательная спускается к оси ровно на $T = \\dfrac{1}{a}$ дальше (красный отрезок), потому что наклон равен $-ay$: высота, делённая на наклон, всегда равна $\\dfrac{1}{a}$. Наведите на любое место кривой — серым покажется то же самое там. Измените $a$ — и все касательные изменятся вместе.',
       },
       setup(el, api) {
         let a = 0.6, x0 = 1.2;
@@ -5510,8 +5539,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'The time-constant: every step of $T$ takes the same fraction', ru: 'Постоянная времени: каждый шаг $T$ отнимает одну и ту же долю' },
       caption: {
-        en: 'Two of Thompson\'s examples: the hot body $72°$ above its surroundings with $T = 20$ minutes, and (switch at the top right) the current $C = 10 - 10\\epsilon^{-t/0.01}$ with $T = 0.01$ second. Drag the red point along, or click anywhere on the graph. Point at a dashed line to read the value after $T$, $2T$, $3T$…: each step of $T$ leaves $\\dfrac{1}{\\epsilon} = 0.368$ of the change still to come. The grey dashed line keeps the starting slope; at that rate the whole change would be over in exactly one time-constant.',
-        ru: 'Два примера Томпсона: горячее тело на $72°$ теплее окружающих предметов при $T = 20$ минутам и (переключатель вверху справа) ток $C = 10 - 10\\epsilon^{-t/0.01}$ при $T = 0.01$ секунды. Тяните красную точку или щёлкните в любом месте графика. Наведите на пунктирную линию, чтобы прочесть значение через $T$, $2T$, $3T$…: каждый шаг $T$ оставляет $\\dfrac{1}{\\epsilon} = 0.368$ от изменения, которое ещё впереди. Серая пунктирная прямая сохраняет начальный наклон: с такой скоростью всё изменение закончилось бы ровно за одну постоянную времени.',
+        en: 'Two of Thompson\'s examples: the hot body $72°$ above its surroundings with $T = 20$ minutes, and (switch at the top right) the current $C = 10 - 10\\epsilon^{-t/0.01}$ with $T = 0.01$ second. Point at a dashed line to read the value after $T$, $2T$, $3T$…: each step of $T$ leaves $\\dfrac{1}{\\epsilon} = 0.368$ of the change still to come. The grey dashed line keeps the starting slope; at that rate the whole change would be over in exactly one time-constant.',
+        ru: 'Два примера Томпсона: горячее тело на $72°$ теплее окружающих предметов при $T = 20$ минутам и (переключатель вверху справа) ток $C = 10 - 10\\epsilon^{-t/0.01}$ при $T = 0.01$ секунды. Наведите на пунктирную линию, чтобы прочесть значение через $T$, $2T$, $3T$…: каждый шаг $T$ оставляет $\\dfrac{1}{\\epsilon} = 0.368$ от изменения, которое ещё впереди. Серая пунктирная прямая сохраняет начальный наклон: с такой скоростью всё изменение закончилось бы ровно за одну постоянную времени.',
       },
       setup(el, api) {
         const modes = {
@@ -5706,8 +5735,8 @@ Course.lesson({
       figs: ['f43'],
       title: { en: 'The sine grows by $dy$ when the angle grows by $d\\theta$', ru: 'Синус прирастает на $dy$, когда угол прирастает на $d\\theta$' },
       caption: {
-        en: 'The circle has radius $1$, so the blue height $y$ is $\\sin\\theta$. Drag the blue point to change $\\theta$ and the red one to change $d\\theta$, the red arc. The sine grows by the red $dy$. The lens on the right magnifies the tip: the little triangle there has the arc $d\\theta$ for its long side and the same shape as the big triangle turned on its side, so $dy = \\cos\\theta\\cdot d\\theta$. Shrink $d\\theta$ and $\\dfrac{dy}{d\\theta}$ settles on $\\cos\\theta$.',
-        ru: 'Радиус круга равен $1$, поэтому синяя высота $y$ — это $\\sin\\theta$. Тяните синюю точку, чтобы менять $\\theta$, а красную — чтобы менять $d\\theta$, красную дугу. Синус прирастает на красное $dy$. Лупа справа увеличивает кончик: маленький треугольник там имеет длинной стороной дугу $d\\theta$ и ту же форму, что большой треугольник, повёрнутый набок, поэтому $dy = \\cos\\theta\\cdot d\\theta$. Уменьшайте $d\\theta$ — и $\\dfrac{dy}{d\\theta}$ останавливается на $\\cos\\theta$.',
+        en: 'The circle has radius $1$, so the blue height $y$ is $\\sin\\theta$. The red arc is $d\\theta$. The sine grows by the red $dy$. The lens on the right magnifies the tip: the little triangle there has the arc $d\\theta$ for its long side and the same shape as the big triangle turned on its side, so $dy = \\cos\\theta\\cdot d\\theta$. Shrink $d\\theta$ and $\\dfrac{dy}{d\\theta}$ settles on $\\cos\\theta$.',
+        ru: 'Радиус круга равен $1$, поэтому синяя высота $y$ — это $\\sin\\theta$. Красная дуга — это $d\\theta$. Синус прирастает на красное $dy$. Лупа справа увеличивает кончик: маленький треугольник там имеет длинной стороной дугу $d\\theta$ и ту же форму, что большой треугольник, повёрнутый набок, поэтому $dy = \\cos\\theta\\cdot d\\theta$. Уменьшайте $d\\theta$ — и $\\dfrac{dy}{d\\theta}$ останавливается на $\\cos\\theta$.',
       },
       setup(el, api) {
         let th = 0.7, dth = 0.3;
@@ -5789,8 +5818,8 @@ Course.lesson({
       figs: ['f44', 'f45'],
       title: { en: 'The slope of one curve drawn as another', ru: 'Наклон одной кривой, нарисованный как другая кривая' },
       caption: {
-        en: 'Drag the blue point along the top curve, or click anywhere. The red line is the tangent there; its slope is the red bar on the lower graph. Run the point along and the lower graph is traced out: the slope of $\\sin\\theta$ is $\\cos\\theta$, Thompson\'s Figures 44 and 45. Choose $\\cos\\theta$ or $\\tan\\theta$ below to see the other two rules. Angles are marked in degrees, but slopes are per radian.',
-        ru: 'Тяните синюю точку вдоль верхней кривой или щёлкните в любом месте. Красная прямая — касательная в этой точке; её наклон — красный столбик на нижнем графике. Проведите точку до конца — и нижний график прочертится сам: наклон $\\sin\\theta$ равен $\\cos\\theta$, это рис. 44 и 45 Томпсона. Выберите ниже $\\cos\\theta$ или $\\tan\\theta$, чтобы увидеть два других правила. Углы отмечены в градусах, но наклоны — на радиан.',
+        en: 'The red line is the tangent at the blue point; its slope is the red bar on the lower graph. As the point runs along, the bar traces out the lower graph: the slope of $\\sin\\theta$ is $\\cos\\theta$, Thompson\'s Figures 44 and 45. Choose $\\cos\\theta$ or $\\tan\\theta$ below to see the other two rules. Angles are marked in degrees, but slopes are per radian.',
+        ru: 'Красная прямая — касательная в синей точке; её наклон — красный столбик на нижнем графике. Пока точка бежит вдоль кривой, столбик прочерчивает нижний график: наклон $\\sin\\theta$ равен $\\cos\\theta$, это рис. 44 и 45 Томпсона. Выберите ниже $\\cos\\theta$ или $\\tan\\theta$, чтобы увидеть два других правила. Углы отмечены в градусах, но наклоны — на радиан.',
       },
       setup(el, api) {
         let fn = 'sin', d = 60;
@@ -5896,8 +5925,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'An angle that grows with time', ru: 'Угол, который растёт со временем' },
       caption: {
-        en: 'A point goes round the circle $n$ times a second, so its angle is $\\theta = 2\\pi nt$ and its height is $y = \\sin 2\\pi nt$, drawn against time on the right. Drag the red point along the curve or click on the graph. The red arrow on the circle and the red tangent on the graph show how fast the height is changing: $\\dfrac{dy}{dt} = 2\\pi n\\cos 2\\pi nt$. Double the frequency and the steepest slope doubles too.',
-        ru: 'Точка обегает круг $n$ раз в секунду, поэтому её угол равен $\\theta = 2\\pi nt$, а высота $y = \\sin 2\\pi nt$ — она нарисована справа в зависимости от времени. Тяните красную точку вдоль кривой или щёлкните по графику. Красная стрелка на круге и красная касательная на графике показывают, как быстро меняется высота: $\\dfrac{dy}{dt} = 2\\pi n\\cos 2\\pi nt$. Удвойте частоту — и наибольший наклон тоже удвоится.',
+        en: 'A point goes round the circle $n$ times a second, so its angle is $\\theta = 2\\pi nt$ and its height is $y = \\sin 2\\pi nt$, drawn against time on the right. The red arrow on the circle and the red tangent on the graph show how fast the height is changing: $\\dfrac{dy}{dt} = 2\\pi n\\cos 2\\pi nt$. Double the frequency and the steepest slope doubles too.',
+        ru: 'Точка обегает круг $n$ раз в секунду, поэтому её угол равен $\\theta = 2\\pi nt$, а высота $y = \\sin 2\\pi nt$ — она нарисована справа в зависимости от времени. Красная стрелка на круге и красная касательная на графике показывают, как быстро меняется высота: $\\dfrac{dy}{dt} = 2\\pi n\\cos 2\\pi nt$. Удвойте частоту — и наибольший наклон тоже удвоится.',
       },
       setup(el, api) {
         let n = 1, t = 0.1;
@@ -6067,8 +6096,8 @@ Course.lesson({
       type: 'widget',
       title: { en: '$y = u \\times v$ as a rectangle', ru: '$y = u \\times v$ как прямоугольник' },
       caption: {
-        en: 'The blue rectangle has sides $u$ and $v$, so its area is $y$. Let only $u$ grow and $y$ gains the red strip $v\\,du$; let only $v$ grow and it gains $u\\,dv$. When both grow, $dy$ is both strips, plus the grey corner $du\\,dv$, which is a small quantity of the second order and is thrown away. Drag the blue corner to change $u$ and $v$, the red one to change $du$ and $dv$, and switch which side grows in the top corner.',
-        ru: 'Синий прямоугольник имеет стороны $u$ и $v$, так что его площадь — это $y$. Пусть растёт только $u$ — и $y$ получает красную полосу $v\\,du$; пусть растёт только $v$ — и он получает $u\\,dv$. Когда растут обе, $dy$ — это обе полосы и ещё серый малый прямоугольник $du\\,dv$, малая величина второго порядка, которую отбрасывают. Тащите синий угол, чтобы менять $u$ и $v$, красный — чтобы менять $du$ и $dv$, а в верхнем углу выбирайте, какая сторона растёт.',
+        en: 'The blue rectangle has sides $u$ and $v$, so its area is $y$. Let only $u$ grow and $y$ gains the red strip $v\\,du$; let only $v$ grow and it gains $u\\,dv$. When both grow, $dy$ is both strips, plus the grey corner $du\\,dv$, which is a small quantity of the second order and is thrown away. The switch in the top corner chooses which side grows.',
+        ru: 'Синий прямоугольник имеет стороны $u$ и $v$, так что его площадь — это $y$. Пусть растёт только $u$ — и $y$ получает красную полосу $v\\,du$; пусть растёт только $v$ — и он получает $u\\,dv$. Когда растут обе, $dy$ — это обе полосы и ещё серый малый прямоугольник $du\\,dv$, малая величина второго порядка, которую отбрасывают. Переключатель в верхнем углу выбирает, какая сторона растёт.',
       },
       setup(el, api) {
         let u = 3, v = 2, du = 0.7, dv = 0.5, mode = 'both';
@@ -6236,8 +6265,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'The string triangle on a map', ru: 'Треугольник из бечёвки на карте' },
       caption: {
-        en: 'A string $30$ long is cut into $x$, $y$ and $30 - x - y$ to make a triangle (drawn in the empty corner). Each point of the map is one choice of $x$ and $y$; the darker the blue, the larger the area $A$. The red lines are the two slices through the blue point: along one only $x$ changes, along the other only $y$. The small graphs below show $A$ along each slice, and the red tangents have slopes $\\dfrac{\\partial A}{\\partial x}$ and $\\dfrac{\\partial A}{\\partial y}$. Drag the point until both tangents lie flat.',
-        ru: 'Бечёвку длиной $30$ режут на куски $x$, $y$ и $30 - x - y$ и складывают из них треугольник (он нарисован в пустом углу). Каждая точка карты — один выбор $x$ и $y$; чем темнее синий, тем больше площадь $A$. Красные прямые — два среза через синюю точку: вдоль одного меняется только $x$, вдоль другого только $y$. Маленькие графики внизу показывают $A$ вдоль каждого среза, а наклоны красных касательных — это $\\dfrac{\\partial A}{\\partial x}$ и $\\dfrac{\\partial A}{\\partial y}$. Тащите точку, пока обе касательные не лягут горизонтально.',
+        en: 'A string $30$ long is cut into $x$, $y$ and $30 - x - y$ to make a triangle (drawn in the empty corner). Each point of the map is one choice of $x$ and $y$; the darker the blue, the larger the area $A$. The red lines are the two slices through the blue point: along one only $x$ changes, along the other only $y$. The small graphs below show $A$ along each slice, and the red tangents have slopes $\\dfrac{\\partial A}{\\partial x}$ and $\\dfrac{\\partial A}{\\partial y}$. Where both tangents lie flat, the area is greatest.',
+        ru: 'Бечёвку длиной $30$ режут на куски $x$, $y$ и $30 - x - y$ и складывают из них треугольник (он нарисован в пустом углу). Каждая точка карты — один выбор $x$ и $y$; чем темнее синий, тем больше площадь $A$. Красные прямые — два среза через синюю точку: вдоль одного меняется только $x$, вдоль другого только $y$. Маленькие графики внизу показывают $A$ вдоль каждого среза, а наклоны красных касательных — это $\\dfrac{\\partial A}{\\partial x}$ и $\\dfrac{\\partial A}{\\partial y}$. Там, где обе касательные лежат горизонтально, площадь наибольшая.',
       },
       setup(el, api) {
         let x0 = 12.5, y0 = 7;
@@ -6445,7 +6474,7 @@ Course.lesson({
     {
       type: 'widget', figs: ['f47', 'f48'],
       title: { en: 'A line rebuilt from its slope', ru: 'Прямая, восстановленная по наклону' },
-      caption: { en: 'Little triangles, each with the same slope $\\dfrac{dy}{dx} = a$, are put end to end. They always make a straight line of slope $a$, but the slope says nothing about where to start: drag the red point up and down the $y$ axis to choose the height $C$. The grey dashed line is the same line started at $O$. Point at a triangle to see its $dx$ and $dy$.', ru: 'Маленькие треугольники, у каждого одинаковый наклон $\\dfrac{dy}{dx} = a$, приставлены друг к другу. Они всегда складываются в прямую с наклоном $a$, но наклон ничего не говорит о том, откуда начать: тащите красную точку вверх и вниз по оси $y$, чтобы выбрать высоту $C$. Серая пунктирная прямая — та же прямая, начатая в $O$. Наведите на треугольник, чтобы увидеть его $dx$ и $dy$.' },
+      caption: { en: 'Little triangles, each with the same slope $\\dfrac{dy}{dx} = a$, are put end to end. They always make a straight line of slope $a$, but the slope says nothing about where to start; the red point on the $y$ axis is that height $C$. The grey dashed line is the same line started at $O$. Point at a triangle to see its $dx$ and $dy$.', ru: 'Маленькие треугольники, у каждого одинаковый наклон $\\dfrac{dy}{dx} = a$, приставлены друг к другу. Они всегда складываются в прямую с наклоном $a$, но наклон ничего не говорит о том, откуда начать; красная точка на оси $y$ — это и есть высота $C$. Серая пунктирная прямая — та же прямая, начатая в $O$. Наведите на треугольник, чтобы увидеть его $dx$ и $dy$.' },
       setup(el, api) {
         let a = 0.5, C = 2, n = 10;
         const f = api.fig(el, (g, W, H, f) => {
@@ -6494,7 +6523,7 @@ Course.lesson({
     {
       type: 'widget', figs: ['f49', 'f50', 'f51'],
       title: { en: 'A curve rebuilt from its slopes', ru: 'Кривая, восстановленная по наклонам' },
-      caption: { en: 'Each triangle has the slope $\\dfrac{dy}{dx} = \\tfrac15 x$ taken at the middle of its base, and the black pieces are fitted corner to corner. Take more, smaller pieces and they hug the blue curve $y = \\tfrac1{10}x^2 + C$ ever closer; their corners lie exactly on it. Drag the red point to change the starting height $C$, and point at a triangle to see its slope.', ru: 'У каждого треугольника наклон $\\dfrac{dy}{dx} = \\tfrac15 x$ взят в середине его основания, а чёрные кусочки приставлены угол к углу. Берите больше кусочков помельче — и они всё теснее прилегают к синей кривой $y = \\tfrac1{10}x^2 + C$; их углы лежат точно на ней. Тащите красную точку, чтобы менять начальную высоту $C$, и наводите на треугольник, чтобы увидеть его наклон.' },
+      caption: { en: 'Each triangle has the slope $\\dfrac{dy}{dx} = \\tfrac15 x$ taken at the middle of its base, and the black pieces are fitted corner to corner. Take more, smaller pieces and they hug the blue curve $y = \\tfrac1{10}x^2 + C$ ever closer; their corners lie exactly on it. The red point is the starting height $C$. Point at a triangle to see its slope.', ru: 'У каждого треугольника наклон $\\dfrac{dy}{dx} = \\tfrac15 x$ взят в середине его основания, а чёрные кусочки приставлены угол к углу. Берите больше кусочков помельче — и они всё теснее прилегают к синей кривой $y = \\tfrac1{10}x^2 + C$; их углы лежат точно на ней. Красная точка — начальная высота $C$. Наведите на треугольник, чтобы увидеть его наклон.' },
       setup(el, api) {
         let n = 5, C = 0.5, smooth = true;
         const Y = x => x * x / 10 + C;
@@ -6628,7 +6657,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'One slope, many curves', ru: 'Один наклон — много кривых' },
-      caption: { en: 'The short grey strokes show the slope $\\dfrac{dy}{dx}$ at each place. Every faint blue curve follows them, and they differ only by an added constant. Drag the red point: the bold curve through it is the one integral that fits, and the point fixes $C$. Point anywhere to see the slope there.', ru: 'Короткие серые штрихи показывают наклон $\\dfrac{dy}{dx}$ в каждом месте. Каждая бледная синяя кривая идёт вдоль них, и отличаются они только прибавленной постоянной. Тащите красную точку: жирная кривая через неё — тот единственный интеграл, который подходит, а точка определяет $C$. Наведите в любое место, чтобы увидеть наклон там.' },
+      caption: { en: 'The short grey strokes show the slope $\\dfrac{dy}{dx}$ at each place. Every faint blue curve follows them, and they differ only by an added constant. The bold curve through the red point is the one integral that fits, and the point fixes $C$. Point anywhere to see the slope there.', ru: 'Короткие серые штрихи показывают наклон $\\dfrac{dy}{dx}$ в каждом месте. Каждая бледная синяя кривая идёт вдоль них, и отличаются они только прибавленной постоянной. Жирная кривая через красную точку — тот единственный интеграл, который подходит, а точка определяет $C$. Наведите в любое место, чтобы увидеть наклон там.' },
       setup(el, api) {
         const fns = {
           sq: { f: x => x * x, F: x => x * x * x / 3, d: 'x^2', i: '\\tfrac13 x^3' },
@@ -6697,7 +6726,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'The missing power, $x^{-1}$', ru: 'Недостающая степень, $x^{-1}$' },
-      caption: { en: 'The blue curve is the power rule\'s integral of $x^n$, that is $\\dfrac{x^{n+1}}{n+1} + C$, with $C$ chosen so that every curve passes through $x = 1$, $y = 0$. The red dashed curve is $\\log_\\epsilon x$. Slide $n$ towards $-1$: the rule would divide by nought there, yet its curves close in on the logarithm, which fills the gap exactly. Point at the figure to compare the two.', ru: 'Синяя кривая — интеграл от $x^n$ по правилу степеней, то есть $\\dfrac{x^{n+1}}{n+1} + C$, где $C$ выбрана так, чтобы каждая кривая проходила через точку $x = 1$, $y = 0$. Красная пунктирная кривая — $\\log_\\epsilon x$. Двигайте $n$ к $-1$: там правило делило бы на нуль, но его кривые сходятся к логарифму, который как раз и заполняет пробел. Наведите на рисунок, чтобы сравнить их.' },
+      caption: { en: 'The blue curve is the power rule\'s integral of $x^n$, that is $\\dfrac{x^{n+1}}{n+1} + C$, with $C$ chosen so that every curve passes through $x = 1$, $y = 0$. The red dashed curve is $\\log_\\epsilon x$. Slide $n$ towards $-1$: the rule would divide by nought there, yet its curves close in on the logarithm, which fills the gap exactly.', ru: 'Синяя кривая — интеграл от $x^n$ по правилу степеней, то есть $\\dfrac{x^{n+1}}{n+1} + C$, где $C$ выбрана так, чтобы каждая кривая проходила через точку $x = 1$, $y = 0$. Красная пунктирная кривая — $\\log_\\epsilon x$. Двигайте $n$ к $-1$: там правило делило бы на нуль, но его кривые сходятся к логарифму, который как раз и заполняет пробел.' },
       setup(el, api) {
         let n = -0.5;
         const G = x => Math.abs(n + 1) < 1e-6 ? Math.log(x) : (Math.pow(x, n + 1) - 1) / (n + 1);
@@ -6764,7 +6793,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'A surface-integral as a sum of little rectangles', ru: 'Поверхностный интеграл как сумма маленьких прямоугольников' },
-      caption: { en: 'Thompson\'s example $u = x^2 + y^2$, summed over a rectangle from $0$ to $x$ and from $0$ to $y$. Each little rectangle carries $u \\cdot dx \\cdot dy$, with $u$ taken at its centre; the deeper the blue, the larger $u$. Drag the red corner and choose finer rectangles: the sum closes in on $\\tfrac13 x^3 y + \\tfrac13 x y^3$, his result. Point at a rectangle to see what it adds.', ru: 'Пример Томпсона $u = x^2 + y^2$, просуммированный по прямоугольнику от $0$ до $x$ и от $0$ до $y$. Каждый маленький прямоугольник несёт $u \\cdot dx \\cdot dy$, где $u$ берётся в его центре; чем гуще синий, тем больше $u$. Тащите красный угол и выбирайте прямоугольники помельче: сумма приближается к $\\tfrac13 x^3 y + \\tfrac13 x y^3$ — его результату. Наведите на прямоугольник, чтобы увидеть, что он добавляет.' },
+      caption: { en: 'Thompson\'s example $u = x^2 + y^2$, summed over a rectangle from $0$ to $x$ and from $0$ to $y$. Each little rectangle carries $u \\cdot dx \\cdot dy$, with $u$ taken at its centre; the deeper the blue, the larger $u$. With finer rectangles the sum closes in on $\\tfrac13 x^3 y + \\tfrac13 x y^3$, his result. Point at a rectangle to see what it adds.', ru: 'Пример Томпсона $u = x^2 + y^2$, просуммированный по прямоугольнику от $0$ до $x$ и от $0$ до $y$. Каждый маленький прямоугольник несёт $u \\cdot dx \\cdot dy$, где $u$ берётся в его центре; чем гуще синий, тем больше $u$. С прямоугольниками помельче сумма приближается к $\\tfrac13 x^3 y + \\tfrac13 x y^3$ — его результату. Наведите на прямоугольник, чтобы увидеть, что он добавляет.' },
       setup(el, api) {
         let X = 2, Y = 1.5, n = 8;
         const f = api.fig(el, (g, W, H, f) => {
@@ -6873,8 +6902,8 @@ Course.lesson({
       figs: ['f52'],
       title: { en: 'The area under $PQ$, strip by strip', ru: 'Площадь под $PQ$, полоса за полосой' },
       caption: {
-        en: 'The curve is Thompson\'s $y = b + ax^2$ with $b = 10$ and $a = 0.06$. Drag $P$ and $Q$ along it. Each blue strip is $dx$ wide and as tall as the curve at its left side, so its area is $y\\,dx$; the red slivers are the bits of curved top it misses. Double the number of strips and the slivers shrink, so the sum closes in on the integral. Point at a strip to see its size. The second view shows the same area as the whole from $A$ to $Q$ less the piece from $A$ to $P$.',
-        ru: 'Кривая — это $y = b + ax^2$ Томпсона при $b = 10$ и $a = 0.06$. Тяните по ней точки $P$ и $Q$. Каждая синяя полоса шириной $dx$, а высотой с кривую у своего левого края, так что её площадь $y\\,dx$; красные краешки — это кусочки изогнутой крышки, которых ей не хватает. Удвойте число полосок — краешки уменьшатся, и сумма подберётся к интегралу. Наведите на полосу, чтобы увидеть её размер. Второй вид показывает ту же площадь как всю площадь от $A$ до $Q$ без куска от $A$ до $P$.',
+        en: 'The curve is Thompson\'s $y = b + ax^2$ with $b = 10$ and $a = 0.06$. Each blue strip is $dx$ wide and as tall as the curve at its left side, so its area is $y\\,dx$; the red slivers are the bits of curved top it misses. Double the number of strips and the slivers shrink, so the sum closes in on the integral. Point at a strip to see its size. The second view shows the same area as the whole from $A$ to $Q$ less the piece from $A$ to $P$.',
+        ru: 'Кривая — это $y = b + ax^2$ Томпсона при $b = 10$ и $a = 0.06$. Каждая синяя полоса шириной $dx$, а высотой с кривую у своего левого края, так что её площадь $y\\,dx$; красные краешки — это кусочки изогнутой крышки, которых ей не хватает. Удвойте число полосок — краешки уменьшатся, и сумма подберётся к интегралу. Наведите на полосу, чтобы увидеть её размер. Второй вид показывает ту же площадь как всю площадь от $A$ до $Q$ без куска от $A$ до $P$.',
       },
       setup(el, api) {
         const b = 10, a = 0.06, Y = x => b + a * x * x, F = x => b * x + a / 3 * x * x * x;
@@ -6969,8 +6998,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'The whole area from $0$ up to $x$', ru: 'Вся площадь от $0$ до $x$' },
       caption: {
-        en: 'Above, Thompson\'s curve $y = b + ax^2$ ($b = 10$, $a = 0.06$), with the area under it from $0$ up to $x$ shaded blue. Below, that area drawn as a curve of its own, $S = bx + \\tfrac{a}{3}x^3$. Drag the blue point. When $x$ grows by $dx$, the area takes on the red strip, and $S$ rises by the red step $dS$: the step is that strip, about $y\\,dx$. So the slope of $S$ is $\\dfrac{dS}{dx} = y$, and the red tangent below is as steep as the curve above is high. Make $dx$ smaller and the step and $y\\,dx$ agree ever more closely.',
-        ru: 'Вверху — кривая Томпсона $y = b + ax^2$ ($b = 10$, $a = 0.06$), площадь под ней от $0$ до $x$ закрашена синим. Внизу эта площадь нарисована как отдельная кривая, $S = bx + \\tfrac{a}{3}x^3$. Тащите синюю точку. Когда $x$ растёт на $dx$, к площади добавляется красная полоса, а $S$ поднимается на красную ступеньку $dS$: ступенька — это и есть полоса, примерно $y\\,dx$. Значит, наклон $S$ равен $\\dfrac{dS}{dx} = y$, и красная касательная внизу так же крута, как высока кривая вверху. Уменьшайте $dx$ — и ступенька с $y\\,dx$ сходятся всё точнее.',
+        en: 'Above, Thompson\'s curve $y = b + ax^2$ ($b = 10$, $a = 0.06$), with the area under it from $0$ up to $x$ shaded blue. Below, that area drawn as a curve of its own, $S = bx + \\tfrac{a}{3}x^3$. When $x$ grows by $dx$, the area takes on the red strip, and $S$ rises by the red step $dS$: the step is that strip, about $y\\,dx$. So the slope of $S$ is $\\dfrac{dS}{dx} = y$, and the red tangent below is as steep as the curve above is high. Make $dx$ smaller and the step and $y\\,dx$ agree ever more closely.',
+        ru: 'Вверху — кривая Томпсона $y = b + ax^2$ ($b = 10$, $a = 0.06$), площадь под ней от $0$ до $x$ закрашена синим. Внизу эта площадь нарисована как отдельная кривая, $S = bx + \\tfrac{a}{3}x^3$. Когда $x$ растёт на $dx$, к площади добавляется красная полоса, а $S$ поднимается на красную ступеньку $dS$: ступенька — это и есть полоса, примерно $y\\,dx$. Значит, наклон $S$ равен $\\dfrac{dS}{dx} = y$, и красная касательная внизу так же крута, как высока кривая вверху. Уменьшайте $dx$ — и ступенька с $y\\,dx$ сходятся всё точнее.',
       },
       setup(el, api) {
         const b = 10, a = 0.06, Y = x => b + a * x * x, S = x => b * x + a / 3 * x * x * x;
@@ -7151,8 +7180,8 @@ Course.lesson({
       figs: ['f60'],
       title: { en: 'Levelling the hills into the hollows', ru: 'Срыть горки в ямки' },
       caption: {
-        en: 'Drag the red line up and down. The red bumps are where the curve rises above the line, the grey hollows where it falls short. When the bumps would just fill the hollows, the rectangle under the line has the same area as the curve, and the line stands at the mean ordinate: area divided by base. The dashed line marks the quadratic mean, which comes later in the chapter.',
-        ru: 'Двигайте красную прямую вверх и вниз. Красные горки — там, где кривая выше прямой, серые ямки — где она ниже. Когда горки как раз заполнили бы ямки, прямоугольник под прямой равен по площади фигуре под кривой, и прямая стоит на высоте средней ординаты: площадь, делённая на основание. Пунктир отмечает квадратичное среднее, о котором речь пойдёт дальше в этой главе.',
+        en: 'The red bumps are where the curve rises above the line, the grey hollows where it falls short. When the bumps would just fill the hollows, the rectangle under the line has the same area as the curve, and the line stands at the mean ordinate: area divided by base. The dashed line marks the quadratic mean, which comes later in the chapter.',
+        ru: 'Красные горки — там, где кривая выше прямой, серые ямки — где она ниже. Когда горки как раз заполнили бы ямки, прямоугольник под прямой равен по площади фигуре под кривой, и прямая стоит на высоте средней ординаты: площадь, делённая на основание. Пунктир отмечает квадратичное среднее, о котором речь пойдёт дальше в этой главе.',
       },
       setup(el, api) {
         const FN = {
@@ -7377,7 +7406,7 @@ Course.lesson({
       type: 'widget',
       colors: false,
       title: { en: 'Integration by parts as two areas', ru: 'Интегрирование по частям как две площади' },
-      caption: { en: 'The blue curve is $u$ plotted against $x$. The blue area under it is $\\int u\\,dx$; the red area between it and the $u$ axis is $\\int x\\,du$. Together they fill the big rectangle $ux$ at the right end, less the small dashed one at the left end. So knowing one area gives the other. Drag either end of the curve.', ru: 'Синяя кривая — это $u$ в зависимости от $x$. Синяя площадь под ней — $\\int u\\,dx$; красная площадь между кривой и осью $u$ — $\\int x\\,du$. Вместе они заполняют большой прямоугольник $ux$ у правого конца за вычетом маленького пунктирного у левого. Значит, зная одну площадь, знаешь и другую. Тащите любой конец кривой.' },
+      caption: { en: 'The blue curve is $u$ plotted against $x$. The blue area under it is $\\int u\\,dx$; the red area between it and the $u$ axis is $\\int x\\,du$. Together they fill the big rectangle $ux$ at the right end, less the small dashed one at the left end. So knowing one area gives the other.', ru: 'Синяя кривая — это $u$ в зависимости от $x$. Синяя площадь под ней — $\\int u\\,dx$; красная площадь между кривой и осью $u$ — $\\int x\\,du$. Вместе они заполняют большой прямоугольник $ux$ у правого конца за вычетом маленького пунктирного у левого. Значит, зная одну площадь, знаешь и другую.' },
       setup(el, api) {
         let a = 0.8, b = 2.6;
         const u = x => 0.25 * x * x + 0.3;
@@ -7433,7 +7462,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'Check an integral by differentiating it', ru: 'Проверка интеграла дифференцированием' },
-      caption: { en: 'The blue curve is the answer $F$ that integration by parts gave; the grey curve is the thing we integrated, $f$. Drag the point along $F$: the slope of the red tangent always equals the height of $f$ at the same place. That is how to check any integral: differentiate it back.', ru: 'Синяя кривая — ответ $F$, который дало интегрирование по частям; серая — то, что мы интегрировали, $f$. Ведите точку вдоль $F$: наклон красной касательной всегда равен высоте $f$ в том же месте. Так можно проверить любой интеграл: продифференцировать его обратно.' },
+      caption: { en: 'The blue curve is the answer $F$ that integration by parts gave; the grey curve is the thing we integrated, $f$. The slope of the red tangent to $F$ always equals the height of $f$ at the same place. That is how to check any integral: differentiate it back.', ru: 'Синяя кривая — ответ $F$, который дало интегрирование по частям; серая — то, что мы интегрировали, $f$. Наклон красной касательной к $F$ всегда равен высоте $f$ в том же месте. Так можно проверить любой интеграл: продифференцировать его обратно.' },
       setup(el, api) {
         const EX = [
           { k: 1, f: x => x * Math.sin(x), F: x => -x * Math.cos(x) + Math.sin(x), x: [0, 6.5], tf: 'w\\sin w', tF: '-w\\cos w + \\sin w', v: 'w' },
@@ -7479,7 +7508,7 @@ Course.lesson({
       type: 'widget',
       colors: false,
       title: { en: 'Why the answer to Example 5 has two parts', ru: 'Почему в ответе примера 5 две части' },
-      caption: { en: 'The curve $y = \\sqrt{1-x^2}$ is a quarter of a circle of radius $1$, so $\\int_0^x \\sqrt{1-x^2}\\,dx$ is the area under the arc from $0$ to $x$. It is a triangle with sides $x$ and $\\sqrt{1-x^2}$, area $\\tfrac{x\\sqrt{1-x^2}}{2}$ (blue), plus a slice of the circle with angle $\\arcsin x$, area $\\tfrac12\\arcsin x$ (red). Drag the point along the arc.', ru: 'Кривая $y = \\sqrt{1-x^2}$ — четверть окружности радиуса $1$, поэтому $\\int_0^x \\sqrt{1-x^2}\\,dx$ — площадь под дугой от $0$ до $x$. Она состоит из треугольника со сторонами $x$ и $\\sqrt{1-x^2}$ площадью $\\tfrac{x\\sqrt{1-x^2}}{2}$ (синий) и сектора круга с углом $\\arcsin x$ площадью $\\tfrac12\\arcsin x$ (красный). Ведите точку вдоль дуги.' },
+      caption: { en: 'The curve $y = \\sqrt{1-x^2}$ is a quarter of a circle of radius $1$, so $\\int_0^x \\sqrt{1-x^2}\\,dx$ is the area under the arc from $0$ to $x$. It is a triangle with sides $x$ and $\\sqrt{1-x^2}$, area $\\tfrac{x\\sqrt{1-x^2}}{2}$ (blue), plus a slice of the circle with angle $\\arcsin x$, area $\\tfrac12\\arcsin x$ (red).', ru: 'Кривая $y = \\sqrt{1-x^2}$ — четверть окружности радиуса $1$, поэтому $\\int_0^x \\sqrt{1-x^2}\\,dx$ — площадь под дугой от $0$ до $x$. Она состоит из треугольника со сторонами $x$ и $\\sqrt{1-x^2}$ площадью $\\tfrac{x\\sqrt{1-x^2}}{2}$ (синий) и сектора круга с углом $\\arcsin x$ площадью $\\tfrac12\\arcsin x$ (красный).' },
       setup(el, api) {
         let X = 0.6;
         const f = api.fig(el, (g, W, H, f) => {
@@ -7555,8 +7584,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'Substitution moves the strips but keeps their areas', ru: 'Подстановка двигает полосы, но сохраняет их площади' },
       caption: {
-        en: 'Above, the integral as Thompson is given it, in $x$; below, the same integral after the substitution, in $u$. Each grey line takes a point $x$ to its $u$. Every strip above has a partner below between the same two lines. In Example 1, $u = 3 + x$, so the strips only slide along by $3$. In Example 2, $u = \\epsilon^x$: where $\\epsilon^x$ is large the strips are stretched wide, and the curve below is lower by exactly the same factor, since $du = \\epsilon^x\\,dx$. Each strip keeps its area, and so the two totals are equal. Drag the blue points to change the limits; point at a strip to see its partner.',
-        ru: 'Вверху — интеграл в том виде, в каком он дан у Томпсона, по $x$; внизу — тот же интеграл после подстановки, по $u$. Каждая серая линия ведёт точку $x$ к её $u$. У каждой полосы вверху есть пара внизу — между теми же двумя линиями. В примере 1 $u = 3 + x$, так что полосы лишь сдвигаются на $3$. В примере 2 $u = \\epsilon^x$: где $\\epsilon^x$ велико, полосы растянуты вширь, а кривая внизу ниже ровно во столько же раз, ведь $du = \\epsilon^x\\,dx$. Каждая полоса сохраняет площадь, поэтому и суммы равны. Тащите синие точки, чтобы менять пределы; наведите на полосу, чтобы увидеть её пару.',
+        en: 'Above, the integral as Thompson is given it, in $x$; below, the same integral after the substitution, in $u$. Each grey line takes a point $x$ to its $u$. Every strip above has a partner below between the same two lines. In Example 1, $u = 3 + x$, so the strips only slide along by $3$. In Example 2, $u = \\epsilon^x$: where $\\epsilon^x$ is large the strips are stretched wide, and the curve below is lower by exactly the same factor, since $du = \\epsilon^x\\,dx$. Each strip keeps its area, and so the two totals are equal. Point at a strip to see its partner.',
+        ru: 'Вверху — интеграл в том виде, в каком он дан у Томпсона, по $x$; внизу — тот же интеграл после подстановки, по $u$. Каждая серая линия ведёт точку $x$ к её $u$. У каждой полосы вверху есть пара внизу — между теми же двумя линиями. В примере 1 $u = 3 + x$, так что полосы лишь сдвигаются на $3$. В примере 2 $u = \\epsilon^x$: где $\\epsilon^x$ велико, полосы растянуты вширь, а кривая внизу ниже ровно во столько же раз, ведь $du = \\epsilon^x\\,dx$. Каждая полоса сохраняет площадь, поэтому и суммы равны. Наведите на полосу, чтобы увидеть её пару.',
       },
       setup(el, api) {
         const EX = {
@@ -7721,7 +7750,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'Every starting value, one law', ru: 'Любое начальное значение, один закон' },
-      caption: { en: 'The equation $ay + b\\dfrac{dy}{dx} = g$ fixes the slope at every point: the grey dashes show it. The slope is $\\dfrac{a}{b}\\left(\\dfrac{g}{a} - y\\right)$, so every solution heads for the red line $y = \\dfrac{g}{a}$, faster the further away it is. Drag the starting value $y_0$; set $\\dfrac{g}{a} = 0$ to get the die-away curve of Example 1. Point at the curve to see its slope.', ru: 'Уравнение $ay + b\\dfrac{dy}{dx} = g$ задаёт наклон в каждой точке: его показывают серые чёрточки. Наклон равен $\\dfrac{a}{b}\\left(\\dfrac{g}{a} - y\\right)$, поэтому каждое решение стремится к красной прямой $y = \\dfrac{g}{a}$, и тем быстрее, чем дальше от неё. Тащите начальное значение $y_0$; поставьте $\\dfrac{g}{a} = 0$ — получится кривая затухания из примера 1. Наведите на кривую, чтобы увидеть её наклон.' },
+      caption: { en: 'The equation $ay + b\\dfrac{dy}{dx} = g$ fixes the slope at every point: the grey dashes show it. The slope is $\\dfrac{a}{b}\\left(\\dfrac{g}{a} - y\\right)$, so every solution heads for the red line $y = \\dfrac{g}{a}$, faster the further away it is. Set$\\dfrac{g}{a} = 0$ to get the die-away curve of Example 1. Point at the curve to see its slope.', ru: 'Уравнение $ay + b\\dfrac{dy}{dx} = g$ задаёт наклон в каждой точке: его показывают серые чёрточки. Наклон равен $\\dfrac{a}{b}\\left(\\dfrac{g}{a} - y\\right)$, поэтому каждое решение стремится к красной прямой $y = \\dfrac{g}{a}$, и тем быстрее, чем дальше от неё. Поставьте$\\dfrac{g}{a} = 0$ — получится кривая затухания из примера 1. Наведите на кривую, чтобы увидеть её наклон.' },
       setup(el, api) {
         let k = 0.8, L = 2.5, y0 = 0.4;
         const sol = x => L + (y0 - L) * Math.exp(-k * x);
@@ -7870,7 +7899,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'A spring with friction: Examples 5, 6 and 7 in one', ru: 'Пружина с трением: примеры 5, 6 и 7 сразу' },
-      caption: { en: 'The solution of $b\\dfrac{d^2y}{dt^2} + a\\dfrac{dy}{dt} + gy = 0$ with $b = 1$, $g = 16$, let go from rest at height $y_0$. With little friction $a$, the quantity $n^2 = \\dfrac{a^2}{4b^2} - \\dfrac{g}{b}$ is negative and $y$ swings like the sine of Example 5, inside the dying envelope $\\epsilon^{-mt}$ (dashed). Make $a$ larger than $8$ and $n^2$ turns positive: two exponentials, as in Example 6, and $y$ creeps back without swinging. Drag $y_0$.', ru: 'Решение уравнения $b\\dfrac{d^2y}{dt^2} + a\\dfrac{dy}{dt} + gy = 0$ при $b = 1$, $g = 16$, когда груз отпускают без толчка с высоты $y_0$. При малом трении $a$ величина $n^2 = \\dfrac{a^2}{4b^2} - \\dfrac{g}{b}$ отрицательна, и $y$ колеблется, как синус из примера 5, внутри затухающей огибающей $\\epsilon^{-mt}$ (пунктир). Сделайте $a$ больше $8$ — и $n^2$ станет положительным: две экспоненты, как в примере 6, и $y$ возвращается ползком, без колебаний. Тащите $y_0$.' },
+      caption: { en: 'The solution of $b\\dfrac{d^2y}{dt^2} + a\\dfrac{dy}{dt} + gy = 0$ with $b = 1$, $g = 16$, let go from rest at height $y_0$. With little friction $a$, the quantity $n^2 = \\dfrac{a^2}{4b^2} - \\dfrac{g}{b}$ is negative and $y$ swings like the sine of Example 5, inside the dying envelope $\\epsilon^{-mt}$ (dashed). Make $a$ larger than $8$ and $n^2$ turns positive: two exponentials, as in Example 6, and $y$ creeps back without swinging.', ru: 'Решение уравнения $b\\dfrac{d^2y}{dt^2} + a\\dfrac{dy}{dt} + gy = 0$ при $b = 1$, $g = 16$, когда груз отпускают без толчка с высоты $y_0$. При малом трении $a$ величина $n^2 = \\dfrac{a^2}{4b^2} - \\dfrac{g}{b}$ отрицательна, и $y$ колеблется, как синус из примера 5, внутри затухающей огибающей $\\epsilon^{-mt}$ (пунктир). Сделайте $a$ больше $8$ — и $n^2$ станет положительным: две экспоненты, как в примере 6, и $y$ возвращается ползком, без колебаний.' },
       setup(el, api) {
         let a = 1.5, y0 = 1;
         const gk = 16;
@@ -7920,7 +7949,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'A wave that keeps its shape: $y = f(x - at)$', ru: 'Волна, сохраняющая форму: $y = f(x - at)$' },
-      caption: { en: 'The dashed curve is the wave at $t = 0$; the blue one is the same shape at time $t$, moved along by $at$. The height that was at $x_0$ (red point) turns up at $x_0 + at$. Drag the red point along, or change the speed $a$.', ru: 'Пунктирная кривая — волна при $t = 0$; синяя — та же форма в момент $t$, сдвинутая на $at$. Высота, которая была в точке $x_0$ (красная точка), оказывается в точке $x_0 + at$. Тащите красную точку или меняйте скорость $a$.' },
+      caption: { en: 'The dashed curve is the wave at $t = 0$; the blue one is the same shape at time $t$, moved along by $at$. The height that was at $x_0$ (red point) turns up at $x_0 + at$.', ru: 'Пунктирная кривая — волна при $t = 0$; синяя — та же форма в момент $t$, сдвинутая на $at$. Высота, которая была в точке $x_0$ (красная точка), оказывается в точке $x_0 + at$.' },
       setup(el, api) {
         let t = 2, sp = 1;
         const x0 = -0.25;
@@ -8010,8 +8039,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'Three columns, three curves', ru: 'Три столбца — три кривые' },
       caption: {
-        en: 'Pick a row of the table. The middle curve is the function $y$; above it is its integral $\\int y\\,dx$ (drawn with $C = 0$; any other $C$ only lifts it), below it the differential coefficient $\\dfrac{dy}{dx}$. Point at any $x$ or drag the blue point: the red tangent on each curve is as steep as the curve below it is high at the red dot. Reading down the figure is differentiating, reading up is integrating.',
-        ru: 'Выберите строку таблицы. Средняя кривая — функция $y$; над ней её интеграл $\\int y\\,dx$ (нарисован при $C = 0$; любая другая $C$ лишь поднимает его), под ней дифференциальный коэффициент $\\dfrac{dy}{dx}$. Наведите на любое $x$ или тащите синюю точку: красная касательная на каждой кривой так же крута, как высока кривая под ней у красной точки. Читать рисунок сверху вниз — значит дифференцировать, снизу вверх — интегрировать.',
+        en: 'Pick a row of the table. The middle curve is the function $y$; above it is its integral $\\int y\\,dx$ (drawn with $C = 0$; any other $C$ only lifts it), below it the differential coefficient $\\dfrac{dy}{dx}$. The red tangent on each curve is as steep as the curve below it is high at the red dot. Reading down the figure is differentiating, reading up is integrating.',
+        ru: 'Выберите строку таблицы. Средняя кривая — функция $y$; над ней её интеграл $\\int y\\,dx$ (нарисован при $C = 0$; любая другая $C$ лишь поднимает его), под ней дифференциальный коэффициент $\\dfrac{dy}{dx}$. Красная касательная на каждой кривой так же крута, как высока кривая под ней у красной точки. Читать рисунок сверху вниз — значит дифференцировать, снизу вверх — интегрировать.',
       },
       setup(el, api) {
         const E = Math.exp, LN = Math.log;

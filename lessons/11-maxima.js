@@ -32,8 +32,8 @@ Course.lesson({
       figs: ['f26', 'f27'],
       title: { en: 'Try, try, try again', ru: 'Пробуй, пробуй и пробуй снова' },
       caption: {
-        en: 'The black dots are the values from Thompson\'s tables. Drag the blue point along the curve to try other values of $x$. Then zoom in on the bottom (or the top): the curve is so flat there that trying values tells you almost nothing about exactly where the lowest point is.',
-        ru: 'Чёрные точки — значения из таблиц Томпсона. Тащите синюю точку вдоль кривой, чтобы пробовать другие значения $x$. Потом приблизьте дно (или вершину): кривая там настолько пологая, что перебор значений почти ничего не говорит о том, где именно самая низкая точка.',
+        en: 'The black dots are the values from Thompson\'s tables. Zoom in on the bottom (or the top): the curve is so flat there that trying values tells you almost nothing about exactly where the lowest point is.',
+        ru: 'Чёрные точки — значения из таблиц Томпсона. Приблизьте дно (или вершину): кривая там настолько пологая, что перебор значений почти ничего не говорит о том, где именно самая низкая точка.',
       },
       setup(el, api) {
         const C = [
@@ -87,8 +87,8 @@ Course.lesson({
       figs: ['f14', 'f15', 'f24'],
       title: { en: 'Flat at the bottom, flat at the top', ru: 'Горизонтально на дне и на вершине' },
       caption: {
-        en: 'Above, the curve; below, its slope $\\dfrac{dy}{dx}$ plotted against the same $x$, as Thompson did in Chapter X. Drag the blue point. Wherever the curve reaches its lowest or highest point, the slope line crosses zero, exactly underneath.',
-        ru: 'Сверху — кривая, снизу — её наклон $\\dfrac{dy}{dx}$ при тех же $x$, как Томпсон строил в главе X. Тащите синюю точку. Там, где кривая доходит до самой низкой или самой высокой точки, линия наклона пересекает нуль — ровно под ней.',
+        en: 'Above, the curve; below, its slope $\\dfrac{dy}{dx}$ plotted against the same $x$, as Thompson did in Chapter X. Wherever the curve reaches its lowest or highest point, the slope line crosses zero, exactly underneath.',
+        ru: 'Сверху — кривая, снизу — её наклон $\\dfrac{dy}{dx}$ при тех же $x$, как Томпсон строил в главе X. Там, где кривая доходит до самой низкой или самой высокой точки, линия наклона пересекает нуль — ровно под ней.',
       },
       setup(el, api) {
         const S = [
@@ -204,8 +204,8 @@ Course.lesson({
       figs: ['f29'],
       title: { en: 'The circle\'s top and bottom', ru: 'Верх и низ окружности' },
       caption: {
-        en: 'Drag the centre $C$ to any point $(a, b)$, and drag the red point round the circle. The black line is the tangent; its slope is $\\dfrac{a-x}{y-b}$, which is Thompson\'s $\\dfrac{a-x}{\\sqrt{r^2-(x-a)^2}}$ on the upper half. It is zero only when $x = a$: at the top, $y = b + r$, and at the bottom, $y = b - r$.',
-        ru: 'Перетащите центр $C$ в любую точку $(a, b)$ и ведите красную точку по окружности. Чёрная прямая — касательная; её наклон равен $\\dfrac{a-x}{y-b}$, что на верхней половине и есть $\\dfrac{a-x}{\\sqrt{r^2-(x-a)^2}}$ Томпсона. Он обращается в нуль только при $x = a$: наверху, где $y = b + r$, и внизу, где $y = b - r$.',
+        en: 'The centre $C$ is the point $(a, b)$. The black line is the tangent at the red point; its slope is $\\dfrac{a-x}{y-b}$, which is Thompson\'s $\\dfrac{a-x}{\\sqrt{r^2-(x-a)^2}}$ on the upper half. It is zero only when $x = a$: at the top, $y = b + r$, and at the bottom, $y = b - r$.',
+        ru: 'Центр $C$ — это точка $(a, b)$. Чёрная прямая — касательная в красной точке; её наклон равен $\\dfrac{a-x}{y-b}$, что на верхней половине и есть $\\dfrac{a-x}{\\sqrt{r^2-(x-a)^2}}$ Томпсона. Он обращается в нуль только при $x = a$: наверху, где $y = b + r$, и внизу, где $y = b - r$.',
       },
       setup(el, api) {
         let a = 4, b = 3.4, r = 2.2, th = 2.4;
@@ -262,8 +262,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'The largest rectangle in a circle', ru: 'Наибольший прямоугольник в круге' },
       caption: {
-        en: 'Drag the red corner round the circle of radius $R = 1$. One side is $x$, the other $\\sqrt{4R^2 - x^2}$, because the diagonal is always a diameter. The small graph shows the area $S = x\\sqrt{4R^2 - x^2}$; it is greatest when $x = R\\sqrt{2} = 1.414$, and the rectangle is then a square.',
-        ru: 'Ведите красный угол по окружности радиуса $R = 1$. Одна сторона равна $x$, другая — $\\sqrt{4R^2 - x^2}$, потому что диагональ всегда диаметр. Маленький график показывает площадь $S = x\\sqrt{4R^2 - x^2}$; она наибольшая при $x = R\\sqrt{2} = 1.414$, и прямоугольник тогда становится квадратом.',
+        en: 'The red corner lies on a circle of radius $R = 1$. One side is $x$, the other $\\sqrt{4R^2 - x^2}$, because the diagonal is always a diameter. The small graph shows the area $S = x\\sqrt{4R^2 - x^2}$; it is greatest when $x = R\\sqrt{2} = 1.414$, and the rectangle is then a square.',
+        ru: 'Красный угол лежит на окружности радиуса $R = 1$. Одна сторона равна $x$, другая — $\\sqrt{4R^2 - x^2}$, потому что диагональ всегда диаметр. Маленький график показывает площадь $S = x\\sqrt{4R^2 - x^2}$; она наибольшая при $x = R\\sqrt{2} = 1.414$, и прямоугольник тогда становится квадратом.',
       },
       setup(el, api) {
         let x = 0.9;

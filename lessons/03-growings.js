@@ -14,8 +14,8 @@ Course.lesson({
       figs: ['f4'],
       title: { en: 'A triangle that keeps its shape', ru: 'Треугольник, который не меняет формы' },
       caption: {
-        en: 'Drag the blue point to move along the slope, and the red corner to make $dx$ bigger or smaller. The little triangle with sides $dx$ and $dy$ always has the same shape as the big one, so $\\dfrac{dy}{dx} = \\dfrac{y}{x}$ wherever you are and whatever $dx$ you take. Change the angle to get another ratio.',
-        ru: 'Тяните синюю точку, чтобы двигаться вдоль склона, а красный угол — чтобы сделать $dx$ больше или меньше. Маленький треугольник со сторонами $dx$ и $dy$ всегда той же формы, что и большой, поэтому $\\dfrac{dy}{dx} = \\dfrac{y}{x}$, где бы вы ни были и какое бы $dx$ ни взяли. Измените угол — получится другое отношение.',
+        en: 'The little triangle with sides $dx$ and $dy$ always has the same shape as the big one, so $\\dfrac{dy}{dx} = \\dfrac{y}{x}$ wherever you are and whatever $dx$ you take. Change the angle to get another ratio.',
+        ru: 'Маленький треугольник со сторонами $dx$ и $dy$ всегда той же формы, что и большой, поэтому $\\dfrac{dy}{dx} = \\dfrac{y}{x}$, где бы вы ни были и какое бы $dx$ ни взяли. Измените угол — получится другое отношение.',
       },
       setup(el, api) {
         let X = 0.7, ang = 30, dxr = 0.16;
@@ -65,8 +65,8 @@ Course.lesson({
       figs: ['f5'],
       title: { en: 'The ladder against the wall', ru: 'Лестница у стены' },
       caption: {
-        en: 'The ladder is $181$ inches long. Drag its foot $A$ away from the wall. Each time the foot moves out by $dx = 1$ inch, the top $B$ comes down by $dy$. Near the wall the top hardly moves; far out it drops fast. The small graph shows height against distance.',
-        ru: 'Длина лестницы $181$ дюйм. Отодвигайте её нижний конец $A$ от стены. Каждый раз, когда он отъезжает на $dx = 1$ дюйм, верх $B$ опускается на $dy$. У стены верх почти не движется, а вдали падает быстро. Маленький график показывает высоту в зависимости от расстояния.',
+        en: 'The ladder is $181$ inches long. Each time its foot $A$ moves out from the wall by $dx = 1$ inch, the top $B$ comes down by $dy$. Near the wall the top hardly moves; far out it drops fast. The small graph shows height against distance.',
+        ru: 'Длина лестницы $181$ дюйм. Каждый раз, когда её нижний конец $A$ отъезжает от стены на $dx = 1$ дюйм, верх $B$ опускается на $dy$. У стены верх почти не движется, а вдали падает быстро. Маленький график показывает высоту в зависимости от расстояния.',
       },
       setup(el, api) {
         const Lg = 181;

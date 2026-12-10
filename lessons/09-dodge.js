@@ -84,7 +84,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'The tangent the dodge predicts', ru: 'Касательная, которую предсказывает уловка' },
-      caption: { en: 'Pick one of the chapter\'s curves with the switch in the corner and drag the point along it. The red line is drawn with the slope the dodge gives, $\\dfrac{dy}{du} \\times \\dfrac{du}{dx}$, worked out from the two easy pieces. Wherever you put the point, the line just touches the curve.', ru: 'Выберите одну из кривых этой главы переключателем в углу и тащите точку вдоль неё. Красная прямая проведена с наклоном, который даёт уловка, $\\dfrac{dy}{du} \\times \\dfrac{du}{dx}$, вычисленным из двух простых частей. Куда ни поставьте точку, прямая лишь касается кривой.' },
+      caption: { en: 'The red line is drawn with the slope the dodge gives, $\\dfrac{dy}{du} \\times \\dfrac{du}{dx}$, worked out from the two easy pieces. Wherever you put the point, the line just touches the curve.', ru: 'Красная прямая проведена с наклоном, который даёт уловка, $\\dfrac{dy}{du} \\times \\dfrac{du}{dx}$, вычисленным из двух простых частей. Куда ни поставьте точку, прямая лишь касается кривой.' },
       setup(el, api) {
         const curves = {
           intro: { x: [-2, 2], y: [-0.5, 12], u: t => t * t + 1, y_: u => Math.pow(u, 1.5), dydu: u => 1.5 * Math.sqrt(u), dudx: t => 2 * t,

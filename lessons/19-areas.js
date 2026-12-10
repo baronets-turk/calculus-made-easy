@@ -36,8 +36,8 @@ Course.lesson({
       figs: ['f52'],
       title: { en: 'The area under $PQ$, strip by strip', ru: 'Площадь под $PQ$, полоса за полосой' },
       caption: {
-        en: 'The curve is Thompson\'s $y = b + ax^2$ with $b = 10$ and $a = 0.06$. Drag $P$ and $Q$ along it. Each blue strip is $dx$ wide and as tall as the curve at its left side, so its area is $y\\,dx$; the red slivers are the bits of curved top it misses. Double the number of strips and the slivers shrink, so the sum closes in on the integral. Point at a strip to see its size. The second view shows the same area as the whole from $A$ to $Q$ less the piece from $A$ to $P$.',
-        ru: 'Кривая — это $y = b + ax^2$ Томпсона при $b = 10$ и $a = 0.06$. Тяните по ней точки $P$ и $Q$. Каждая синяя полоса шириной $dx$, а высотой с кривую у своего левого края, так что её площадь $y\\,dx$; красные краешки — это кусочки изогнутой крышки, которых ей не хватает. Удвойте число полосок — краешки уменьшатся, и сумма подберётся к интегралу. Наведите на полосу, чтобы увидеть её размер. Второй вид показывает ту же площадь как всю площадь от $A$ до $Q$ без куска от $A$ до $P$.',
+        en: 'The curve is Thompson\'s $y = b + ax^2$ with $b = 10$ and $a = 0.06$. Each blue strip is $dx$ wide and as tall as the curve at its left side, so its area is $y\\,dx$; the red slivers are the bits of curved top it misses. Double the number of strips and the slivers shrink, so the sum closes in on the integral. Point at a strip to see its size. The second view shows the same area as the whole from $A$ to $Q$ less the piece from $A$ to $P$.',
+        ru: 'Кривая — это $y = b + ax^2$ Томпсона при $b = 10$ и $a = 0.06$. Каждая синяя полоса шириной $dx$, а высотой с кривую у своего левого края, так что её площадь $y\\,dx$; красные краешки — это кусочки изогнутой крышки, которых ей не хватает. Удвойте число полосок — краешки уменьшатся, и сумма подберётся к интегралу. Наведите на полосу, чтобы увидеть её размер. Второй вид показывает ту же площадь как всю площадь от $A$ до $Q$ без куска от $A$ до $P$.',
       },
       setup(el, api) {
         const b = 10, a = 0.06, Y = x => b + a * x * x, F = x => b * x + a / 3 * x * x * x;
@@ -132,8 +132,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'The whole area from $0$ up to $x$', ru: 'Вся площадь от $0$ до $x$' },
       caption: {
-        en: 'Above, Thompson\'s curve $y = b + ax^2$ ($b = 10$, $a = 0.06$), with the area under it from $0$ up to $x$ shaded blue. Below, that area drawn as a curve of its own, $S = bx + \\tfrac{a}{3}x^3$. Drag the blue point. When $x$ grows by $dx$, the area takes on the red strip, and $S$ rises by the red step $dS$: the step is that strip, about $y\\,dx$. So the slope of $S$ is $\\dfrac{dS}{dx} = y$, and the red tangent below is as steep as the curve above is high. Make $dx$ smaller and the step and $y\\,dx$ agree ever more closely.',
-        ru: 'Вверху — кривая Томпсона $y = b + ax^2$ ($b = 10$, $a = 0.06$), площадь под ней от $0$ до $x$ закрашена синим. Внизу эта площадь нарисована как отдельная кривая, $S = bx + \\tfrac{a}{3}x^3$. Тащите синюю точку. Когда $x$ растёт на $dx$, к площади добавляется красная полоса, а $S$ поднимается на красную ступеньку $dS$: ступенька — это и есть полоса, примерно $y\\,dx$. Значит, наклон $S$ равен $\\dfrac{dS}{dx} = y$, и красная касательная внизу так же крута, как высока кривая вверху. Уменьшайте $dx$ — и ступенька с $y\\,dx$ сходятся всё точнее.',
+        en: 'Above, Thompson\'s curve $y = b + ax^2$ ($b = 10$, $a = 0.06$), with the area under it from $0$ up to $x$ shaded blue. Below, that area drawn as a curve of its own, $S = bx + \\tfrac{a}{3}x^3$. When $x$ grows by $dx$, the area takes on the red strip, and $S$ rises by the red step $dS$: the step is that strip, about $y\\,dx$. So the slope of $S$ is $\\dfrac{dS}{dx} = y$, and the red tangent below is as steep as the curve above is high. Make $dx$ smaller and the step and $y\\,dx$ agree ever more closely.',
+        ru: 'Вверху — кривая Томпсона $y = b + ax^2$ ($b = 10$, $a = 0.06$), площадь под ней от $0$ до $x$ закрашена синим. Внизу эта площадь нарисована как отдельная кривая, $S = bx + \\tfrac{a}{3}x^3$. Когда $x$ растёт на $dx$, к площади добавляется красная полоса, а $S$ поднимается на красную ступеньку $dS$: ступенька — это и есть полоса, примерно $y\\,dx$. Значит, наклон $S$ равен $\\dfrac{dS}{dx} = y$, и красная касательная внизу так же крута, как высока кривая вверху. Уменьшайте $dx$ — и ступенька с $y\\,dx$ сходятся всё точнее.',
       },
       setup(el, api) {
         const b = 10, a = 0.06, Y = x => b + a * x * x, S = x => b * x + a / 3 * x * x * x;
@@ -314,8 +314,8 @@ Course.lesson({
       figs: ['f60'],
       title: { en: 'Levelling the hills into the hollows', ru: 'Срыть горки в ямки' },
       caption: {
-        en: 'Drag the red line up and down. The red bumps are where the curve rises above the line, the grey hollows where it falls short. When the bumps would just fill the hollows, the rectangle under the line has the same area as the curve, and the line stands at the mean ordinate: area divided by base. The dashed line marks the quadratic mean, which comes later in the chapter.',
-        ru: 'Двигайте красную прямую вверх и вниз. Красные горки — там, где кривая выше прямой, серые ямки — где она ниже. Когда горки как раз заполнили бы ямки, прямоугольник под прямой равен по площади фигуре под кривой, и прямая стоит на высоте средней ординаты: площадь, делённая на основание. Пунктир отмечает квадратичное среднее, о котором речь пойдёт дальше в этой главе.',
+        en: 'The red bumps are where the curve rises above the line, the grey hollows where it falls short. When the bumps would just fill the hollows, the rectangle under the line has the same area as the curve, and the line stands at the mean ordinate: area divided by base. The dashed line marks the quadratic mean, which comes later in the chapter.',
+        ru: 'Красные горки — там, где кривая выше прямой, серые ямки — где она ниже. Когда горки как раз заполнили бы ямки, прямоугольник под прямой равен по площади фигуре под кривой, и прямая стоит на высоте средней ординаты: площадь, делённая на основание. Пунктир отмечает квадратичное среднее, о котором речь пойдёт дальше в этой главе.',
       },
       setup(el, api) {
         const FN = {

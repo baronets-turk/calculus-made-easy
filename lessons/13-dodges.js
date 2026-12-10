@@ -27,8 +27,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'Finding $A$ and $B$ by putting $x = \\pm 1$', ru: 'Находим $A$ и $B$, полагая $x = \\pm 1$' },
       caption: {
-        en: 'The blue line is $3x + 1$, the red one is $A(x-1) + B(x+1)$. Drag the red points up and down. Moving the point at $x = 1$ changes only $B$ and swings the red line about the point at $x = -1$, where $B(x+1)$ is zero; the point at $x = -1$ changes only $A$. So each point can be set on its own: match both and the lines coincide for every $x$.',
-        ru: 'Синяя прямая — это $3x + 1$, красная — $A(x-1) + B(x+1)$. Тяните красные точки вверх и вниз. Точка при $x = 1$ меняет только $B$ и поворачивает красную прямую вокруг точки при $x = -1$, где $B(x+1)$ равно нулю; точка при $x = -1$ меняет только $A$. Поэтому каждую точку можно поставить отдельно: совместите обе — и прямые совпадут при всех $x$.',
+        en: 'The blue line is $3x + 1$, the red one is $A(x-1) + B(x+1)$. The red point at $x = 1$ changes only $B$ and swings the red line about the point at $x = -1$, where $B(x+1)$ is zero; the point at $x = -1$ changes only $A$. So each point can be set on its own: match both and the lines coincide for every $x$.',
+        ru: 'Синяя прямая — это $3x + 1$, красная — $A(x-1) + B(x+1)$. Красная точка при $x = 1$ меняет только $B$ и поворачивает красную прямую вокруг точки при $x = -1$, где $B(x+1)$ равно нулю; точка при $x = -1$ меняет только $A$. Поэтому каждую точку можно поставить отдельно: совместите обе — и прямые совпадут при всех $x$.',
       },
       setup(el, api) {
         let A = -0.5, B = 1;
@@ -75,8 +75,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'The pieces add up to the whole', ru: 'Кусочки складываются в целое' },
       caption: {
-        en: 'The blue curve is the given fraction, the grey curves are its partial fractions. The red bars stand one on another at the blue point: their heights are the values of the pieces, and together they reach the blue curve, for every $x$. Drag the blue point along, or point at a grey curve to pick out that piece.',
-        ru: 'Синяя кривая — данная дробь, серые — её простейшие дроби. Красные столбики поставлены друг на друга под синей точкой: их высоты — значения кусочков, и вместе они достают ровно до синей кривой, при любом $x$. Тащите синюю точку или наведите на серую кривую, чтобы выделить этот кусочек.',
+        en: 'The blue curve is the given fraction, the grey curves are its partial fractions. The red bars stand one on another at the blue point: their heights are the values of the pieces, and together they reach the blue curve, for every $x$. Point at a grey curve to pick out that piece.',
+        ru: 'Синяя кривая — данная дробь, серые — её простейшие дроби. Красные столбики поставлены друг на друга под синей точкой: их высоты — значения кусочков, и вместе они достают ровно до синей кривой, при любом $x$. Наведите на серую кривую, чтобы выделить этот кусочек.',
       },
       setup(el, api) {
         const EX = [
@@ -190,8 +190,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'The mirror swaps $dx$ and $dy$', ru: 'Зеркало меняет местами $dx$ и $dy$' },
       caption: {
-        en: 'The blue curve is $y = f(x)$; the paler one is its inverse, the same curve mirrored in the dashed line $y = x$. The little triangle at the blue point has sides $dx$ and $dy$; in the mirror the two sides change places, so the slope there is $\\dfrac{dx}{dy}$, the upside-down of $\\dfrac{dy}{dx}$. Drag the point along the curve.',
-        ru: 'Синяя кривая — $y = f(x)$; бледная — обратная функция, та же кривая, отражённая в пунктирной прямой $y = x$. У маленького треугольника при синей точке стороны $dx$ и $dy$; в зеркале эти стороны меняются местами, так что наклон там равен $\\dfrac{dx}{dy}$ — перевёрнутому $\\dfrac{dy}{dx}$. Тащите точку вдоль кривой.',
+        en: 'The blue curve is $y = f(x)$; the paler one is its inverse, the same curve mirrored in the dashed line $y = x$. The little triangle at the blue point has sides $dx$ and $dy$; in the mirror the two sides change places, so the slope there is $\\dfrac{dx}{dy}$, the upside-down of $\\dfrac{dy}{dx}$.',
+        ru: 'Синяя кривая — $y = f(x)$; бледная — обратная функция, та же кривая, отражённая в пунктирной прямой $y = x$. У маленького треугольника при синей точке стороны $dx$ и $dy$; в зеркале эти стороны меняются местами, так что наклон там равен $\\dfrac{dx}{dy}$ — перевёрнутому $\\dfrac{dy}{dx}$.',
       },
       setup(el, api) {
         const FN = [

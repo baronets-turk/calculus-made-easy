@@ -82,7 +82,7 @@ Course.hero = (el, api) => {
     api.text(g, `dy/dx = ${slope.toFixed(2)}`, cx, cy - rr + 16, api.css('--ink'), 'center', 13, 600);
     f.P = P;
   }, { height: 380 });
-  el.append(api.h('p', 'hero-cap', api.L({ en: 'Drag the point along the curve. Seen close up, every smooth curve is a straight line, and the slope of that line is $\\dfrac{dy}{dx}$.', ru: 'Ведите точку вдоль кривой. Вблизи любая гладкая кривая — прямая, и наклон этой прямой равен $\\dfrac{dy}{dx}$.' }).replace(/\$([^$]+)\$/g, (m, s) => api.tex(s))));
+  el.append(api.h('p', 'hero-cap', api.L({ en: 'Seen close up, every smooth curve is a straight line, and the slope of that line is $\\dfrac{dy}{dx}$.', ru: 'Вблизи любая гладкая кривая — прямая, и наклон этой прямой равен $\\dfrac{dy}{dx}$.' }).replace(/\$([^$]+)\$/g, (m, s) => api.tex(s))));
   api.drag(f, () => f.P ? [{ x: f.P.X(px), y: f.P.Y(fn(px)), set: x => { px = Math.max(0, Math.min(5, f.P.iX(x))); } }] : [], { onEmpty: x => { if (f.P && f.P.inside({ in: true, x, y: f.P.pad.t + 1 })) px = Math.max(0, Math.min(5, f.P.iX(x))); } });
 };
 

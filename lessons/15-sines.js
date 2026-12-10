@@ -25,8 +25,8 @@ Course.lesson({
       figs: ['f43'],
       title: { en: 'The sine grows by $dy$ when the angle grows by $d\\theta$', ru: 'Синус прирастает на $dy$, когда угол прирастает на $d\\theta$' },
       caption: {
-        en: 'The circle has radius $1$, so the blue height $y$ is $\\sin\\theta$. Drag the blue point to change $\\theta$ and the red one to change $d\\theta$, the red arc. The sine grows by the red $dy$. The lens on the right magnifies the tip: the little triangle there has the arc $d\\theta$ for its long side and the same shape as the big triangle turned on its side, so $dy = \\cos\\theta\\cdot d\\theta$. Shrink $d\\theta$ and $\\dfrac{dy}{d\\theta}$ settles on $\\cos\\theta$.',
-        ru: 'Радиус круга равен $1$, поэтому синяя высота $y$ — это $\\sin\\theta$. Тяните синюю точку, чтобы менять $\\theta$, а красную — чтобы менять $d\\theta$, красную дугу. Синус прирастает на красное $dy$. Лупа справа увеличивает кончик: маленький треугольник там имеет длинной стороной дугу $d\\theta$ и ту же форму, что большой треугольник, повёрнутый набок, поэтому $dy = \\cos\\theta\\cdot d\\theta$. Уменьшайте $d\\theta$ — и $\\dfrac{dy}{d\\theta}$ останавливается на $\\cos\\theta$.',
+        en: 'The circle has radius $1$, so the blue height $y$ is $\\sin\\theta$. The red arc is $d\\theta$. The sine grows by the red $dy$. The lens on the right magnifies the tip: the little triangle there has the arc $d\\theta$ for its long side and the same shape as the big triangle turned on its side, so $dy = \\cos\\theta\\cdot d\\theta$. Shrink $d\\theta$ and $\\dfrac{dy}{d\\theta}$ settles on $\\cos\\theta$.',
+        ru: 'Радиус круга равен $1$, поэтому синяя высота $y$ — это $\\sin\\theta$. Красная дуга — это $d\\theta$. Синус прирастает на красное $dy$. Лупа справа увеличивает кончик: маленький треугольник там имеет длинной стороной дугу $d\\theta$ и ту же форму, что большой треугольник, повёрнутый набок, поэтому $dy = \\cos\\theta\\cdot d\\theta$. Уменьшайте $d\\theta$ — и $\\dfrac{dy}{d\\theta}$ останавливается на $\\cos\\theta$.',
       },
       setup(el, api) {
         let th = 0.7, dth = 0.3;
@@ -108,8 +108,8 @@ Course.lesson({
       figs: ['f44', 'f45'],
       title: { en: 'The slope of one curve drawn as another', ru: 'Наклон одной кривой, нарисованный как другая кривая' },
       caption: {
-        en: 'Drag the blue point along the top curve, or click anywhere. The red line is the tangent there; its slope is the red bar on the lower graph. Run the point along and the lower graph is traced out: the slope of $\\sin\\theta$ is $\\cos\\theta$, Thompson\'s Figures 44 and 45. Choose $\\cos\\theta$ or $\\tan\\theta$ below to see the other two rules. Angles are marked in degrees, but slopes are per radian.',
-        ru: 'Тяните синюю точку вдоль верхней кривой или щёлкните в любом месте. Красная прямая — касательная в этой точке; её наклон — красный столбик на нижнем графике. Проведите точку до конца — и нижний график прочертится сам: наклон $\\sin\\theta$ равен $\\cos\\theta$, это рис. 44 и 45 Томпсона. Выберите ниже $\\cos\\theta$ или $\\tan\\theta$, чтобы увидеть два других правила. Углы отмечены в градусах, но наклоны — на радиан.',
+        en: 'The red line is the tangent at the blue point; its slope is the red bar on the lower graph. As the point runs along, the bar traces out the lower graph: the slope of $\\sin\\theta$ is $\\cos\\theta$, Thompson\'s Figures 44 and 45. Choose $\\cos\\theta$ or $\\tan\\theta$ below to see the other two rules. Angles are marked in degrees, but slopes are per radian.',
+        ru: 'Красная прямая — касательная в синей точке; её наклон — красный столбик на нижнем графике. Пока точка бежит вдоль кривой, столбик прочерчивает нижний график: наклон $\\sin\\theta$ равен $\\cos\\theta$, это рис. 44 и 45 Томпсона. Выберите ниже $\\cos\\theta$ или $\\tan\\theta$, чтобы увидеть два других правила. Углы отмечены в градусах, но наклоны — на радиан.',
       },
       setup(el, api) {
         let fn = 'sin', d = 60;
@@ -215,8 +215,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'An angle that grows with time', ru: 'Угол, который растёт со временем' },
       caption: {
-        en: 'A point goes round the circle $n$ times a second, so its angle is $\\theta = 2\\pi nt$ and its height is $y = \\sin 2\\pi nt$, drawn against time on the right. Drag the red point along the curve or click on the graph. The red arrow on the circle and the red tangent on the graph show how fast the height is changing: $\\dfrac{dy}{dt} = 2\\pi n\\cos 2\\pi nt$. Double the frequency and the steepest slope doubles too.',
-        ru: 'Точка обегает круг $n$ раз в секунду, поэтому её угол равен $\\theta = 2\\pi nt$, а высота $y = \\sin 2\\pi nt$ — она нарисована справа в зависимости от времени. Тяните красную точку вдоль кривой или щёлкните по графику. Красная стрелка на круге и красная касательная на графике показывают, как быстро меняется высота: $\\dfrac{dy}{dt} = 2\\pi n\\cos 2\\pi nt$. Удвойте частоту — и наибольший наклон тоже удвоится.',
+        en: 'A point goes round the circle $n$ times a second, so its angle is $\\theta = 2\\pi nt$ and its height is $y = \\sin 2\\pi nt$, drawn against time on the right. The red arrow on the circle and the red tangent on the graph show how fast the height is changing: $\\dfrac{dy}{dt} = 2\\pi n\\cos 2\\pi nt$. Double the frequency and the steepest slope doubles too.',
+        ru: 'Точка обегает круг $n$ раз в секунду, поэтому её угол равен $\\theta = 2\\pi nt$, а высота $y = \\sin 2\\pi nt$ — она нарисована справа в зависимости от времени. Красная стрелка на круге и красная касательная на графике показывают, как быстро меняется высота: $\\dfrac{dy}{dt} = 2\\pi n\\cos 2\\pi nt$. Удвойте частоту — и наибольший наклон тоже удвоится.',
       },
       setup(el, api) {
         let n = 1, t = 0.1;

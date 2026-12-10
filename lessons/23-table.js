@@ -13,8 +13,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'Three columns, three curves', ru: 'Три столбца — три кривые' },
       caption: {
-        en: 'Pick a row of the table. The middle curve is the function $y$; above it is its integral $\\int y\\,dx$ (drawn with $C = 0$; any other $C$ only lifts it), below it the differential coefficient $\\dfrac{dy}{dx}$. Point at any $x$ or drag the blue point: the red tangent on each curve is as steep as the curve below it is high at the red dot. Reading down the figure is differentiating, reading up is integrating.',
-        ru: 'Выберите строку таблицы. Средняя кривая — функция $y$; над ней её интеграл $\\int y\\,dx$ (нарисован при $C = 0$; любая другая $C$ лишь поднимает его), под ней дифференциальный коэффициент $\\dfrac{dy}{dx}$. Наведите на любое $x$ или тащите синюю точку: красная касательная на каждой кривой так же крута, как высока кривая под ней у красной точки. Читать рисунок сверху вниз — значит дифференцировать, снизу вверх — интегрировать.',
+        en: 'Pick a row of the table. The middle curve is the function $y$; above it is its integral $\\int y\\,dx$ (drawn with $C = 0$; any other $C$ only lifts it), below it the differential coefficient $\\dfrac{dy}{dx}$. The red tangent on each curve is as steep as the curve below it is high at the red dot. Reading down the figure is differentiating, reading up is integrating.',
+        ru: 'Выберите строку таблицы. Средняя кривая — функция $y$; над ней её интеграл $\\int y\\,dx$ (нарисован при $C = 0$; любая другая $C$ лишь поднимает его), под ней дифференциальный коэффициент $\\dfrac{dy}{dx}$. Красная касательная на каждой кривой так же крута, как высока кривая под ней у красной точки. Читать рисунок сверху вниз — значит дифференцировать, снизу вверх — интегрировать.',
       },
       setup(el, api) {
         const E = Math.exp, LN = Math.log;

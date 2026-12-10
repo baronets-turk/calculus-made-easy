@@ -31,8 +31,8 @@ Course.lesson({
       figs: ['f42'],
       title: { en: 'Each ordinate a fixed fraction of the one before', ru: 'Каждая ордината — постоянная доля предыдущей' },
       caption: {
-        en: 'Thompson\'s staircase, with $b = 1$: at each step along $x$ the height is multiplied by the same proper fraction $p$, and the red drops are what is lost on the way. The blue curve $y = b\\epsilon^{-ax}$ with $a = -\\log_\\epsilon p$ passes through every corner. Drag the blue point or move the slider to change $p$; point at a step to see its numbers. The drops shrink as the curve gets lower, because each is the same fraction of the height it falls from.',
-        ru: 'Лестница Томпсона при $b = 1$: на каждом шаге по $x$ высота умножается на одну и ту же правильную дробь $p$, а красные ступеньки — то, что теряется по пути. Синяя кривая $y = b\\epsilon^{-ax}$, где $a = -\\log_\\epsilon p$, проходит через все углы. Тяните синюю точку или двигайте ползунок, чтобы изменить $p$; наведите на ступеньку, чтобы увидеть её числа. Чем ниже кривая, тем меньше ступеньки: каждая — одна и та же доля высоты, с которой она падает.',
+        en: 'Thompson\'s staircase, with $b = 1$: at each step along $x$ the height is multiplied by the same proper fraction $p$, and the red drops are what is lost on the way. The blue curve $y = b\\epsilon^{-ax}$ with $a = -\\log_\\epsilon p$ passes through every corner. Point at a step to see its numbers. The drops shrink as the curve gets lower, because each is the same fraction of the height it falls from.',
+        ru: 'Лестница Томпсона при $b = 1$: на каждом шаге по $x$ высота умножается на одну и ту же правильную дробь $p$, а красные ступеньки — то, что теряется по пути. Синяя кривая $y = b\\epsilon^{-ax}$, где $a = -\\log_\\epsilon p$, проходит через все углы. Наведите на ступеньку, чтобы увидеть её числа. Чем ниже кривая, тем меньше ступеньки: каждая — одна и та же доля высоты, с которой она падает.',
       },
       setup(el, api) {
         let p = 0.75;
@@ -74,8 +74,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'The slope is always $-a$ times the height', ru: 'Наклон всегда равен высоте, умноженной на $-a$' },
       caption: {
-        en: 'The blue height is $y$; the red line is the tangent at that point. Wherever you drag the point, the tangent comes down to the axis exactly $T = \\dfrac{1}{a}$ further along (the red stretch), because the slope is $-ay$: height divided by slope is always $\\dfrac{1}{a}$. Point anywhere on the curve to see the same thing there in grey. Change $a$ and every tangent changes together.',
-        ru: 'Синяя высота — это $y$, красная прямая — касательная в этой точке. Куда бы вы ни передвинули точку, касательная спускается к оси ровно на $T = \\dfrac{1}{a}$ дальше (красный отрезок), потому что наклон равен $-ay$: высота, делённая на наклон, всегда равна $\\dfrac{1}{a}$. Наведите на любое место кривой — серым покажется то же самое там. Измените $a$ — и все касательные изменятся вместе.',
+        en: 'The blue height is $y$; the red line is the tangent at that point. Wherever the point is, the tangent comes down to the axis exactly $T = \\dfrac{1}{a}$ further along (the red stretch), because the slope is $-ay$: height divided by slope is always $\\dfrac{1}{a}$. Point anywhere on the curve to see the same thing there in grey. Change $a$ and every tangent changes together.',
+        ru: 'Синяя высота — это $y$, красная прямая — касательная в этой точке. Где бы ни была точка, касательная спускается к оси ровно на $T = \\dfrac{1}{a}$ дальше (красный отрезок), потому что наклон равен $-ay$: высота, делённая на наклон, всегда равна $\\dfrac{1}{a}$. Наведите на любое место кривой — серым покажется то же самое там. Измените $a$ — и все касательные изменятся вместе.',
       },
       setup(el, api) {
         let a = 0.6, x0 = 1.2;
@@ -133,8 +133,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'The time-constant: every step of $T$ takes the same fraction', ru: 'Постоянная времени: каждый шаг $T$ отнимает одну и ту же долю' },
       caption: {
-        en: 'Two of Thompson\'s examples: the hot body $72°$ above its surroundings with $T = 20$ minutes, and (switch at the top right) the current $C = 10 - 10\\epsilon^{-t/0.01}$ with $T = 0.01$ second. Drag the red point along, or click anywhere on the graph. Point at a dashed line to read the value after $T$, $2T$, $3T$…: each step of $T$ leaves $\\dfrac{1}{\\epsilon} = 0.368$ of the change still to come. The grey dashed line keeps the starting slope; at that rate the whole change would be over in exactly one time-constant.',
-        ru: 'Два примера Томпсона: горячее тело на $72°$ теплее окружающих предметов при $T = 20$ минутам и (переключатель вверху справа) ток $C = 10 - 10\\epsilon^{-t/0.01}$ при $T = 0.01$ секунды. Тяните красную точку или щёлкните в любом месте графика. Наведите на пунктирную линию, чтобы прочесть значение через $T$, $2T$, $3T$…: каждый шаг $T$ оставляет $\\dfrac{1}{\\epsilon} = 0.368$ от изменения, которое ещё впереди. Серая пунктирная прямая сохраняет начальный наклон: с такой скоростью всё изменение закончилось бы ровно за одну постоянную времени.',
+        en: 'Two of Thompson\'s examples: the hot body $72°$ above its surroundings with $T = 20$ minutes, and (switch at the top right) the current $C = 10 - 10\\epsilon^{-t/0.01}$ with $T = 0.01$ second. Point at a dashed line to read the value after $T$, $2T$, $3T$…: each step of $T$ leaves $\\dfrac{1}{\\epsilon} = 0.368$ of the change still to come. The grey dashed line keeps the starting slope; at that rate the whole change would be over in exactly one time-constant.',
+        ru: 'Два примера Томпсона: горячее тело на $72°$ теплее окружающих предметов при $T = 20$ минутам и (переключатель вверху справа) ток $C = 10 - 10\\epsilon^{-t/0.01}$ при $T = 0.01$ секунды. Наведите на пунктирную линию, чтобы прочесть значение через $T$, $2T$, $3T$…: каждый шаг $T$ оставляет $\\dfrac{1}{\\epsilon} = 0.368$ от изменения, которое ещё впереди. Серая пунктирная прямая сохраняет начальный наклон: с такой скоростью всё изменение закончилось бы ровно за одну постоянную времени.',
       },
       setup(el, api) {
         const modes = {

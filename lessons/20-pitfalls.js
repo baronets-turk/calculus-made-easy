@@ -26,7 +26,7 @@ Course.lesson({
       type: 'widget',
       colors: false,
       title: { en: 'Integration by parts as two areas', ru: 'Интегрирование по частям как две площади' },
-      caption: { en: 'The blue curve is $u$ plotted against $x$. The blue area under it is $\\int u\\,dx$; the red area between it and the $u$ axis is $\\int x\\,du$. Together they fill the big rectangle $ux$ at the right end, less the small dashed one at the left end. So knowing one area gives the other. Drag either end of the curve.', ru: 'Синяя кривая — это $u$ в зависимости от $x$. Синяя площадь под ней — $\\int u\\,dx$; красная площадь между кривой и осью $u$ — $\\int x\\,du$. Вместе они заполняют большой прямоугольник $ux$ у правого конца за вычетом маленького пунктирного у левого. Значит, зная одну площадь, знаешь и другую. Тащите любой конец кривой.' },
+      caption: { en: 'The blue curve is $u$ plotted against $x$. The blue area under it is $\\int u\\,dx$; the red area between it and the $u$ axis is $\\int x\\,du$. Together they fill the big rectangle $ux$ at the right end, less the small dashed one at the left end. So knowing one area gives the other.', ru: 'Синяя кривая — это $u$ в зависимости от $x$. Синяя площадь под ней — $\\int u\\,dx$; красная площадь между кривой и осью $u$ — $\\int x\\,du$. Вместе они заполняют большой прямоугольник $ux$ у правого конца за вычетом маленького пунктирного у левого. Значит, зная одну площадь, знаешь и другую.' },
       setup(el, api) {
         let a = 0.8, b = 2.6;
         const u = x => 0.25 * x * x + 0.3;
@@ -82,7 +82,7 @@ Course.lesson({
     {
       type: 'widget',
       title: { en: 'Check an integral by differentiating it', ru: 'Проверка интеграла дифференцированием' },
-      caption: { en: 'The blue curve is the answer $F$ that integration by parts gave; the grey curve is the thing we integrated, $f$. Drag the point along $F$: the slope of the red tangent always equals the height of $f$ at the same place. That is how to check any integral: differentiate it back.', ru: 'Синяя кривая — ответ $F$, который дало интегрирование по частям; серая — то, что мы интегрировали, $f$. Ведите точку вдоль $F$: наклон красной касательной всегда равен высоте $f$ в том же месте. Так можно проверить любой интеграл: продифференцировать его обратно.' },
+      caption: { en: 'The blue curve is the answer $F$ that integration by parts gave; the grey curve is the thing we integrated, $f$. The slope of the red tangent to $F$ always equals the height of $f$ at the same place. That is how to check any integral: differentiate it back.', ru: 'Синяя кривая — ответ $F$, который дало интегрирование по частям; серая — то, что мы интегрировали, $f$. Наклон красной касательной к $F$ всегда равен высоте $f$ в том же месте. Так можно проверить любой интеграл: продифференцировать его обратно.' },
       setup(el, api) {
         const EX = [
           { k: 1, f: x => x * Math.sin(x), F: x => -x * Math.cos(x) + Math.sin(x), x: [0, 6.5], tf: 'w\\sin w', tF: '-w\\cos w + \\sin w', v: 'w' },
@@ -128,7 +128,7 @@ Course.lesson({
       type: 'widget',
       colors: false,
       title: { en: 'Why the answer to Example 5 has two parts', ru: 'Почему в ответе примера 5 две части' },
-      caption: { en: 'The curve $y = \\sqrt{1-x^2}$ is a quarter of a circle of radius $1$, so $\\int_0^x \\sqrt{1-x^2}\\,dx$ is the area under the arc from $0$ to $x$. It is a triangle with sides $x$ and $\\sqrt{1-x^2}$, area $\\tfrac{x\\sqrt{1-x^2}}{2}$ (blue), plus a slice of the circle with angle $\\arcsin x$, area $\\tfrac12\\arcsin x$ (red). Drag the point along the arc.', ru: 'Кривая $y = \\sqrt{1-x^2}$ — четверть окружности радиуса $1$, поэтому $\\int_0^x \\sqrt{1-x^2}\\,dx$ — площадь под дугой от $0$ до $x$. Она состоит из треугольника со сторонами $x$ и $\\sqrt{1-x^2}$ площадью $\\tfrac{x\\sqrt{1-x^2}}{2}$ (синий) и сектора круга с углом $\\arcsin x$ площадью $\\tfrac12\\arcsin x$ (красный). Ведите точку вдоль дуги.' },
+      caption: { en: 'The curve $y = \\sqrt{1-x^2}$ is a quarter of a circle of radius $1$, so $\\int_0^x \\sqrt{1-x^2}\\,dx$ is the area under the arc from $0$ to $x$. It is a triangle with sides $x$ and $\\sqrt{1-x^2}$, area $\\tfrac{x\\sqrt{1-x^2}}{2}$ (blue), plus a slice of the circle with angle $\\arcsin x$, area $\\tfrac12\\arcsin x$ (red).', ru: 'Кривая $y = \\sqrt{1-x^2}$ — четверть окружности радиуса $1$, поэтому $\\int_0^x \\sqrt{1-x^2}\\,dx$ — площадь под дугой от $0$ до $x$. Она состоит из треугольника со сторонами $x$ и $\\sqrt{1-x^2}$ площадью $\\tfrac{x\\sqrt{1-x^2}}{2}$ (синий) и сектора круга с углом $\\arcsin x$ площадью $\\tfrac12\\arcsin x$ (красный).' },
       setup(el, api) {
         let X = 0.6;
         const f = api.fig(el, (g, W, H, f) => {
@@ -204,8 +204,8 @@ Course.lesson({
       type: 'widget',
       title: { en: 'Substitution moves the strips but keeps their areas', ru: 'Подстановка двигает полосы, но сохраняет их площади' },
       caption: {
-        en: 'Above, the integral as Thompson is given it, in $x$; below, the same integral after the substitution, in $u$. Each grey line takes a point $x$ to its $u$. Every strip above has a partner below between the same two lines. In Example 1, $u = 3 + x$, so the strips only slide along by $3$. In Example 2, $u = \\epsilon^x$: where $\\epsilon^x$ is large the strips are stretched wide, and the curve below is lower by exactly the same factor, since $du = \\epsilon^x\\,dx$. Each strip keeps its area, and so the two totals are equal. Drag the blue points to change the limits; point at a strip to see its partner.',
-        ru: 'Вверху — интеграл в том виде, в каком он дан у Томпсона, по $x$; внизу — тот же интеграл после подстановки, по $u$. Каждая серая линия ведёт точку $x$ к её $u$. У каждой полосы вверху есть пара внизу — между теми же двумя линиями. В примере 1 $u = 3 + x$, так что полосы лишь сдвигаются на $3$. В примере 2 $u = \\epsilon^x$: где $\\epsilon^x$ велико, полосы растянуты вширь, а кривая внизу ниже ровно во столько же раз, ведь $du = \\epsilon^x\\,dx$. Каждая полоса сохраняет площадь, поэтому и суммы равны. Тащите синие точки, чтобы менять пределы; наведите на полосу, чтобы увидеть её пару.',
+        en: 'Above, the integral as Thompson is given it, in $x$; below, the same integral after the substitution, in $u$. Each grey line takes a point $x$ to its $u$. Every strip above has a partner below between the same two lines. In Example 1, $u = 3 + x$, so the strips only slide along by $3$. In Example 2, $u = \\epsilon^x$: where $\\epsilon^x$ is large the strips are stretched wide, and the curve below is lower by exactly the same factor, since $du = \\epsilon^x\\,dx$. Each strip keeps its area, and so the two totals are equal. Point at a strip to see its partner.',
+        ru: 'Вверху — интеграл в том виде, в каком он дан у Томпсона, по $x$; внизу — тот же интеграл после подстановки, по $u$. Каждая серая линия ведёт точку $x$ к её $u$. У каждой полосы вверху есть пара внизу — между теми же двумя линиями. В примере 1 $u = 3 + x$, так что полосы лишь сдвигаются на $3$. В примере 2 $u = \\epsilon^x$: где $\\epsilon^x$ велико, полосы растянуты вширь, а кривая внизу ниже ровно во столько же раз, ведь $du = \\epsilon^x\\,dx$. Каждая полоса сохраняет площадь, поэтому и суммы равны. Наведите на полосу, чтобы увидеть её пару.',
       },
       setup(el, api) {
         const EX = {
