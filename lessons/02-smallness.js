@@ -1,5 +1,5 @@
 {
-const frac = n => n >= 1e6 ? n.toExponential(0).replace('e+', ' × 10^') : n.toLocaleString('en');
+const frac = (n, lang) => n >= 1e6 ? n.toExponential(0).replace('e+', ' × 10^') : n.toLocaleString('en').replace(/,/g, lang === 'ru' ? '\u202f' : ',');
 
 Course.lesson({
   id: 'ch2', num: 2, label: 'II', chapter: '02', minutes: 12,
@@ -66,7 +66,7 @@ Course.lesson({
             g.fillStyle = api.alpha(api.css('--x'), 0.18); g.fillRect(tx, yy + 18, tw, bh);
             g.fillStyle = api.css('--dx'); g.fillRect(tx, yy + 18, Math.max(tw * part, 0), bh);
             g.strokeStyle = api.css('--line'); g.lineWidth = 1; g.strokeRect(tx, yy + 18, tw, bh);
-            api.text(g, `1/${frac(Math.round(1 / part))} ${ofWhole}`, tx + tw / 2, yy + 18 + bh + 12, hov ? api.css('--ink') : api.css('--mute'), 'center', 12, hov ? 600 : 400);
+            api.text(g, `1/${frac(Math.round(1 / part), api.lang)} ${ofWhole}`, tx + tw / 2, yy + 18 + bh + 12, hov ? api.css('--ink') : api.css('--mute'), 'center', 12, hov ? 600 : 400);
             api.text(g, orders[r], tx, yy + 8, api.css('--mute'), 'left', 12, 400);
           }
         }, { height: 270 });
@@ -150,7 +150,7 @@ Course.lesson({
           }
           if (r === 0) { readout.innerHTML = `${api.tex('dx = 0')}: ${T.none}`; return; }
           readout.innerHTML = (info ? `${api.tex(info[0])} &nbsp;=&nbsp; <b>${info[1] < 0.001 ? info[1].toExponential(2) : +info[1].toFixed(5)}</b> ${T.of} ${api.tex('x^2')}<br>` : '') +
-            `${api.tex('dx = \\tfrac{1}{' + Math.round(1 / r) + '}\\,x')}: &nbsp; ${T.strips} ${api.tex('2x\\cdot dx')} = ${+(2 * r).toFixed(5)} ${T.of} ${api.tex('x^2')}, &nbsp; ${T.corner} ${api.tex('(dx)^2')} = 1/${Math.round(1 / (r * r)).toLocaleString('en')} ${T.of} ${api.tex('x^2')}`;
+            `${api.tex('dx = \\tfrac{1}{' + Math.round(1 / r) + '}\\,x')}: &nbsp; ${T.strips} ${api.tex('2x\\cdot dx')} = ${+(2 * r).toFixed(5)} ${T.of} ${api.tex('x^2')}, &nbsp; ${T.corner} ${api.tex('(dx)^2')} = 1/${frac(Math.round(1 / (r * r)), api.lang)} ${T.of} ${api.tex('x^2')}`;
         }, { height: 340 });
         const readout = api.readout(el);
         const c = api.controls(el);

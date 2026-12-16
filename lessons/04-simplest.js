@@ -17,7 +17,7 @@ Course.lesson({
         let x = 100;
         const box = api.h('div', 'num-table');
         el.append(box);
-        const fmt = (v, d) => v.toLocaleString('en', { minimumFractionDigits: d, maximumFractionDigits: d });
+        const fmt = (v, d) => v.toLocaleString('en', { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/,/g, api.lang === 'ru' ? '\u202f' : ',');
         const paint = () => {
           const rows = [1, 0.1, 0.01, 0.001].map(dx => {
             const d = Math.max(0, Math.round(-Math.log10(dx)) * 2 + (x % 1 ? 2 : 0));

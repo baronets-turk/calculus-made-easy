@@ -33,7 +33,7 @@ export default function verifyBook({ root, langs, selected, files, err, warn, pl
         if (b.kind === 'fig') return;
         const refs = s => [...String(s).matchAll(/data-fig="(f\d+)"/g)].map(m => m[1]).join(',');
         if (refs(b.html) !== refs(e.html)) err(`${tw} ${e.id}`, `figure links ${refs(b.html)} differ from English ${refs(e.html)}`);
-        const maths = s => [...unesc(String(s)).matchAll(MATH_RE)].map(m => m[0].replace(/\\text\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/g, '\\text{}').replace(/\s+/g, ''));
+        const maths = s => [...unesc(String(s)).matchAll(MATH_RE)].map(m => m[0].replace(/\\text\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/g, '\\text{}').replace(/\\therefore/g, '').replace(/(\d)\\,(?=\d{3})/g, '$1,').replace(/\s+/g, ''));
         const a = maths(b.html).sort(), c = maths(e.html).sort();
         if (a.join('|') !== c.join('|')) err(`${tw} ${e.id}`, `formulas differ from English (${a.length} vs ${c.length})${a.find((x, j) => x !== c[j]) ? ': ' + a.find((x, j) => x !== c[j]).slice(0, 70) : ''}`);
       });

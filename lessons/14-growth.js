@@ -99,7 +99,7 @@ Course.lesson({
       check: { tol: 0.00005, rel: true },
       placeholder: { en: '£ …', ru: '£ …' },
       hint: { en: 'With $n$ steps it is $100\\left(1 + \\frac{1}{n}\\right)^n$. What does the bracket become when $n$ is endless?', ru: 'При $n$ шагах это $100\\left(1 + \\frac{1}{n}\\right)^n$. Чем становится скобка при бесконечно большом $n$?' },
-      explain: { en: '$100 \\times 2.71828 = 271.83$, that is £271 16<i>s</i> 7<i>d</i>: only a few pence more than Thompson\'s $10,000$ steps.', ru: '$100 \\times 2.71828 = 271.83$, то есть £271 16<i>s</i> 7<i>d</i> — всего на несколько пенсов больше, чем при $10,000$ шагах Томпсона.' },
+      explain: { en: '$100 \\times 2.71828 = 271.83$, that is £271 16<i>s</i> 7<i>d</i>: only a few pence more than Thompson\'s $10,000$ steps.', ru: '$100 \\times 2.71828 = 271.83$, то есть £271 16<i>s</i> 7<i>d</i> — всего на несколько пенсов больше, чем при $10\\,000$ шагах Томпсона.' },
     },
     {
       type: 'quiz',

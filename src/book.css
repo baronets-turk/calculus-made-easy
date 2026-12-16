@@ -61,8 +61,8 @@
 @media(max-width:1319px){body:not(.print) .o-text{display:flex;flex-direction:column}}
 @media(min-width:1320px){
   .lesson.lesson>.b-widget{--fl:calc(var(--m) + var(--gap))}
-  .o-fn{float:left;clear:left;width:var(--m);margin:.45em 0 1em calc(-1 * (var(--m) + var(--gap)));border:0;padding:0;font-size:13.5px;line-height:1.5;text-align:right}
-  .mnote{float:left;clear:left;width:var(--m);margin:.35em 0 1em calc(-1 * (var(--m) + var(--gap)));border:0;padding:0;font-size:13px;text-align:right}
+  .o-fn{float:left;clear:left;width:var(--m);margin:.45em 0 1em calc(-1 * (var(--m) + var(--gap)));border:0;padding:0;font-size:13.5px;line-height:1.5;text-align:right;hyphens:auto;-webkit-hyphens:auto}
+  .mnote{float:left;clear:left;width:var(--m);margin:.35em 0 1em calc(-1 * (var(--m) + var(--gap)));border:0;padding:0;font-size:13px;text-align:right;hyphens:auto;-webkit-hyphens:auto}
 }
 
 .print .o-text{font:11pt/1.5 var(--serif);max-width:none;text-align:justify;hyphens:auto;-webkit-hyphens:auto}

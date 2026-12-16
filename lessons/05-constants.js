@@ -167,7 +167,7 @@ Course.lesson({
           api.dim(g, [hx, base], [hx, topY], ink, '', 1);
           api.label(g, 'h', hx + 14, (base + topY) / 2, ink);
           const V = Math.PI * r * r * h, rate = 2 * Math.PI * r * h, grow = Math.PI * (R * R - r * r) * h;
-          const n = v => (+v.toFixed(1)).toLocaleString('en');
+          const n = v => (+v.toFixed(1)).toLocaleString('en').replace(/,/g, api.lang === 'ru' ? '\u202f' : ',');
           readout.innerHTML = (inShell ? api.L({ en: `shell: side ${api.tex('2\\pi r h')} = ${n(rate)} sq. in, thickness ${api.tex('dr')} = ${+dr.toFixed(2)} ${IN}<br>`, ru: `оболочка: боковая площадь ${api.tex('2\\pi r h')} = ${n(rate)} кв. дюйм., толщина ${api.tex('dr')} = ${+dr.toFixed(2)} ${IN}<br>` }) : '') +
             `${api.tex('V = \\pi r^2 h')} = ${n(V)} ${CU} &nbsp; ${api.L({ en: 'exact growth', ru: 'точный прирост' })} = ${n(grow)}, ${api.L({ en: 'per inch', ru: 'на дюйм' })} ${api.tex('\\dfrac{\\Delta V}{dr}')} = <b>${n(grow / dr)}</b> &nbsp; ${api.L({ en: 'rule', ru: 'правило' })} ${api.tex('\\dfrac{dV}{dr} = 2\\pi r h')} = <b>${n(rate)}</b>`;
         }, { height: 330 });
@@ -178,7 +178,7 @@ Course.lesson({
         c.slider({ label: '$dr$', min: 0.05, max: 2, step: 0.05, value: dr, format: v => `${+v.toFixed(2)} ${IN}`, onInput: v => { dr = v; f.redraw(); } });
       },
     },
-    { type: 'orig', to: 'end', tips: { b36: { tex: '\\[ \\dfrac{d\\theta}{dt} = \\dfrac{100t^3}{1000^4} = \\dfrac{t^3}{10,000,000,000}. \\]', html: { en: 'Differentiating $25t^4$ gives $4 × 25t^3 = 100t^3$. And $1000^4 = 10^{12}$; divided by $100$ it leaves $10^{10}$, that is $10,000,000,000$.', ru: 'Дифференцируя $25t^4$, получаем $4 × 25t^3 = 100t^3$. А $1000^4 = 10^{12}$; после деления на $100$ остаётся $10^{10}$, то есть $10,000,000,000$.' } } } },
+    { type: 'orig', to: 'end', tips: { b36: { tex: { en: '\\[ \\dfrac{d\\theta}{dt} = \\dfrac{100t^3}{1000^4} = \\dfrac{t^3}{10,000,000,000}. \\]', ru: '\\[ \\dfrac{d\\theta}{dt} = \\dfrac{100t^3}{1000^4} = \\dfrac{t^3}{10\\,000\\,000\\,000}. \\]' }, html: { en: 'Differentiating $25t^4$ gives $4 × 25t^3 = 100t^3$. And $1000^4 = 10^{12}$; divided by $100$ it leaves $10^{10}$, that is $10,000,000,000$.', ru: 'Дифференцируя $25t^4$, получаем $4 × 25t^3 = 100t^3$. А $1000^4 = 10^{12}$; после деления на $100$ остаётся $10^{10}$, то есть $10\\,000\\,000\\,000$.' } } } },
     {
       type: 'check', id: 'pyro1100',
       q: { en: 'The same pyrometer, $\\dfrac{d\\theta}{dt} = \\dfrac{t^3}{10^{10}}$. How sensitive is it at $1100°$C?', ru: 'Тот же пирометр, $\\dfrac{d\\theta}{dt} = \\dfrac{t^3}{10^{10}}$. Какова его чувствительность при $1100°$C?' },
