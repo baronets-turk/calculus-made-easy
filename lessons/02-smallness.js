@@ -7,7 +7,7 @@ Course.lesson({
   title: { en: 'On Different Degrees of Smallness', ru: 'О разных степенях малости' },
   summary: { en: 'A small part of a small part is so small it can be thrown away. That one idea runs the whole of calculus.', ru: 'Малая часть малой части так мала, что её можно выбросить. На этой одной мысли держится весь анализ.' },
   blocks: [
-    { type: 'orig', to: 'b9' },
+    { type: 'orig', to: 'b11', pause: true, notes: { b10: { en: 'Thompson\'s “billion” is the old British one, a million millions, $10^{12}$. Today a billion means $10^9$, and $10^{12}$ is a trillion.', ru: '«Биллион» у Томпсона — старый британский, миллион миллионов, $10^{12}$. По-русски $10^{12}$ — это триллион, а биллион (миллиард) сегодня означает $10^9$.' } } },
     {
       type: 'widget',
       title: { en: 'A small part of a small part', ru: 'Малая часть малой части' },
@@ -74,7 +74,6 @@ Course.lesson({
         c.seg({ label: { en: 'Call this fraction small', ru: 'Считать малой долю' }, options: [['time', '1/60'], ['pc', '1/100'], ['k', '1/1000']], value: 'time', onChange: v => { p = presets[v]; f.redraw(); } });
       },
     },
-    { type: 'orig', to: 'b10', notes: { b10: { en: 'Thompson\'s “billion” is the old British one, a million millions, $10^{12}$. Today a billion means $10^9$, and $10^{12}$ is a trillion.', ru: '«Биллион» у Томпсона — старый британский, миллион миллионов, $10^{12}$. По-русски $10^{12}$ — это триллион, а биллион (миллиард) сегодня означает $10^9$.' } } },
     { type: 'orig', to: 'b15', tips: { b15: [{
       text: { en: 'The second term', ru: 'Вторым членом' },
       html: { en: 'A term is one of the pieces being added. Count them from the left: \\[\\underbrace{x^2}_{\\text{first}} + \\underbrace{2x·dx}_{\\text{second}} + \\underbrace{(dx)^2}_{\\text{third}}\\] The second term is $2x·dx$, the two strips in the picture. It holds $dx$ once, so it is a quantity of the first order.', ru: 'Член — одно из складываемых слагаемых. Считаем слева: \\[\\underbrace{x^2}_{\\text{первый}} + \\underbrace{2x·dx}_{\\text{второй}} + \\underbrace{(dx)^2}_{\\text{третий}}\\] Второй член — $2x·dx$, две полосы на рисунке. В нём $dx$ стоит один раз, поэтому это величина первого порядка.' },

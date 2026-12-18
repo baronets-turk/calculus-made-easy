@@ -34,6 +34,7 @@ function renderOrig(b, ctx) {
   ctx.cursor = end + 1;
   const skip = new Set(b.skip || []);
   const d = h('div', 'o-text');
+  if (b.pause) d.dataset.pause = '';
   const notes = b.notes || {};
   const key = b.key || {};
   const tips = b.tips || {};

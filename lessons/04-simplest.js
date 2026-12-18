@@ -129,27 +129,30 @@ Course.lesson({
       hint: { en: 'What is left is $dy = 3x^2\\cdot dx$.', ru: 'Остаётся $dy = 3x^2\\cdot dx$.' },
       explain: { en: '$3 \\times 100 \\times 0.1 = 30$. The exact growth is $10.1^3 - 1000 = 30.301$; the $0.301$ is the rods and the tiny cube.', ru: '$3 \\times 100 \\times 0.1 = 30$. Точное приращение равно $10.1^3 - 1000 = 30.301$; эти $0.301$ — бруски и маленький куб.' },
     },
-    { type: 'orig', to: 'b24', tips: { b23: { tex: '\\begin{align*} y + dy &amp;= x^4 + 4x^3\\, dx + 6x^2(dx)^2 + 4x(dx)^3+(dx)^4. \\\\ \\end{align*}', html: { en: 'Multiply the cube by one more $(x + dx)$, or use the pattern in the numbers in front of the terms: for the square $1, 2, 1$; for the cube $1, 3, 3, 1$; for the fourth power $1, 4, 6, 4, 1$. Each number is the sum of the two above it (Pascal\'s triangle): $1 + 3 = 4$, $3 + 3 = 6$.', ru: 'Умножьте куб на ещё одну скобку $(x + dx)$ или воспользуйтесь закономерностью в числах перед членами: у квадрата $1, 2, 1$, у куба $1, 3, 3, 1$, у четвёртой степени $1, 4, 6, 4, 1$. Каждое число — сумма двух чисел над ним (треугольник Паскаля): $1 + 3 = 4$, $3 + 3 = 6$.' } } } },
+    { type: 'orig', to: 'b34', pause: true, key: { b32: { en: 'The rule', ru: 'Правило' } }, tips: { b23: { tex: '\\begin{align*} y + dy &amp;= x^4 + 4x^3\\, dx + 6x^2(dx)^2 + 4x(dx)^3+(dx)^4. \\\\ \\end{align*}', html: { en: 'Multiply the cube by one more $(x + dx)$, or use the pattern in the numbers in front of the terms: for the square $1, 2, 1$; for the cube $1, 3, 3, 1$; for the fourth power $1, 4, 6, 4, 1$. Each number is the sum of the two above it (Pascal\'s triangle): $1 + 3 = 4$, $3 + 3 = 6$.', ru: 'Умножьте куб на ещё одну скобку $(x + dx)$ или воспользуйтесь закономерностью в числах перед членами: у квадрата $1, 2, 1$, у куба $1, 3, 3, 1$, у четвёртой степени $1, 4, 6, 4, 1$. Каждое число — сумма двух чисел над ним (треугольник Паскаля): $1 + 3 = 4$, $3 + 3 = 6$.' } } } },
     {
       type: 'widget',
       title: { en: '$(x + dx)^n$, term by term', ru: '$(x + dx)^n$ по членам' },
-      caption: { en: 'Each bar is one term of $(x+dx)^n$ multiplied out, here with $x = 1$, drawn on a scale where each step is ten times smaller. Shrink $dx$: every term after the second sinks out of sight, and the second one, $n x^{n-1}\\,dx$, is all that is left of the growth.', ru: 'Каждая полоса — один член раскрытого $(x+dx)^n$, здесь при $x = 1$, на шкале, где каждый шаг в десять раз меньше предыдущего. Уменьшайте $dx$: все члены после второго уходят из виду, и от приращения остаётся только второй, $n x^{n-1}\\,dx$.' },
+      caption: { en: 'Each bar is one term of the growth $dy = (x+dx)^n - x^n$ multiplied out, as its share of the whole $dy$, here with $x = 1$. Shrink $dx$: the terms after the first melt away, and almost all of the growth comes from one term, $n x^{n-1}\\,dx$.', ru: 'Каждая полоса — один член приращения $dy = (x+dx)^n - x^n$ в раскрытом виде, как доля всего $dy$, здесь при $x = 1$. Уменьшайте $dx$: члены после первого тают, и почти всё приращение даёт один член, $n x^{n-1}\\,dx$.' },
       setup(el, api) {
         let n = 4, r = 0.1;
         const f = api.fig(el, (g, W, H, f) => {
-          const rows = n + 1, top = 14, rowH = (H - top - 26) / rows;
-          const lx = 120, rx = W - 20, lo = -12;
-          const toX = v => lx + (Math.max(lo, Math.log10(v)) - lo) / (1 - lo) * (rx - lx);
-          for (let e = lo; e <= 1; e += 2) {
-            const X = lx + (e - lo) / (1 - lo) * (rx - lx);
-            api.line(g, [X, top - 4], [X, H - 22], api.css('--line'), 1);
-            api.text(g, e === 0 ? '1' : `10${supNum(e).replace('-', '⁻')}`, X, H - 10, api.css('--mute'), 'center', 11, 400);
+          const rows = n, top = 14, rowH = (H - top - 26) / rows;
+          const lx = 120, rx = W - 70;
+          const dy = Math.pow(1 + r, n) - 1;
+          const toX = v => lx + v / dy * (rx - lx);
+          api.line(g, [lx, H - 22], [rx, H - 22], api.css('--ink'), 1);
+          for (const p of [0, 0.5, 1]) {
+            const X = lx + p * (rx - lx);
+            api.line(g, [X, H - 22], [X, H - 17], api.css('--ink'), 1);
+            api.text(g, `${p * 100}%`, X, H - 6, api.css('--mute'), 'center', 11, 400);
           }
-          for (let k = 0; k <= n; k++) {
-            const y = top + k * rowH;
+          for (let k = 1; k <= n; k++) {
+            const y = top + (k - 1) * rowH;
             const coef = choose(n, k), v = coef * Math.pow(r, k);
             const bh = Math.min(22, rowH * 0.62);
             const w = toX(v) - lx;
+            const pct = v / dy * 100;
             const hov = api.inRect(f.ptr, lx - 100, y + (rowH - bh) / 2 - 2, 100 + Math.max(w, 8), bh + 4);
             const lift = f.anim('k' + k, hov ? 1 : 0);
             const col = k === 0 ? api.css('--x') : k === 1 ? api.css('--dx') : api.css('--mute');
@@ -157,7 +160,7 @@ Course.lesson({
             g.fillRect(lx, y + (rowH - bh) / 2 - 2 * lift, Math.max(0, w), bh);
             const label = (coef === 1 ? '' : coef) + (n - k > 0 ? 'x' + (n - k > 1 ? supNum(n - k) : '') : '') + (k > 0 ? (k === 1 ? '·dx' : `(dx)${supNum(k)}`) : '');
             api.text(g, label || '1', lx - 10, y + rowH / 2, hov ? api.css('--ink') : col, 'right', 13.5, 600);
-            if (hov) api.text(g, v < 1e-4 ? v.toExponential(2) : String(+v.toFixed(6)), lx + Math.max(0, w) + 8, y + rowH / 2, api.css('--ink'), 'left', 12.5, 500);
+            api.text(g, hov ? (v < 1e-4 ? v.toExponential(2) : String(+v.toFixed(6))) : pct >= 0.1 ? `${+pct.toFixed(1)}%` : '< 0.1%', lx + Math.max(0, w) + 8, y + rowH / 2, hov ? api.css('--ink') : api.css('--mute'), 'left', 12.5, 500);
           }
           const exact = (Math.pow(1 + r, n) - 1) / r;
           readout.innerHTML = `${api.L({ en: 'exact', ru: 'точно' })} ${api.tex('\\dfrac{dy}{dx} = \\dfrac{(1+dx)^{' + n + '} - 1}{dx}')} = <b>${exact.toFixed(6)}</b> &nbsp; ${api.L({ en: 'rule', ru: 'правило' })} ${api.tex('nx^{n-1}')} = <b>${n}</b>`;
@@ -168,7 +171,7 @@ Course.lesson({
         c.slider({ label: '$dx$', min: 0, max: 3, step: 0.01, value: 1, format: v => `${+Math.pow(10, -v).toPrecision(2)}`, onInput: v => { r = Math.pow(10, -v); f.redraw(); } });
       },
     },
-    { type: 'orig', to: 'b40', key: { b32: { en: 'The rule', ru: 'Правило' } }, tips: {
+    { type: 'orig', to: 'b40', tips: {
       b36: { tex: '\\begin{align*} y+dy &amp;= (x+dx)^{-2} \\\\ &amp;= x^{-2} \\left(1 + \\frac{dx}{x}\\right)^{-2}. \\end{align*}', html: { en: 'Take $x$ out of the bracket: $x + dx = x\\left(1 + \\frac{dx}{x}\\right)$, and the power of a product is the product of the powers. The binomial theorem then gives $(1 + h)^{-2} = 1 - 2h + 3h^2 - \\dots$ with $h = \\frac{dx}{x}$, and multiplying by $x^{-2}$ turns the second term into \\[x^{-2} · \\frac{2\\,dx}{x} = 2x^{-3}\\,dx.\\]', ru: 'Вынесем $x$ за скобку: $x + dx = x\\left(1 + \\frac{dx}{x}\\right)$, а степень произведения равна произведению степеней. Дальше бином Ньютона даёт $(1 + h)^{-2} = 1 - 2h + 3h^2 - \\dots$ при $h = \\frac{dx}{x}$, и после умножения на $x^{-2}$ второй член становится \\[x^{-2} · \\frac{2\\,dx}{x} = 2x^{-3}\\,dx.\\]' } },
       b39: { tex: '\\[ dy = \\frac{1}{2} \\frac{dx}{\\sqrt{x}} = \\frac{1}{2} x^{-\\frac{1}{2}} · dx, \\]', html: { en: 'The binomial theorem with the power $\\frac{1}{2}$ gives $(1 + h)^{\\frac{1}{2}} = 1 + \\frac{1}{2}h - \\frac{1}{8}h^2 + \\dots$ with $h = \\frac{dx}{x}$. Multiplied by $x^{\\frac{1}{2}}$, the second term is $\\sqrt{x} · \\frac{1}{2}\\frac{dx}{x} = \\frac{1}{2}\\frac{dx}{\\sqrt{x}}$, because $\\frac{\\sqrt{x}}{x} = \\frac{1}{\\sqrt{x}} = x^{-\\frac{1}{2}}$.', ru: 'Бином Ньютона со степенью $\\frac{1}{2}$ даёт $(1 + h)^{\\frac{1}{2}} = 1 + \\frac{1}{2}h - \\frac{1}{8}h^2 + \\dots$ при $h = \\frac{dx}{x}$. После умножения на $x^{\\frac{1}{2}}$ второй член равен $\\sqrt{x} · \\frac{1}{2}\\frac{dx}{x} = \\frac{1}{2}\\frac{dx}{\\sqrt{x}}$, ведь $\\frac{\\sqrt{x}}{x} = \\frac{1}{\\sqrt{x}} = x^{-\\frac{1}{2}}$.' } },
     } },

@@ -13,7 +13,7 @@ Course.lesson({
   title: { en: 'What to do with Constants', ru: 'Что делать с постоянными' },
   summary: { en: 'An added constant vanishes when you differentiate; a multiplied constant stays: $ax^n$ gives $a\\cdot nx^{n-1}$.', ru: 'Прибавленная постоянная при дифференцировании исчезает, а умноженная остаётся: $ax^n$ даёт $a\\cdot nx^{n-1}$.' },
   blocks: [
-    { type: 'orig', to: 'b6', key: { b5: { en: 'Added constants', ru: 'Прибавленные постоянные' } } },
+    { type: 'orig', to: 'b6', pause: true, key:{ b5: { en: 'Added constants', ru: 'Прибавленные постоянные' } } },
     {
       type: 'widget',
       title: { en: 'An added constant only lifts the curve', ru: 'Прибавленная постоянная только поднимает кривую' },

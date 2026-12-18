@@ -14,7 +14,7 @@ Course.lesson({
   title: { en: 'Integrating as the Reverse of Differentiating', ru: 'Интегрирование как обращение дифференцирования' },
   summary: { en: 'To integrate, find your way back: raise the power by one, divide by the new power, and never forget the constant $C$. The one power the rule cannot handle, $x^{-1}$, belongs to the logarithm.', ru: 'Интегрировать — значит найти дорогу назад: увеличьте степень на единицу, разделите на новую степень и никогда не забывайте постоянную $C$. Единственная степень, с которой правило не справляется, $x^{-1}$, достаётся логарифму.' },
   blocks: [
-    { type: 'orig', to: 'b9', key: { b3: { en: 'The rule for powers', ru: 'Правило для степеней' }, b8: { en: 'Never forget', ru: 'Не забывайте' } } },
+    { type: 'orig', to: 'b9', pause: true, key:{ b3: { en: 'The rule for powers', ru: 'Правило для степеней' }, b8: { en: 'Never forget', ru: 'Не забывайте' } } },
     {
       type: 'widget',
       title: { en: 'One slope, many curves', ru: 'Один наклон — много кривых' },

@@ -14,7 +14,7 @@ Course.lesson({
   title: { en: 'Sums, Differences, Products and Quotients', ru: 'Суммы, разности, произведения и частные' },
   summary: { en: 'A sum is differentiated term by term. A product $uv$ gives $u\\,\\dfrac{dv}{dx} + v\\,\\dfrac{du}{dx}$, and a quotient has its own rule.', ru: 'Сумму дифференцируют почленно. Произведение $uv$ даёт $u\\,\\dfrac{dv}{dx} + v\\,\\dfrac{du}{dx}$, а у частного своё правило.' },
   blocks: [
-    { type: 'orig', to: 'b14', key: { b11: { en: 'Sums', ru: 'Суммы' } } },
+    { type: 'orig', to: 'b14', pause: true, key:{ b11: { en: 'Sums', ru: 'Суммы' } } },
     {
       type: 'widget',
       title: { en: 'The growth of a sum is the sum of the growths', ru: 'Прирост суммы — это сумма приростов' },

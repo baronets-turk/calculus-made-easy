@@ -137,7 +137,7 @@
   {
    "id": "b26",
    "kind": "p",
-   "html": "Имеем $0.5 = \\epsilon^{-0.00385t}$. \\begin{align*} \\log 0.5 &amp;= -0.00385t × \\log \\epsilon; \\\\ \\text{и}\\; t &amp;= 3\\text{ минуты весьма близко}. \\end{align*}",
+   "html": "Имеем $0.5 = \\epsilon^{-0.00385t}$. \\begin{align*} \\log 0.5 &amp;= -0.00385t × \\log \\epsilon; \\\\ \\mathllap{\\text{и}\\quad} t &amp;= 3\\text{ минуты весьма близко}. \\end{align*}",
    "anchors": [
     "erratum0a"
    ]

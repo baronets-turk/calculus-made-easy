@@ -110,7 +110,7 @@
   {
    "id": "b21",
    "kind": "p",
-   "html": "But $y=x^3$; and, subtracting this, we have: \\begin{align*} dy &amp;= 3x^2 · dx, \\\\ \\text{ and}\\; \\frac{dy}{dx} &amp;= 3x^2. \\end{align*}"
+   "html": "But $y=x^3$; and, subtracting this, we have: \\begin{align*} dy &amp;= 3x^2 · dx, \\\\ \\mathllap{\\text{and}\\quad} \\frac{dy}{dx} &amp;= 3x^2. \\end{align*}"
   },
   {
    "id": "b22",
@@ -121,7 +121,7 @@
   {
    "id": "b23",
    "kind": "p",
-   "html": "Try differentiating $y=x^4$. Starting as before by letting both $y$ and $x$ grow a bit, we have: \\begin{align*} y + dy &amp;= (x+dx)^4. \\\\ \\end{align*} Working out the raising to the fourth power, we get \\begin{align*} y + dy &amp;= x^4 + 4x^3\\, dx + 6x^2(dx)^2 + 4x(dx)^3+(dx)^4. \\\\ \\end{align*} Then striking out the terms containing all the higher powers of $dx$, as being negligible by comparison, we have \\begin{align*} y + dy &amp;= x^4+4x^3\\, dx. \\\\ \\end{align*} Subtracting the original $y=x^4$, we have left \\begin{align*} dy &amp;= 4x^3\\, dx, \\\\ \\text{ and}\\; \\frac{dy}{dx} &amp;= 4x^3. \\end{align*}"
+   "html": "Try differentiating $y=x^4$. Starting as before by letting both $y$ and $x$ grow a bit, we have: \\begin{align*} y + dy &amp;= (x+dx)^4. \\\\ \\end{align*} Working out the raising to the fourth power, we get \\begin{align*} y + dy &amp;= x^4 + 4x^3\\, dx + 6x^2(dx)^2 + 4x(dx)^3+(dx)^4. \\\\ \\end{align*} Then striking out the terms containing all the higher powers of $dx$, as being negligible by comparison, we have \\begin{align*} y + dy &amp;= x^4+4x^3\\, dx. \\\\ \\end{align*} Subtracting the original $y=x^4$, we have left \\begin{align*} dy &amp;= 4x^3\\, dx, \\\\ \\mathllap{\\text{and}\\quad} \\frac{dy}{dx} &amp;= 4x^3. \\end{align*}"
   },
   {
    "id": "b24",

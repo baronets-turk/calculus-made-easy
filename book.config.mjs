@@ -9,7 +9,7 @@ export default {
   name: 'calculus-made-easy',
   port: 8767,
   plugins: ['math'],
-  scripts: ['src/orig.js'],
+  scripts: ['src/orig.js', 'src/side.js'],
   styles: ['src/book.css'],
   watch: ['src', 'lessons', 'text'],
   runtime: {

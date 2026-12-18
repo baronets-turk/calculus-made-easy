@@ -185,7 +185,7 @@ Course.lesson({
         18: { answer: '1/(6(x-2)) + 1/(3(x-2)^2) - x/(6(x^2+2x+4))', hint: '$x^3 - 8 = (x-2)(x^2+2x+4)$.' },
       },
     },
-    { type: 'orig', to: 'b80', key: { b79: { en: 'The inverse rule', ru: 'Правило для обратной функции' } } },
+    { type: 'orig', to: 'b86', pause: true, key: { b79: { en: 'The inverse rule', ru: 'Правило для обратной функции' } }, notes: { b85: { en: 'A misprint: this should read $\\dfrac{dy}{d\\theta}$, and the root is a cube root, $\\dfrac{dy}{d\\theta} = -\\dfrac{1}{3\\sqrt[3]{(\\theta+5)^4}}$, the upside-down of $\\dfrac{d\\theta}{dy}$ above.', ru: 'Опечатка: здесь должно стоять $\\dfrac{dy}{d\\theta}$, а корень кубический: $\\dfrac{dy}{d\\theta} = -\\dfrac{1}{3\\sqrt[3]{(\\theta+5)^4}}$, то есть перевёрнутое $\\dfrac{d\\theta}{dy}$ выше.' } } },
     {
       type: 'widget',
       title: { en: 'The mirror swaps $dx$ and $dy$', ru: 'Зеркало меняет местами $dx$ и $dy$' },
@@ -248,7 +248,7 @@ Course.lesson({
         c.seg({ label: '$y$', options: [[0, '$3x$'], [1, '$4x^2$'], [2, '$x^3$']], value: k, onChange: v => { k = v; x0 = Math.min(x0, FN[v].max); f.redraw(); } });
       },
     },
-    { type: 'orig', to: 'end', notes: { b85: { en: 'A misprint: this should read $\\dfrac{dy}{d\\theta}$, and the root is a cube root, $\\dfrac{dy}{d\\theta} = -\\dfrac{1}{3\\sqrt[3]{(\\theta+5)^4}}$, the upside-down of $\\dfrac{d\\theta}{dy}$ above.', ru: 'Опечатка: здесь должно стоять $\\dfrac{dy}{d\\theta}$, а корень кубический: $\\dfrac{dy}{d\\theta} = -\\dfrac{1}{3\\sqrt[3]{(\\theta+5)^4}}$, то есть перевёрнутое $\\dfrac{d\\theta}{dy}$ выше.' } } },
+    { type: 'orig', to: 'end' },
     {
       type: 'build', id: 'inv-cbrt',
       q: { en: 'Let $y = \\sqrt[3]{x}$. Its inverse is $x = y^3$, which is easy to differentiate. Use it to find $\\dfrac{dy}{dx}$, written in terms of $x$.', ru: 'Пусть $y = \\sqrt[3]{x}$. Обратная функция $x = y^3$ дифференцируется легко. С её помощью найдите $\\dfrac{dy}{dx}$, выраженное через $x$.' },

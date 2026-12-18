@@ -201,7 +201,7 @@
   {
    "id": "b38",
    "kind": "p",
-   "html": "Вернёмся к нашему примеру $y = \\dfrac{bx^5 + c}{x^2 + a}$: \\begin{align*} \\text{ запишем}\\; bx^5 + c &amp;= u; \\\\ \\text{и}\\; x^2 + a &amp;= v. \\end{align*}"
+   "html": "Вернёмся к нашему примеру $y = \\dfrac{bx^5 + c}{x^2 + a}$: \\begin{align*} \\mathllap{\\text{запишем}\\quad} bx^5 + c &amp;= u; \\\\ \\mathllap{\\text{и}\\quad} x^2 + a &amp;= v. \\end{align*}"
   },
   {
    "id": "b39",
